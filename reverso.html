@@ -124,33 +124,45 @@
             </svg>
 
             <!-- 2. CONTENIDO INTERIOR VERTICAL CON BLOQUE DE PERIODOS UNIFICADO Y QR REAL -->
-            <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between; padding: 2.2mm;">
+            <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between; padding: 2mm;">
 
                 <!-- Bloque Unificado de Periodos / Semestres SEP -->
                 <div style="border: 0.3mm solid #4a0e1e; border-radius: 1mm; background-color: rgba(255,255,255,0.92); overflow: hidden;">
-                    <div style="background-color: #4a0e1e; border-bottom: 0.3mm solid #c59b4d; padding: 0.8mm; text-align: center;">
-                        <p style="font-size: 5pt; font-weight: 900; letter-spacing: 0.6px; color: #fcd34d; text-transform: uppercase; margin: 0;">PERIODOS / SEMESTRES SEP</p>
+                    <div style="background-color: #4a0e1e; border-bottom: 0.3mm solid #c59b4d; padding: 0.7mm; text-align: center;">
+                        <p style="font-size: 4.8pt; font-weight: 900; letter-spacing: 0.6px; color: #fcd34d; text-transform: uppercase; margin: 0;">PERIODOS / SEMESTRES SEP</p>
                     </div>
-                    <div style="display: flex; justify-content: space-around; padding: 1.2mm 0; text-align: center;">
+                    <div style="display: flex; justify-content: space-around; padding: 1mm 0; text-align: center;">
                         <div>
-                            <span style="font-size: 4pt; font-weight: 800; color: #64748b; display: block; text-transform: uppercase;">1ER PERIODO</span>
-                            <span style="font-size: 5.8pt; font-weight: 900; color: #0f172a; font-family: monospace;">SEP 26 / ENE 27</span>
+                            <span style="font-size: 3.8pt; font-weight: 800; color: #64748b; display: block; text-transform: uppercase;">1ER PERIODO</span>
+                            <span style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace;">SEP 26 / ENE 27</span>
                         </div>
                         <div style="border-left: 0.2mm solid #cbd5e1;"></div>
                         <div>
-                            <span style="font-size: 4pt; font-weight: 800; color: #64748b; display: block; text-transform: uppercase;">2DO PERIODO</span>
-                            <span style="font-size: 5.8pt; font-weight: 900; color: #0f172a; font-family: monospace;">FEB 27 / AGO 27</span>
+                            <span style="font-size: 3.8pt; font-weight: 800; color: #64748b; display: block; text-transform: uppercase;">2DO PERIODO</span>
+                            <span style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace;">FEB 27 / AGO 27</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Cuadro de Firma del Alumno -->
-                <div style="border: 0.3mm solid #4a0e1e; border-radius: 1mm; padding: 1.2mm; text-align: center; background-color: rgba(255,255,255,0.9);">
-                    <div style="height: 7.5mm; display: flex; align-items: center; justify-content: center;">
-                        <span style="font-size: 5.5pt; font-style: italic; color: #94a3b8; font-family: serif;">Firma de Conformidad</span>
+                <!-- Cuadro de Firma del Alumno + Sello Digitalizado a la Derecha -->
+                <div style="border: 0.3mm solid #4a0e1e; border-radius: 1mm; padding: 1.2mm 1.5mm; background-color: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: space-between; gap: 1.5mm;">
+                    <!-- Columna izquierda: espacio y línea de firma del alumno -->
+                    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; height: 11.5mm;">
+                        <div style="flex: 1; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 0.6mm;">
+                            <span style="font-size: 5pt; font-style: italic; color: #94a3b8; font-family: serif;">Firma de Conformidad</span>
+                        </div>
+                        <div style="border-top: 0.25mm solid #475569; padding-top: 0.4mm; text-align: center;">
+                            <p style="font-size: 4.3pt; font-weight: 900; text-transform: uppercase; color: #334155; letter-spacing: 0.3px; margin: 0;">FIRMA DEL ALUMNO</p>
+                        </div>
                     </div>
-                    <div style="border-top: 0.2mm solid #64748b; padding-top: 0.3mm;">
-                        <p style="font-size: 4.5pt; font-weight: 900; text-transform: uppercase; color: #334155; letter-spacing: 0.4px; margin: 0;">FIRMA DEL ALUMNO</p>
+
+                    <!-- Columna derecha: sello oficial digitalizado -->
+                    <div style="width: 11.5mm; height: 14.5mm; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-left: 0.2mm dashed #cbd5e1; padding-left: 1mm;">
+                        <img
+                            src="sello-cetis116.png"
+                            alt="Sello Oficial CETis No. 116"
+                            style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; mix-blend-mode: multiply; display: block;"
+                        >
                     </div>
                 </div>
 
@@ -228,11 +240,9 @@
                 const docSnap = await getDoc(docRef);
 
                 if (docSnap.exists()) {
-                    // Construir la URL absoluta o relativa de verificación del alumno
                     const baseURL = window.location.origin + window.location.pathname.replace('reverso.html', 'verificar.html');
                     const linkVerificacion = `${baseURL}?id=${alumnoId}`;
 
-                    // Generar el código QR usando la API pública de códigos QR (limpio y sin dependencias pesadas)
                     const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(linkVerificacion)}`;
                     
                     document.getElementById('qrContainer').innerHTML = `
