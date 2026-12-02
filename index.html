@@ -127,6 +127,9 @@
             <button onclick="window.cargarPadron(true)" class="bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-4 py-1.5 rounded-xl text-[10px] font-extrabold uppercase transition shadow cursor-pointer flex items-center gap-1.5">
                 <span>🔄</span> Sincronizar
             </button>
+            <button onclick="window.recargarForzado()" title="Limpiar caché local y recargar versión más reciente" class="bg-indigo-950/90 hover:bg-indigo-900 text-amber-200 border border-amber-500/40 px-3.5 py-1.5 rounded-xl text-[10px] font-extrabold uppercase transition shadow cursor-pointer flex items-center gap-1.5">
+                <span>⚡</span> Recargar Versión
+            </button>
             <button onclick="cerrarSesionDirecto()" class="bg-rose-950/80 hover:bg-rose-900 text-amber-300 border border-amber-500/40 px-4 py-1.5 rounded-xl text-[10px] font-extrabold uppercase transition shadow cursor-pointer flex items-center gap-1.5">
                 <span>🚪</span> Salir
             </button>
@@ -175,22 +178,25 @@
             <div class="w-9 h-9 rounded-xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-orange-400 text-base">🔁</div>
         </button>
 
-        <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-3.5 text-white flex items-center justify-between shadow-lg">
+        <button type="button" onclick="window.filtrarPorTarjeta('DUPLICADOS')" id="card-DUPLICADOS" title="Ver matrículas duplicadas" class="text-left bg-slate-900 border border-amber-500/30 hover:border-rose-400 rounded-2xl p-3.5 text-white flex items-center justify-between shadow-lg transition cursor-pointer">
             <div>
-                <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Clave C.C.T.</p>
-                <p class="text-sm font-black text-white font-mono mt-0.5">12DCT0007F</p>
+                <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Duplicados</p>
+                <p id="statDuplicados" class="text-lg font-black text-rose-400 font-mono mt-0.5">0</p>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-base">🏫</div>
-        </div>
+            <div class="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 text-base">⚠️</div>
+        </button>
     </div>
 
-    <!-- PANEL DE ACCIONES Y EXPORTACIÓN -->
+    <!-- PANEL DE ACCIONES, RESPALDO Y EXPORTACIÓN -->
     <div class="w-full max-w-6xl bg-white rounded-2xl app-card-shadow p-4 mb-4 border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-3">
         <div class="text-center md:text-left">
-            <h2 class="text-sm font-black text-slate-900 uppercase tracking-tight">Directorio de Estudiantes</h2>
-            <p class="text-[11px] text-slate-500">Semáforo por semestre: <span class="font-bold text-slate-600">Gris (1°-2°)</span> • <span class="font-bold text-blue-600">Azul (3°-4°)</span> • <span class="font-bold text-[#4a0e1e]">Guinda (5°-6°)</span> • Atajo: <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-[10px] font-mono">/</kbd> o <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-[10px] font-mono">Ctrl+K</kbd></p>
+            <h2 class="text-sm font-black text-slate-900 uppercase tracking-tight">Directorio de Estudiantes • C.C.T. 12DCT0007F</h2>
+            <p class="text-[11px] text-slate-500">Semáforo: <span class="font-bold text-slate-600">Gris (1°-2°)</span> • <span class="font-bold text-blue-600">Azul (3°-4°)</span> • <span class="font-bold text-[#4a0e1e]">Guinda (5°-6°)</span> • Atajo: <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-[10px] font-mono">/</kbd> o <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-[10px] font-mono">Ctrl+K</kbd></p>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto flex-wrap justify-center">
+            <button onclick="window.respaldarJSON()" class="bg-slate-800 hover:bg-slate-900 text-amber-300 font-extrabold px-3 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>💾</span> Respaldo JSON
+            </button>
             <button onclick="window.exportarCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold px-3.5 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
                 <span>📊</span> Exportar Excel
             </button>
@@ -232,12 +238,13 @@
             </div>
             <div class="md:col-span-2">
                 <select id="filtroEstatus" onchange="window.aplicarFiltros()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none">
-                    <option value="">Estatus / Foto</option>
+                    <option value="">Estatus / Limpieza</option>
                     <option value="Pendiente">Pendiente</option>
                     <option value="En impresión PVC">En impresión PVC</option>
                     <option value="Lista para entrega">Lista para entrega</option>
                     <option value="Entregada">Entregada</option>
                     <option value="REPOSICION">🔁 Solo reposiciones</option>
+                    <option value="DUPLICADOS">🚨 Matrículas duplicadas</option>
                     <option value="SIN_FOTO">📷 Sin foto</option>
                     <option value="FOTO_PESADA">⚖️ Foto pesada (&gt;250KB)</option>
                     <option value="INCOMPLETOS">⚠️ Datos incompletos</option>
@@ -355,8 +362,10 @@
         let padronCompleto = [];
         let padronFiltrado = [];
         let seleccionados = new Set();
+        let matriculasDuplicadasSet = new Set();
         const esAdmin = (rolActivo === "admin" || rolActivo === "administrador");
         const LIMITE_KB_FOTO = 250;
+        const STORAGE_FILTROS_KEY = "cetis116_filtros_padron_v1";
 
         // Atajo de teclado para enfocar el buscador (/ o Ctrl+K)
         document.addEventListener("keydown", (e) => {
@@ -375,6 +384,21 @@
                 buscador?.select();
             }
         });
+
+        // Recargar forzado evitando caché del navegador
+        window.recargarForzado = async function() {
+            try {
+                if ("caches" in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map(k => caches.delete(k)));
+                }
+            } catch (e) {
+                console.warn("No se pudo limpiar Cache Storage:", e);
+            }
+            const url = new URL(window.location.href);
+            url.searchParams.set("_v", Date.now());
+            window.location.replace(url.toString());
+        }
 
         window.mostrarAlerta = function(mensaje, callbackAceptar = null, mostrarCancelar = false, textoConfirmar = "Eliminar") {
             document.getElementById('modalMessage').innerText = mensaje;
@@ -419,7 +443,43 @@
             });
         }
 
-        // Paso 2: Análisis de fotoBase64 (peso en KB y disponibilidad)
+        // Bloqueo preventivo antes de abrir anverso o reverso si faltan datos críticos
+        window.abrirVistaCredencial = function(event, id, destino) {
+            const alumno = padronCompleto.find(a => a.id === id);
+            if (!alumno) return;
+
+            const faltantes = verificarDatosIncompletos(alumno);
+            if (faltantes.length > 0) {
+                event.preventDefault();
+                mostrarAlerta(
+                    `No se recomienda imprimir aún la credencial de "${alumno.nombreCompleto || 'Estudiante'}" porque faltan:\n• ${faltantes.join('\n• ')}\n\n¿Deseas abrir ${destino} de todas formas?`,
+                    () => {
+                        window.location.href = `${destino}?id=${encodeURIComponent(id)}`;
+                    },
+                    true,
+                    "Abrir igual"
+                );
+            }
+        }
+
+        // #2: Detección de matrículas duplicadas
+        function calcularDuplicados() {
+            const conteo = new Map();
+            padronCompleto.forEach(item => {
+                const mat = (item.matricula || "").trim().toUpperCase();
+                if (!mat) return;
+                conteo.set(mat, (conteo.get(mat) || 0) + 1);
+            });
+            matriculasDuplicadasSet = new Set(
+                [...conteo.entries()].filter(([, cant]) => cant > 1).map(([mat]) => mat)
+            );
+        }
+
+        function esMatriculaDuplicada(data) {
+            const mat = (data.matricula || "").trim().toUpperCase();
+            return Boolean(mat && matriculasDuplicadasSet.has(mat));
+        }
+
         function analizarFoto(data) {
             const foto = (data.fotoBase64 || "").trim();
             if (!foto) {
@@ -437,7 +497,6 @@
             };
         }
 
-        // Paso 1: Vigencia QR y ciclo escolar
         function obtenerVigencia(data) {
             if (data.vigenciaCredencial) return data.vigenciaCredencial;
             if (esRegistroReposicion(data)) return "Reposición emitida";
@@ -511,12 +570,14 @@
             const listas = padronCompleto.filter(a => a.estatusCredencial === "Lista para entrega").length;
             const entregadas = padronCompleto.filter(a => a.estatusCredencial === "Entregada").length;
             const reposiciones = padronCompleto.filter(a => esRegistroReposicion(a)).length;
+            const duplicados = padronCompleto.filter(a => esMatriculaDuplicada(a)).length;
 
             document.getElementById('statTotal').innerText = total;
             document.getElementById('statPendiente').innerText = pendientes;
             document.getElementById('statListas').innerText = listas;
             document.getElementById('statEntregadas').innerText = entregadas;
             document.getElementById('statReposiciones').innerText = reposiciones;
+            document.getElementById('statDuplicados').innerText = duplicados;
         }
 
         function poblarSelectEspecialidades() {
@@ -531,19 +592,58 @@
                 opt.innerText = esp;
                 select.appendChild(opt);
             });
-            select.value = valorActual;
+            if ([...select.options].some(o => o.value === valorActual)) {
+                select.value = valorActual;
+            }
+        }
+
+        // #2: Guardar y restaurar filtros automáticamente en sessionStorage
+        function guardarFiltrosEnSesion() {
+            const estado = {
+                busqueda: document.getElementById('inputBusqueda').value,
+                semestre: document.getElementById('filtroSemestre').value,
+                especialidad: document.getElementById('filtroEspecialidad').value,
+                vigencia: document.getElementById('filtroVigencia').value,
+                estatus: document.getElementById('filtroEstatus').value,
+                orden: document.getElementById('ordenTabla').value
+            };
+            sessionStorage.setItem(STORAGE_FILTROS_KEY, JSON.stringify(estado));
+        }
+
+        function restaurarFiltrosDeSesion() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_FILTROS_KEY);
+                if (!raw) return;
+                const estado = JSON.parse(raw);
+                if (typeof estado.busqueda === "string") document.getElementById('inputBusqueda').value = estado.busqueda;
+                if (typeof estado.semestre === "string") document.getElementById('filtroSemestre').value = estado.semestre;
+                if (typeof estado.especialidad === "string") document.getElementById('filtroEspecialidad').value = estado.especialidad;
+                if (typeof estado.vigencia === "string") document.getElementById('filtroVigencia').value = estado.vigencia;
+                if (typeof estado.estatus === "string") document.getElementById('filtroEstatus').value = estado.estatus;
+                if (typeof estado.orden === "string") document.getElementById('ordenTabla').value = estado.orden;
+            } catch (e) {
+                console.warn("No se pudieron restaurar filtros:", e);
+            }
+        }
+
+        function sincronizarTarjetaActiva() {
+            const est = document.getElementById('filtroEstatus').value;
+            let cardId = "card-TODOS";
+            if (est === "Pendiente") cardId = "card-Pendiente";
+            else if (est === "Lista para entrega") cardId = "card-Lista para entrega";
+            else if (est === "Entregada") cardId = "card-Entregada";
+            else if (est === "REPOSICION") cardId = "card-REPOSICION";
+            else if (est === "DUPLICADOS") cardId = "card-DUPLICADOS";
+
+            document.querySelectorAll('[id^="card-"]').forEach(el => el.classList.remove('stat-card-active'));
+            const tarjeta = document.getElementById(cardId);
+            if (tarjeta) tarjeta.classList.add('stat-card-active');
         }
 
         window.filtrarPorTarjeta = function(tipo) {
-            document.querySelectorAll('[id^="card-"]').forEach(el => el.classList.remove('stat-card-active'));
-            const tarjeta = document.getElementById(`card-${tipo}`);
-            if (tarjeta) tarjeta.classList.add('stat-card-active');
-
             const filtroEstatus = document.getElementById('filtroEstatus');
             if (tipo === "TODOS") {
                 filtroEstatus.value = "";
-            } else if (tipo === "REPOSICION") {
-                filtroEstatus.value = "REPOSICION";
             } else {
                 filtroEstatus.value = tipo;
             }
@@ -551,16 +651,20 @@
         }
 
         window.limpiarFiltros = function() {
+            sessionStorage.removeItem(STORAGE_FILTROS_KEY);
             document.getElementById('inputBusqueda').value = "";
             document.getElementById('filtroSemestre').value = "";
             document.getElementById('filtroEspecialidad').value = "";
             document.getElementById('filtroVigencia').value = "";
             document.getElementById('filtroEstatus').value = "";
             document.getElementById('ordenTabla').value = "nombre_asc";
-            window.filtrarPorTarjeta('TODOS');
+            window.aplicarFiltros();
         }
 
         window.aplicarFiltros = function() {
+            guardarFiltrosEnSesion();
+            sincronizarTarjetaActiva();
+
             const texto = document.getElementById('inputBusqueda').value.toLowerCase().trim();
             const sem = document.getElementById('filtroSemestre').value;
             const esp = document.getElementById('filtroEspecialidad').value;
@@ -588,6 +692,8 @@
                     coincideEst = incompletos.length > 0;
                 } else if (est === "REPOSICION") {
                     coincideEst = esRegistroReposicion(item);
+                } else if (est === "DUPLICADOS") {
+                    coincideEst = esMatriculaDuplicada(item);
                 } else if (est === "SIN_FOTO") {
                     coincideEst = !infoFoto.tieneFoto;
                 } else if (est === "FOTO_PESADA") {
@@ -629,11 +735,12 @@
                 const faltantes = verificarDatosIncompletos(data);
                 const infoFoto = analizarFoto(data);
                 const esReposicion = esRegistroReposicion(data);
+                const esDuplicado = esMatriculaDuplicada(data);
                 const estaSeleccionado = seleccionados.has(id);
                 const claseSem = obtenerClaseSemaforoSemestre(data.semestre);
 
                 const tr = document.createElement('tr');
-                tr.className = `hover:bg-slate-50 transition ${claseSem} ${estaSeleccionado ? 'bg-amber-50/70' : ''}`;
+                tr.className = `hover:bg-slate-50 transition ${claseSem} ${esDuplicado ? 'bg-rose-50/60' : (estaSeleccionado ? 'bg-amber-50/70' : '')}`;
                 tr.innerHTML = `
                     <td data-label="Sel." class="p-3 text-center">
                         <input type="checkbox" ${estaSeleccionado ? 'checked' : ''} onchange="window.toggleSeleccionIndividual('${id}', this.checked)" class="w-3.5 h-3.5 accent-[#4a0e1e] cursor-pointer">
@@ -659,8 +766,9 @@
                         ${faltantes.length > 0 ? `<p class="text-[9px] font-bold text-rose-600 mt-0.5">⚠️ Falta: ${faltantes.join(', ')}</p>` : ''}
                     </td>
                     <td data-label="Matrícula" class="p-3 font-mono text-slate-600">
-                        <div class="inline-flex items-center gap-1.5">
-                            <span>${data.matricula || '-'}</span>
+                        <div class="inline-flex items-center gap-1.5 flex-wrap justify-end md:justify-start">
+                            <span class="${esDuplicado ? 'text-rose-700 font-black' : ''}">${data.matricula || '-'}</span>
+                            ${esDuplicado ? `<span class="bg-rose-100 text-rose-700 border border-rose-300 text-[8px] font-black px-1.5 py-0.5 rounded uppercase">Duplicada</span>` : ''}
                             ${data.matricula ? `<button type="button" onclick="window.copiarMatricula('${(data.matricula || '').replace(/'/g, "\\'")}')" title="Copiar matrícula" class="text-[10px] bg-slate-100 hover:bg-amber-100 border border-slate-300 px-1.5 py-0.5 rounded cursor-pointer">📋</button>` : ''}
                         </div>
                     </td>
@@ -683,8 +791,8 @@
                     </td>
                     <td data-label="Acciones" class="p-3 text-center">
                         <div class="flex items-center justify-center gap-1 flex-wrap">
-                            <a href="credencial.html?id=${id}" title="Ver Anverso" class="bg-[#4a0e1e] text-white px-2 py-1.5 rounded-lg text-[9px] font-extrabold uppercase hover:bg-rose-900 shadow transition">🪪 Anv</a>
-                            <a href="reverso.html?id=${id}" title="Ver Reverso" class="bg-slate-900 text-amber-300 border border-amber-500/30 px-2 py-1.5 rounded-lg text-[9px] font-extrabold uppercase hover:bg-slate-800 shadow transition">🔄 Rev</a>
+                            <a href="credencial.html?id=${id}" onclick="window.abrirVistaCredencial(event, '${id}', 'credencial.html')" title="Ver Anverso" class="bg-[#4a0e1e] text-white px-2 py-1.5 rounded-lg text-[9px] font-extrabold uppercase hover:bg-rose-900 shadow transition">🪪 Anv</a>
+                            <a href="reverso.html?id=${id}" onclick="window.abrirVistaCredencial(event, '${id}', 'reverso.html')" title="Ver Reverso" class="bg-slate-900 text-amber-300 border border-amber-500/30 px-2 py-1.5 rounded-lg text-[9px] font-extrabold uppercase hover:bg-slate-800 shadow transition">🔄 Rev</a>
                             <a href="verificar.html?id=${id}" target="_blank" title="Abrir validación QR pública" class="bg-emerald-700 text-white px-2 py-1.5 rounded-lg text-[9px] font-extrabold uppercase hover:bg-emerald-800 shadow transition">🔍 QR</a>
                             <button type="button" onclick="window.copiarEnlaceQR('${id}')" title="Copiar enlace de verificación" class="bg-amber-500 text-[#1a1205] px-2 py-1.5 rounded-lg text-[9px] font-extrabold uppercase hover:bg-amber-400 shadow transition cursor-pointer">🔗</button>
                             <a href="registro.html?id=${id}" title="Editar registro" class="bg-blue-600 text-white px-2 py-1.5 rounded-lg text-[9px] font-extrabold uppercase hover:bg-blue-700 shadow transition">✏️ Mod</a>
@@ -698,7 +806,6 @@
             actualizarBarraLote();
         }
 
-        // Paso 1: Actualizar vigencia en Firestore (visible para verificar.html)
         window.cambiarVigenciaIndividual = async function(id, nuevaVigencia) {
             try {
                 const payload = {
@@ -864,6 +971,7 @@
             const infoFoto = analizarFoto(alumno);
             const vigencia = obtenerVigencia(alumno);
             const cicloVigente = obtenerCicloVigentePorSemestre(alumno.semestre);
+            const duplicado = esMatriculaDuplicada(alumno);
             const fechaEntregaFmt = alumno.fechaEntregaCredencial
                 ? new Date(alumno.fechaEntregaCredencial).toLocaleString('es-MX')
                 : null;
@@ -888,14 +996,39 @@
                     <p><span class="font-bold">CURP / NSS:</span> ${alumno.curp || 'N/D'} • ${alumno.nss || 'N/D'}</p>
                     <p class="break-all text-[10px] font-mono text-slate-600"><span class="font-bold text-slate-800">URL QR:</span> ${enlaceQR}</p>
                 </div>
+                ${duplicado ? `<div class="bg-rose-50 border border-rose-300 text-rose-700 rounded-xl p-2 text-[11px] font-bold">🚨 Esta matrícula aparece repetida en el padrón. Revisa antes de imprimir.</div>` : ''}
                 ${infoFoto.esPesada ? `<div class="bg-amber-50 border border-amber-300 text-amber-800 rounded-xl p-2 text-[11px] font-bold">⚖️ La foto pesa ${infoFoto.pesoKB} KB (recomendado ≤ ${LIMITE_KB_FOTO} KB para mayor fluidez en impresión).</div>` : ''}
                 ${faltantes.length > 0 ? `<div class="bg-rose-50 border border-rose-300 text-rose-700 rounded-xl p-2 text-[11px] font-bold">⚠️ Campos pendientes antes de imprimir: ${faltantes.join(', ')}</div>` : ''}
                 <div class="flex gap-2 pt-1">
-                    <a href="credencial.html?id=${id}" class="flex-1 text-center bg-[#4a0e1e] text-white py-2 rounded-xl font-black uppercase text-[10px]">🪪 Imprimir Anverso</a>
-                    <a href="reverso.html?id=${id}" class="flex-1 text-center bg-slate-900 text-amber-300 py-2 rounded-xl font-black uppercase text-[10px]">🔄 Imprimir Reverso</a>
+                    <a href="credencial.html?id=${id}" onclick="window.abrirVistaCredencial(event, '${id}', 'credencial.html')" class="flex-1 text-center bg-[#4a0e1e] text-white py-2 rounded-xl font-black uppercase text-[10px]">🪪 Imprimir Anverso</a>
+                    <a href="reverso.html?id=${id}" onclick="window.abrirVistaCredencial(event, '${id}', 'reverso.html')" class="flex-1 text-center bg-slate-900 text-amber-300 py-2 rounded-xl font-black uppercase text-[10px]">🔄 Imprimir Reverso</a>
                 </div>
             `;
             document.getElementById('previewModal').style.display = 'flex';
+        }
+
+        // #2: Respaldo de seguridad completo en JSON
+        window.respaldarJSON = function() {
+            if (padronCompleto.length === 0) {
+                mostrarAlerta("No hay registros en el padrón para respaldar.");
+                return;
+            }
+            const respaldo = {
+                plantel: "CETis No. 116 - Antonia Nava de Catalán",
+                cct: "12DCT0007F",
+                generadoEn: new Date().toISOString(),
+                generadoPor: sesionActiva,
+                totalRegistros: padronCompleto.length,
+                registros: padronCompleto
+            };
+            const blob = new Blob([JSON.stringify(respaldo, null, 2)], { type: "application/json;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            const fecha = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `Respaldo_Padron_CETis116_${fecha}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
         }
 
         window.exportarCSV = function() {
@@ -904,12 +1037,13 @@
                 return;
             }
 
-            const encabezados = ["Nombre Completo", "Matricula", "Especialidad", "Semestre", "Grupo", "Vigencia QR", "Ciclo", "Estado Foto", "Estatus Credencial", "Fecha Entrega", "Entregada Por", "ID Documento"];
+            const encabezados = ["Nombre Completo", "Matricula", "Duplicada", "Especialidad", "Semestre", "Grupo", "Vigencia QR", "Ciclo", "Estado Foto", "Estatus Credencial", "Fecha Entrega", "Entregada Por", "ID Documento"];
             const filas = padronFiltrado.map(a => {
                 const infoFoto = analizarFoto(a);
                 return [
                     `"${(a.nombreCompleto || "").replace(/"/g, '""')}"`,
                     `"${(a.matricula || "").replace(/"/g, '""')}"`,
+                    `"${esMatriculaDuplicada(a) ? "SI" : "NO"}"`,
                     `"${(a.especialidad || "").replace(/"/g, '""')}"`,
                     `"${a.semestre || ""}"`,
                     `"${a.grupo || ""}"`,
@@ -950,7 +1084,9 @@
                     });
                 });
 
+                calcularDuplicados();
                 poblarSelectEspecialidades();
+                restaurarFiltrosDeSesion();
                 actualizarEstadisticas();
                 window.aplicarFiltros();
 
