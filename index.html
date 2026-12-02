@@ -133,7 +133,7 @@
         </div>
     </header>
 
-    <!-- PANEL DE ESTADÍSTICAS INTERACTIVO (INCLUYE CONTADOR DE REPOSICIONES) -->
+    <!-- PANEL DE ESTADÍSTICAS INTERACTIVO -->
     <div class="w-full max-w-6xl grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
         <button type="button" onclick="window.filtrarPorTarjeta('TODOS')" id="card-TODOS" class="stat-card-active text-left bg-slate-900 border border-amber-500/30 hover:border-amber-400 rounded-2xl p-3.5 text-white flex items-center justify-between shadow-lg transition cursor-pointer">
             <div>
@@ -203,8 +203,8 @@
     <!-- BARRA DE BÚSQUEDA, FILTROS Y ORDENAMIENTO -->
     <div class="w-full max-w-6xl bg-white rounded-2xl app-card-shadow p-4 mb-4 border border-slate-200">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-            <div class="md:col-span-4 relative">
-                <input type="text" id="inputBusqueda" oninput="window.aplicarFiltros()" placeholder="Buscar por nombre, matrícula o especialidad (/ o Ctrl+K)..." class="w-full bg-slate-50 border border-slate-300 focus:border-[#4a0e1e] focus:ring-1 focus:ring-[#4a0e1e] rounded-xl px-3 py-2 text-xs text-slate-800 outline-none">
+            <div class="md:col-span-3 relative">
+                <input type="text" id="inputBusqueda" oninput="window.aplicarFiltros()" placeholder="Buscar nombre, matrícula o carrera (/ o Ctrl+K)..." class="w-full bg-slate-50 border border-slate-300 focus:border-[#4a0e1e] focus:ring-1 focus:ring-[#4a0e1e] rounded-xl px-3 py-2 text-xs text-slate-800 outline-none">
             </div>
             <div class="md:col-span-2">
                 <select id="filtroSemestre" onchange="window.aplicarFiltros()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none">
@@ -222,14 +222,24 @@
                     <option value="">Especialidad (Todas)</option>
                 </select>
             </div>
+            <div class="md:col-span-1">
+                <select id="filtroVigencia" onchange="window.aplicarFiltros()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-xs font-bold text-slate-700 outline-none">
+                    <option value="">Vigencia</option>
+                    <option value="Vigente">Vigente</option>
+                    <option value="Reposición emitida">Reposición</option>
+                    <option value="Baja / Suspendida">Baja</option>
+                </select>
+            </div>
             <div class="md:col-span-2">
                 <select id="filtroEstatus" onchange="window.aplicarFiltros()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none">
-                    <option value="">Estatus (Todos)</option>
+                    <option value="">Estatus / Foto</option>
                     <option value="Pendiente">Pendiente</option>
                     <option value="En impresión PVC">En impresión PVC</option>
                     <option value="Lista para entrega">Lista para entrega</option>
                     <option value="Entregada">Entregada</option>
                     <option value="REPOSICION">🔁 Solo reposiciones</option>
+                    <option value="SIN_FOTO">📷 Sin foto</option>
+                    <option value="FOTO_PESADA">⚖️ Foto pesada (&gt;250KB)</option>
                     <option value="INCOMPLETOS">⚠️ Datos incompletos</option>
                 </select>
             </div>
@@ -286,12 +296,13 @@
                         <th class="p-3">Matrícula</th>
                         <th class="p-3">Especialidad</th>
                         <th class="p-3">Sem / Grupo</th>
+                        <th class="p-3">Vigencia QR</th>
                         <th class="p-3">Estatus PVC</th>
                         <th class="p-3 text-center">Acciones de Emisión & Gestión</th>
                     </tr>
                 </thead>
                 <tbody id="tablaEstudiantes" class="divide-y divide-slate-200 text-xs text-slate-800">
-                    <tr><td colspan="8" class="p-6 text-center text-slate-400 italic">Conectando con el padrón...</td></tr>
+                    <tr><td colspan="9" class="p-6 text-center text-slate-400 italic">Conectando con el padrón...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -309,7 +320,7 @@
         </div>
     </div>
 
-    <!-- MODAL DE VISTA RÁPIDA DE ALUMNO, ENTREGA Y QR -->
+    <!-- MODAL DE VISTA RÁPIDA DE ALUMNO, VIGENCIA QR, FOTO Y ENTREGA -->
     <div id="previewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(7, 11, 20, 0.88); z-index: 9998; align-items: center; justify-content: center; padding: 16px;">
         <div class="modal-anim bg-white border-2 border-[#c59b4d] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
             <div class="bg-[#4a0e1e] text-white p-3.5 border-b-2 border-[#c59b4d] flex justify-between items-center">
@@ -345,6 +356,7 @@
         let padronFiltrado = [];
         let seleccionados = new Set();
         const esAdmin = (rolActivo === "admin" || rolActivo === "administrador");
+        const LIMITE_KB_FOTO = 250;
 
         // Atajo de teclado para enfocar el buscador (/ o Ctrl+K)
         document.addEventListener("keydown", (e) => {
@@ -407,6 +419,47 @@
             });
         }
 
+        // Paso 2: Análisis de fotoBase64 (peso en KB y disponibilidad)
+        function analizarFoto(data) {
+            const foto = (data.fotoBase64 || "").trim();
+            if (!foto) {
+                return { tieneFoto: false, pesoKB: 0, esPesada: false, estadoTexto: "Sin foto" };
+            }
+            const base64Limpio = foto.includes(",") ? foto.split(",")[1] : foto;
+            const bytes = Math.round((base64Limpio.length * 3) / 4);
+            const pesoKB = Math.max(1, Math.round(bytes / 1024));
+            const esPesada = pesoKB > LIMITE_KB_FOTO;
+            return {
+                tieneFoto: true,
+                pesoKB,
+                esPesada,
+                estadoTexto: esPesada ? `Foto pesada (${pesoKB} KB)` : `Foto lista (${pesoKB} KB)`
+            };
+        }
+
+        // Paso 1: Vigencia QR y ciclo escolar
+        function obtenerVigencia(data) {
+            if (data.vigenciaCredencial) return data.vigenciaCredencial;
+            if (esRegistroReposicion(data)) return "Reposición emitida";
+            return "Vigente";
+        }
+
+        function obtenerColorVigencia(vigencia) {
+            switch (vigencia) {
+                case "Baja / Suspendida":
+                    return "bg-rose-100 text-rose-800 border-rose-300";
+                case "Reposición emitida":
+                    return "bg-orange-100 text-orange-800 border-orange-300";
+                default:
+                    return "bg-emerald-100 text-emerald-800 border-emerald-300";
+            }
+        }
+
+        function obtenerCicloVigentePorSemestre(semestre) {
+            const sem = Number(semestre || 1);
+            return (sem % 2 === 0) ? "FEB 27 / AGO 27" : "SEP 26 / ENE 27";
+        }
+
         function obtenerClaseSemaforoSemestre(semestre) {
             const num = Number(semestre || 1);
             if (num >= 5) return "sem-5-6";
@@ -424,12 +477,13 @@
         }
 
         function esRegistroReposicion(data) {
-            return data.tipoEmision === "Reposición" || data.esReposicion === true;
+            return data.tipoEmision === "Reposición" || data.esReposicion === true || data.vigenciaCredencial === "Reposición emitida";
         }
 
         function verificarDatosIncompletos(data) {
             const faltantes = [];
-            if (!data.fotoBase64 || data.fotoBase64.trim() === "") faltantes.push("Foto");
+            const infoFoto = analizarFoto(data);
+            if (!infoFoto.tieneFoto) faltantes.push("Foto");
             if (!data.matricula || data.matricula.trim() === "") faltantes.push("Matrícula");
             if (!data.especialidad || data.especialidad.trim() === "") faltantes.push("Especialidad");
             if (!data.semestre) faltantes.push("Semestre");
@@ -500,6 +554,7 @@
             document.getElementById('inputBusqueda').value = "";
             document.getElementById('filtroSemestre').value = "";
             document.getElementById('filtroEspecialidad').value = "";
+            document.getElementById('filtroVigencia').value = "";
             document.getElementById('filtroEstatus').value = "";
             document.getElementById('ordenTabla').value = "nombre_asc";
             window.filtrarPorTarjeta('TODOS');
@@ -509,6 +564,7 @@
             const texto = document.getElementById('inputBusqueda').value.toLowerCase().trim();
             const sem = document.getElementById('filtroSemestre').value;
             const esp = document.getElementById('filtroEspecialidad').value;
+            const vig = document.getElementById('filtroVigencia').value;
             const est = document.getElementById('filtroEstatus').value;
             const orden = document.getElementById('ordenTabla').value;
 
@@ -517,23 +573,30 @@
                 const matricula = (item.matricula || "").toLowerCase();
                 const especialidad = (item.especialidad || "").toUpperCase();
                 const semestre = String(item.semestre || "");
+                const vigencia = obtenerVigencia(item);
                 const estatus = item.estatusCredencial || "Pendiente";
+                const infoFoto = analizarFoto(item);
                 const incompletos = verificarDatosIncompletos(item);
 
                 const coincideTexto = !texto || nombre.includes(texto) || matricula.includes(texto) || especialidad.toLowerCase().includes(texto);
                 const coincideSem = !sem || semestre === sem;
                 const coincideEsp = !esp || especialidad === esp;
+                const coincideVig = !vig || vigencia === vig;
 
                 let coincideEst = true;
                 if (est === "INCOMPLETOS") {
                     coincideEst = incompletos.length > 0;
                 } else if (est === "REPOSICION") {
                     coincideEst = esRegistroReposicion(item);
+                } else if (est === "SIN_FOTO") {
+                    coincideEst = !infoFoto.tieneFoto;
+                } else if (est === "FOTO_PESADA") {
+                    coincideEst = infoFoto.esPesada;
                 } else if (est) {
                     coincideEst = estatus === est;
                 }
 
-                return coincideTexto && coincideSem && coincideEsp && coincideEst;
+                return coincideTexto && coincideSem && coincideEsp && coincideVig && coincideEst;
             });
 
             padronFiltrado.sort((a, b) => {
@@ -555,14 +618,16 @@
             totalAlumnosBadge.innerText = `${padronFiltrado.length} de ${padronCompleto.length} Registros`;
 
             if (padronFiltrado.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400 italic">No se encontraron estudiantes con los filtros seleccionados.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400 italic">No se encontraron estudiantes con los filtros seleccionados.</td></tr>`;
                 return;
             }
 
             padronFiltrado.forEach((data) => {
                 const id = data.id;
                 const estatusActual = data.estatusCredencial || "Pendiente";
+                const vigenciaActual = obtenerVigencia(data);
                 const faltantes = verificarDatosIncompletos(data);
+                const infoFoto = analizarFoto(data);
                 const esReposicion = esRegistroReposicion(data);
                 const estaSeleccionado = seleccionados.has(id);
                 const claseSem = obtenerClaseSemaforoSemestre(data.semestre);
@@ -574,9 +639,17 @@
                         <input type="checkbox" ${estaSeleccionado ? 'checked' : ''} onchange="window.toggleSeleccionIndividual('${id}', this.checked)" class="w-3.5 h-3.5 accent-[#4a0e1e] cursor-pointer">
                     </td>
                     <td data-label="Foto" class="p-3">
-                        <button type="button" onclick="window.abrirVistaRapida('${id}')" title="Ver ficha rápida y QR" class="w-8 h-10 bg-slate-200 rounded border border-slate-300 overflow-hidden shadow-sm hover:ring-2 hover:ring-amber-500 transition cursor-pointer block">
-                            ${data.fotoBase64 ? `<img src="${data.fotoBase64}" alt="Foto" class="w-full h-full object-cover">` : `<span class="text-[10px] text-slate-400 flex items-center justify-center h-full">Sin</span>`}
-                        </button>
+                        <div class="flex flex-col items-center gap-1">
+                            <button type="button" onclick="window.abrirVistaRapida('${id}')" title="Ver ficha rápida y QR" class="w-8 h-10 bg-slate-200 rounded border ${infoFoto.esPesada ? 'border-amber-500 ring-1 ring-amber-400' : (!infoFoto.tieneFoto ? 'border-rose-400' : 'border-slate-300')} overflow-hidden shadow-sm hover:ring-2 hover:ring-amber-500 transition cursor-pointer block">
+                                ${infoFoto.tieneFoto ? `<img src="${data.fotoBase64}" alt="Foto" class="w-full h-full object-cover">` : `<span class="text-[9px] font-black text-rose-600 flex items-center justify-center h-full">SIN</span>`}
+                            </button>
+                            ${!infoFoto.tieneFoto
+                                ? `<span class="bg-rose-100 text-rose-700 border border-rose-300 text-[8px] font-black px-1 rounded uppercase">Sin foto</span>`
+                                : (infoFoto.esPesada
+                                    ? `<span class="bg-amber-100 text-amber-800 border border-amber-300 text-[8px] font-black px-1 rounded font-mono" title="Supera ${LIMITE_KB_FOTO} KB">⚖️ ${infoFoto.pesoKB}KB</span>`
+                                    : `<span class="text-[8px] font-mono text-emerald-700 font-bold">${infoFoto.pesoKB}KB</span>`)
+                            }
+                        </div>
                     </td>
                     <td data-label="Nombre" class="p-3">
                         <div class="font-bold uppercase text-slate-900 flex items-center gap-1.5 flex-wrap justify-end md:justify-start">
@@ -593,6 +666,13 @@
                     </td>
                     <td data-label="Especialidad" class="p-3 uppercase font-medium text-slate-700">${data.especialidad || '-'}</td>
                     <td data-label="Sem / Grupo" class="p-3 font-mono font-bold">${data.semestre || '1'}° "${data.grupo || 'A'}"</td>
+                    <td data-label="Vigencia QR" class="p-3">
+                        <select onchange="window.cambiarVigenciaIndividual('${id}', this.value)" class="border rounded-lg px-2 py-1 text-[10px] font-extrabold uppercase cursor-pointer outline-none ${obtenerColorVigencia(vigenciaActual)}">
+                            <option value="Vigente" ${vigenciaActual === 'Vigente' ? 'selected' : ''}>🟢 Vigente</option>
+                            <option value="Reposición emitida" ${vigenciaActual === 'Reposición emitida' ? 'selected' : ''}>🟠 Reposición</option>
+                            <option value="Baja / Suspendida" ${vigenciaActual === 'Baja / Suspendida' ? 'selected' : ''}>🔴 Baja</option>
+                        </select>
+                    </td>
                     <td data-label="Estatus PVC" class="p-3">
                         <select onchange="window.cambiarEstatusIndividual('${id}', this.value)" class="border rounded-lg px-2 py-1 text-[10px] font-extrabold uppercase cursor-pointer outline-none ${obtenerColorEstatus(estatusActual)}">
                             <option value="Pendiente" ${estatusActual === 'Pendiente' ? 'selected' : ''}>⏳ Pendiente</option>
@@ -616,6 +696,31 @@
             });
 
             actualizarBarraLote();
+        }
+
+        // Paso 1: Actualizar vigencia en Firestore (visible para verificar.html)
+        window.cambiarVigenciaIndividual = async function(id, nuevaVigencia) {
+            try {
+                const payload = {
+                    vigenciaCredencial: nuevaVigencia,
+                    ultimaActualizacionVigencia: new Date().toISOString(),
+                    actualizadoPor: sesionActiva
+                };
+                if (nuevaVigencia === "Reposición emitida") {
+                    payload.tipoEmision = "Reposición";
+                    payload.esReposicion = true;
+                }
+                await updateDoc(doc(db, "estudiantes_credenciales", id), payload);
+                const idx = padronCompleto.findIndex(a => a.id === id);
+                if (idx !== -1) {
+                    padronCompleto[idx] = { ...padronCompleto[idx], ...payload };
+                }
+                actualizarEstadisticas();
+                window.aplicarFiltros();
+            } catch (error) {
+                console.error(error);
+                mostrarAlerta("No se pudo actualizar la vigencia de la credencial.");
+            }
         }
 
         window.cambiarEstatusIndividual = async function(id, nuevoEstatus) {
@@ -706,11 +811,12 @@
 
             const filasHTML = listaAlumnos.map((a, index) => {
                 const faltantes = verificarDatosIncompletos(a);
+                const infoFoto = analizarFoto(a);
                 return `
                     <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50">
                         <div class="min-w-0">
                             <p class="font-black uppercase text-slate-900 truncate">${index + 1}. ${a.nombreCompleto || 'Sin Nombre'}</p>
-                            <p class="font-mono text-[10px] text-slate-600">${a.matricula || 'Sin matrícula'} • ${a.semestre || '1'}° "${a.grupo || 'A'}" • ${a.especialidad || ''}</p>
+                            <p class="font-mono text-[10px] text-slate-600">${a.matricula || 'Sin matrícula'} • ${a.semestre || '1'}° "${a.grupo || 'A'}" • ${infoFoto.estadoTexto}</p>
                             ${faltantes.length > 0 ? `<p class="text-[9px] font-bold text-rose-600">⚠️ Revisar: ${faltantes.join(', ')}</p>` : ''}
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
@@ -755,6 +861,9 @@
             const urlBase = window.location.origin + window.location.pathname.replace(/index\.html.*$/, "");
             const enlaceQR = `${urlBase}verificar.html?id=${id}`;
             const faltantes = verificarDatosIncompletos(alumno);
+            const infoFoto = analizarFoto(alumno);
+            const vigencia = obtenerVigencia(alumno);
+            const cicloVigente = obtenerCicloVigentePorSemestre(alumno.semestre);
             const fechaEntregaFmt = alumno.fechaEntregaCredencial
                 ? new Date(alumno.fechaEntregaCredencial).toLocaleString('es-MX')
                 : null;
@@ -762,7 +871,7 @@
             document.getElementById('previewModalBody').innerHTML = `
                 <div class="flex items-center gap-3">
                     <div class="w-16 h-20 bg-slate-200 rounded-xl border border-slate-300 overflow-hidden shrink-0">
-                        ${alumno.fotoBase64 ? `<img src="${alumno.fotoBase64}" class="w-full h-full object-cover">` : `<div class="w-full h-full flex items-center justify-center text-[10px] text-slate-400">Sin Foto</div>`}
+                        ${infoFoto.tieneFoto ? `<img src="${alumno.fotoBase64}" class="w-full h-full object-cover">` : `<div class="w-full h-full flex items-center justify-center text-[10px] text-slate-400">Sin Foto</div>`}
                     </div>
                     <div>
                         <p class="font-black uppercase text-sm text-slate-900">${alumno.nombreCompleto || 'Sin Nombre'}</p>
@@ -772,12 +881,14 @@
                     </div>
                 </div>
                 <div class="bg-slate-100 rounded-xl p-2.5 border border-slate-200 space-y-1">
-                    <p><span class="font-bold">Estatus actual:</span> ${alumno.estatusCredencial || 'Pendiente'}</p>
-                    <p><span class="font-bold">Tipo de emisión:</span> ${esRegistroReposicion(alumno) ? 'Reposición' : 'Original'}</p>
+                    <p><span class="font-bold">Vigencia QR:</span> ${vigencia} • <span class="font-bold">Ciclo:</span> ${cicloVigente}</p>
+                    <p><span class="font-bold">Estatus PVC:</span> ${alumno.estatusCredencial || 'Pendiente'}</p>
+                    <p><span class="font-bold">Fotografía:</span> ${infoFoto.estadoTexto}</p>
                     ${fechaEntregaFmt ? `<p class="text-emerald-700"><span class="font-bold">Entregada:</span> ${fechaEntregaFmt} (${alumno.entregadaPor || 'N/D'})</p>` : ''}
                     <p><span class="font-bold">CURP / NSS:</span> ${alumno.curp || 'N/D'} • ${alumno.nss || 'N/D'}</p>
                     <p class="break-all text-[10px] font-mono text-slate-600"><span class="font-bold text-slate-800">URL QR:</span> ${enlaceQR}</p>
                 </div>
+                ${infoFoto.esPesada ? `<div class="bg-amber-50 border border-amber-300 text-amber-800 rounded-xl p-2 text-[11px] font-bold">⚖️ La foto pesa ${infoFoto.pesoKB} KB (recomendado ≤ ${LIMITE_KB_FOTO} KB para mayor fluidez en impresión).</div>` : ''}
                 ${faltantes.length > 0 ? `<div class="bg-rose-50 border border-rose-300 text-rose-700 rounded-xl p-2 text-[11px] font-bold">⚠️ Campos pendientes antes de imprimir: ${faltantes.join(', ')}</div>` : ''}
                 <div class="flex gap-2 pt-1">
                     <a href="credencial.html?id=${id}" class="flex-1 text-center bg-[#4a0e1e] text-white py-2 rounded-xl font-black uppercase text-[10px]">🪪 Imprimir Anverso</a>
@@ -793,19 +904,24 @@
                 return;
             }
 
-            const encabezados = ["Nombre Completo", "Matricula", "Especialidad", "Semestre", "Grupo", "Tipo Emision", "Estatus Credencial", "Fecha Entrega", "Entregada Por", "ID Documento"];
-            const filas = padronFiltrado.map(a => [
-                `"${(a.nombreCompleto || "").replace(/"/g, '""')}"`,
-                `"${(a.matricula || "").replace(/"/g, '""')}"`,
-                `"${(a.especialidad || "").replace(/"/g, '""')}"`,
-                `"${a.semestre || ""}"`,
-                `"${a.grupo || ""}"`,
-                `"${esRegistroReposicion(a) ? "Reposicion" : "Original"}"`,
-                `"${a.estatusCredencial || "Pendiente"}"`,
-                `"${a.fechaEntregaCredencial || ""}"`,
-                `"${(a.entregadaPor || "").replace(/"/g, '""')}"`,
-                `"${a.id}"`
-            ]);
+            const encabezados = ["Nombre Completo", "Matricula", "Especialidad", "Semestre", "Grupo", "Vigencia QR", "Ciclo", "Estado Foto", "Estatus Credencial", "Fecha Entrega", "Entregada Por", "ID Documento"];
+            const filas = padronFiltrado.map(a => {
+                const infoFoto = analizarFoto(a);
+                return [
+                    `"${(a.nombreCompleto || "").replace(/"/g, '""')}"`,
+                    `"${(a.matricula || "").replace(/"/g, '""')}"`,
+                    `"${(a.especialidad || "").replace(/"/g, '""')}"`,
+                    `"${a.semestre || ""}"`,
+                    `"${a.grupo || ""}"`,
+                    `"${obtenerVigencia(a)}"`,
+                    `"${obtenerCicloVigentePorSemestre(a.semestre)}"`,
+                    `"${infoFoto.estadoTexto}"`,
+                    `"${a.estatusCredencial || "Pendiente"}"`,
+                    `"${a.fechaEntregaCredencial || ""}"`,
+                    `"${(a.entregadaPor || "").replace(/"/g, '""')}"`,
+                    `"${a.id}"`
+                ];
+            });
 
             const csvContenido = "\uFEFF" + [encabezados.join(","), ...filas.map(f => f.join(","))].join("\n");
             const blob = new Blob([csvContenido], { type: "text/csv;charset=utf-8;" });
@@ -846,7 +962,7 @@
                 }
             } catch (error) {
                 console.error("Error al cargar el padrón:", error);
-                tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-600 font-bold">Error al conectar con Firestore.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-rose-600 font-bold">Error al conectar con Firestore.</td></tr>`;
                 totalAlumnosBadge.innerText = "Error";
             }
         }
