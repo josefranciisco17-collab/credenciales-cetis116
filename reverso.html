@@ -157,10 +157,13 @@
                     </div>
 
                     <!-- Columna derecha: sello oficial digitalizado -->
-                    <div style="width: 11.5mm; height: 14.5mm; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-left: 0.2mm dashed #cbd5e1; padding-left: 1mm;">
+                    <div id="selloReversoBox" style="width: 11.5mm; height: 14.5mm; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-left: 0.2mm dashed #cbd5e1; padding-left: 1mm;">
                         <img
-                            src="sello-cetis116.png"
-                            alt="Sello Oficial CETis No. 116"
+                            id="selloReversoImg"
+                            src="sello-reverso.png"
+                            alt=""
+                            onload="document.getElementById('selloReversoBox').style.display='flex';"
+                            onerror="document.getElementById('selloReversoBox').style.display='none';"
                             style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; mix-blend-mode: multiply; display: block;"
                         >
                     </div>
