@@ -85,6 +85,7 @@
     <script>
         const sesionActiva = localStorage.getItem("cetis116_user_email");
         const rolActivo = (localStorage.getItem("cetis116_user_rol") || "admin").toLowerCase();
+        const tienePermisoAdmin = ["admin", "administrador", "propietario_admin"].includes(rolActivo) || rolActivo.includes("admin");
 
         if (!sesionActiva) {
             window.location.replace("login.html");
@@ -102,8 +103,12 @@
                 display.innerText = `Sesión: ${sesionActiva} • Rol: ${rolActivo.toUpperCase()}`;
             }
             const btnAdmin = document.getElementById("btnAdminNav");
-            if (btnAdmin && rolActivo !== "admin" && rolActivo !== "administrador") {
+            if (btnAdmin && !tienePermisoAdmin) {
                 btnAdmin.style.display = "none";
+            }
+            const btnBorrarTodos = document.getElementById("btnBorrarTodosPadron");
+            if (btnBorrarTodos && !tienePermisoAdmin) {
+                btnBorrarTodos.style.display = "none";
             }
         });
     </script>
@@ -200,6 +205,9 @@
             <button onclick="window.exportarCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold px-3.5 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
                 <span>📊</span> Exportar Excel
             </button>
+            <button id="btnBorrarTodosPadron" onclick="window.eliminarTodosRegistros()" class="bg-rose-700 hover:bg-rose-800 text-white font-extrabold px-3 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>🗑️</span> Borrar Todos
+            </button>
             <a href="registro.html" class="btn-gold font-extrabold px-4 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-2">
                 <span>➕</span> Nuevo Registro
             </a>
@@ -261,11 +269,16 @@
             </div>
         </div>
 
-        <!-- BARRA DE ACCIONES EN LOTE + LOTE PARA IMPRESIÓN PVC -->
+        <!-- BARRA DE ACCIONES EN LOTE + BORRADO MÚLTIPLE -->
         <div id="barraLote" style="display: none;" class="mt-3 pt-3 border-t border-slate-200 flex flex-col lg:flex-row items-center justify-between gap-2 bg-amber-50 border border-amber-300 rounded-xl p-2.5">
-            <p class="text-xs font-black text-[#4a0e1e]">
-                <span id="contadorSeleccionados">0</span> alumno(s) seleccionado(s)
-            </p>
+            <div class="flex items-center gap-2 flex-wrap justify-center lg:justify-start">
+                <p class="text-xs font-black text-[#4a0e1e]">
+                    <span id="contadorSeleccionados">0</span> alumno(s) seleccionado(s)
+                </p>
+                <button type="button" onclick="window.seleccionarTodosVisibles()" class="bg-white hover:bg-amber-100 text-slate-800 border border-amber-400 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase cursor-pointer">
+                    Seleccionar todos (<span id="totalVisiblesSel">0</span>)
+                </button>
+            </div>
             <div class="flex items-center gap-1.5 flex-wrap justify-center">
                 <button type="button" onclick="window.abrirColaImpresionPVC()" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-lg text-[11px] font-black uppercase cursor-pointer flex items-center gap-1">
                     <span>🖨️</span> Cola Impresión PVC
@@ -277,6 +290,9 @@
                     <option value="Entregada">Marcar como: Entregada</option>
                 </select>
                 <button type="button" onclick="window.aplicarEstatusLote()" class="bg-[#4a0e1e] hover:bg-rose-900 text-amber-300 px-3 py-1.5 rounded-lg text-[11px] font-black uppercase cursor-pointer">Aplicar Lote</button>
+                <button id="btnBorrarSeleccionados" type="button" onclick="window.eliminarSeleccionados()" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-[11px] font-black uppercase cursor-pointer flex items-center gap-1">
+                    <span>🗑️</span> Borrar Seleccionados
+                </button>
                 <button type="button" onclick="window.deseleccionarTodos()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase cursor-pointer">Cancelar</button>
             </div>
         </div>
@@ -296,7 +312,7 @@
                 <thead>
                     <tr class="bg-slate-100 text-slate-600 text-[10px] uppercase tracking-wider border-b border-slate-200">
                         <th class="p-3 w-8 text-center">
-                            <input type="checkbox" id="checkTodos" onchange="window.toggleSeleccionarTodos(this)" class="w-3.5 h-3.5 accent-[#4a0e1e] cursor-pointer">
+                            <input type="checkbox" id="checkTodos" title="Seleccionar todos los visibles" onchange="window.toggleSeleccionarTodos(this)" class="w-3.5 h-3.5 accent-[#4a0e1e] cursor-pointer">
                         </th>
                         <th class="p-3">Foto</th>
                         <th class="p-3">Nombre Completo</th>
@@ -317,7 +333,7 @@
 
     <!-- MODAL PERSONALIZADO (ALERTAS Y CONFIRMACIÓN) -->
     <div id="customModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(7, 11, 20, 0.85); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
-        <div class="modal-anim bg-white border-2 border-[#c59b4d] rounded-2xl w-full max-w-[340px] shadow-2xl overflow-hidden text-center p-5">
+        <div class="modal-anim bg-white border-2 border-[#c59b4d] rounded-2xl w-full max-w-[360px] shadow-2xl overflow-hidden text-center p-5">
             <div class="w-10 h-10 bg-[#4a0e1e] text-amber-300 rounded-full mx-auto flex items-center justify-center text-lg font-bold border border-amber-400 mb-2">⚙️</div>
             <h3 class="text-xs font-black uppercase tracking-wider text-[#4a0e1e] mb-1">CETis No. 116</h3>
             <p id="modalMessage" class="text-xs font-bold text-slate-800 mb-4 whitespace-pre-line">Mensaje del sistema</p>
@@ -363,7 +379,7 @@
         let padronFiltrado = [];
         let seleccionados = new Set();
         let matriculasDuplicadasSet = new Set();
-        const esAdmin = (rolActivo === "admin" || rolActivo === "administrador");
+        const esAdmin = tienePermisoAdmin;
         const LIMITE_KB_FOTO = 250;
         const STORAGE_FILTROS_KEY = "cetis116_filtros_padron_v1";
 
@@ -443,7 +459,6 @@
             });
         }
 
-        // Bloqueo preventivo antes de abrir anverso o reverso si faltan datos críticos
         window.abrirVistaCredencial = function(event, id, destino) {
             const alumno = padronCompleto.find(a => a.id === id);
             if (!alumno) return;
@@ -462,7 +477,6 @@
             }
         }
 
-        // #2: Detección de matrículas duplicadas
         function calcularDuplicados() {
             const conteo = new Map();
             padronCompleto.forEach(item => {
@@ -597,7 +611,6 @@
             }
         }
 
-        // #2: Guardar y restaurar filtros automáticamente en sessionStorage
         function guardarFiltrosEnSesion() {
             const estado = {
                 busqueda: document.getElementById('inputBusqueda').value,
@@ -719,12 +732,18 @@
         function renderizarTabla() {
             const tbody = document.getElementById('tablaEstudiantes');
             const totalAlumnosBadge = document.getElementById('totalAlumnosBadge');
+            const masterCheck = document.getElementById('checkTodos');
 
             tbody.innerHTML = "";
             totalAlumnosBadge.innerText = `${padronFiltrado.length} de ${padronCompleto.length} Registros`;
 
+            if (masterCheck) {
+                masterCheck.checked = padronFiltrado.length > 0 && padronFiltrado.every(item => seleccionados.has(item.id));
+            }
+
             if (padronFiltrado.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400 italic">No se encontraron estudiantes con los filtros seleccionados.</td></tr>`;
+                actualizarBarraLote();
                 return;
             }
 
@@ -796,7 +815,7 @@
                             <a href="verificar.html?id=${id}" target="_blank" title="Abrir validación QR pública" class="bg-emerald-700 text-white px-2 py-1.5 rounded-lg text-[9px] font-extrabold uppercase hover:bg-emerald-800 shadow transition">🔍 QR</a>
                             <button type="button" onclick="window.copiarEnlaceQR('${id}')" title="Copiar enlace de verificación" class="bg-amber-500 text-[#1a1205] px-2 py-1.5 rounded-lg text-[9px] font-extrabold uppercase hover:bg-amber-400 shadow transition cursor-pointer">🔗</button>
                             <a href="registro.html?id=${id}" title="Editar registro" class="bg-blue-600 text-white px-2 py-1.5 rounded-lg text-[9px] font-extrabold uppercase hover:bg-blue-700 shadow transition">✏️ Mod</a>
-                            ${esAdmin ? `<button type="button" onclick="window.eliminar('${id}', '${(data.nombreCompleto || 'Estudiante').replace(/'/g, "\\'")}')" title="Eliminar registro" class="bg-rose-600 text-white px-2 py-1.5 rounded-lg text-[9px] font-extrabold uppercase hover:bg-rose-700 shadow transition cursor-pointer">🗑️ Elim</button>` : ''}
+                            ${esAdmin ? `<button type="button" onclick="window.eliminar('${id}', '${(data.nombreCompleto || 'Estudiante').replace(/'/g, "\\'")}')" title="Eliminar credencial" class="bg-rose-600 text-white px-2 py-1.5 rounded-lg text-[9px] font-extrabold uppercase hover:bg-rose-700 shadow transition cursor-pointer">🗑️ Elim</button>` : ''}
                         </div>
                     </td>
                 `;
@@ -864,6 +883,11 @@
             renderizarTabla();
         }
 
+        window.seleccionarTodosVisibles = function() {
+            padronFiltrado.forEach(item => seleccionados.add(item.id));
+            renderizarTabla();
+        }
+
         window.deseleccionarTodos = function() {
             seleccionados.clear();
             const master = document.getElementById('checkTodos');
@@ -874,6 +898,12 @@
         function actualizarBarraLote() {
             const barra = document.getElementById('barraLote');
             const contador = document.getElementById('contadorSeleccionados');
+            const totalVisiblesSel = document.getElementById('totalVisiblesSel');
+            const btnBorrarSel = document.getElementById('btnBorrarSeleccionados');
+
+            if (totalVisiblesSel) totalVisiblesSel.innerText = padronFiltrado.length;
+            if (btnBorrarSel) btnBorrarSel.style.display = esAdmin ? "inline-flex" : "none";
+
             if (seleccionados.size > 0) {
                 barra.style.display = 'flex';
                 contador.innerText = seleccionados.size;
@@ -910,6 +940,89 @@
                 console.error(error);
                 mostrarAlerta("Ocurrió un error al aplicar el cambio en lote.");
             }
+        }
+
+        // Eliminar múltiples credenciales seleccionadas
+        window.eliminarSeleccionados = function() {
+            if (!esAdmin) {
+                mostrarAlerta("Solo cuentas con rol Administrador pueden eliminar credenciales.");
+                return;
+            }
+            const idsAEliminar = [...seleccionados];
+            if (idsAEliminar.length === 0) return;
+
+            mostrarAlerta(
+                `¿Seguro que deseas eliminar ${idsAEliminar.length} credencial(es) seleccionada(s)? Esta acción no se puede deshacer.`,
+                async () => {
+                    try {
+                        const batch = writeBatch(db);
+                        idsAEliminar.forEach(id => {
+                            batch.delete(doc(db, "estudiantes_credenciales", id));
+                        });
+                        await batch.commit();
+
+                        padronCompleto = padronCompleto.filter(item => !seleccionados.has(item.id));
+                        seleccionados.clear();
+                        const master = document.getElementById('checkTodos');
+                        if (master) master.checked = false;
+
+                        calcularDuplicados();
+                        poblarSelectEspecialidades();
+                        actualizarEstadisticas();
+                        window.aplicarFiltros();
+                        mostrarAlerta(`Se eliminaron ${idsAEliminar.length} credencial(es) correctamente.`);
+                    } catch (error) {
+                        console.error("Error al eliminar seleccionados:", error);
+                        mostrarAlerta("No se pudieron eliminar las credenciales seleccionadas.");
+                    }
+                },
+                true,
+                `Borrar (${idsAEliminar.length})`
+            );
+        }
+
+        // Eliminar todas las credenciales del padrón
+        window.eliminarTodosRegistros = function() {
+            if (!esAdmin) {
+                mostrarAlerta("Solo cuentas con rol Administrador pueden borrar todo el padrón.");
+                return;
+            }
+            if (padronCompleto.length === 0) {
+                mostrarAlerta("No hay credenciales registradas para borrar.");
+                return;
+            }
+
+            const totalBorrar = padronCompleto.length;
+            mostrarAlerta(
+                `⚠️ ATENCIÓN: Vas a eliminar TODAS las ${totalBorrar} credencial(es) del padrón.\n\nSe recomienda descargar un "Respaldo JSON" antes de continuar. ¿Deseas borrar todo?`,
+                async () => {
+                    try {
+                        const snapshot = await getDocs(collection(db, "estudiantes_credenciales"));
+                        const batch = writeBatch(db);
+                        snapshot.forEach((docSnap) => {
+                            batch.delete(docSnap.ref);
+                        });
+                        await batch.commit();
+
+                        padronCompleto = [];
+                        padronFiltrado = [];
+                        seleccionados.clear();
+                        matriculasDuplicadasSet.clear();
+                        const master = document.getElementById('checkTodos');
+                        if (master) master.checked = false;
+
+                        poblarSelectEspecialidades();
+                        actualizarEstadisticas();
+                        renderizarTabla();
+                        mostrarAlerta(`Se eliminaron las ${totalBorrar} credencial(es) del padrón.`);
+                    } catch (error) {
+                        console.error("Error al borrar todo el padrón:", error);
+                        mostrarAlerta("Ocurrió un error al intentar borrar todo el padrón.");
+                    }
+                },
+                true,
+                `Borrar Todo (${totalBorrar})`
+            );
         }
 
         window.abrirColaImpresionPVC = function() {
@@ -1007,7 +1120,6 @@
             document.getElementById('previewModal').style.display = 'flex';
         }
 
-        // #2: Respaldo de seguridad completo en JSON
         window.respaldarJSON = function() {
             if (padronCompleto.length === 0) {
                 mostrarAlerta("No hay registros en el padrón para respaldar.");
