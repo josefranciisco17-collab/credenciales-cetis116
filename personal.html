@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Padrón Personal Docente - Credenciales CETis No. 116</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #070b14;
+            color: #0f172a;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #d4b26f 0%, #c59b4d 100%);
+            color: #1a1205;
+        }
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #e0c283 0%, #d1a95b 100%);
+        }
+        .app-card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+        }
+        @keyframes modalPop {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .modal-anim {
+            animation: modalPop 0.25s ease-out;
+        }
+    </style>
+    <script>
+        const sesionActiva = localStorage.getItem("cetis116_user_email");
+        const rolActivo = (localStorage.getItem("cetis116_user_rol") || "admin").toLowerCase();
+        const tienePermisoAdmin = ["admin", "administrador", "propietario_admin"].includes(rolActivo) || rolActivo.includes("admin");
+
+        if (!sesionActiva) {
+            window.location.replace("login.html");
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center p-3 md:p-6">
+
+    <!-- ENCABEZADO -->
+    <header class="w-full max-w-5xl bg-[#4a0e1e] text-white border-b-4 border-[#c59b4d] rounded-2xl app-card-shadow p-4 mb-4 flex flex-col items-center text-center gap-2">
+        <div class="w-12 h-12 bg-white rounded-xl p-1 flex items-center justify-center shadow border border-amber-400">
+            <img src="logo116.png" alt="CETis 116" class="w-full h-full object-contain">
+        </div>
+        <div>
+            <p class="text-[9px] font-extrabold tracking-widest text-amber-300 uppercase">CETis 116 - Antonia Nava de Catalán • C.C.T. 12DCT0007F</p>
+            <h1 class="text-base md:text-lg font-black tracking-wider uppercase text-white mt-0.5">Padrón de Personal Docente</h1>
+            <p class="text-[10px] text-amber-200/90 font-mono mt-0.5">Consulta, edita o imprime credenciales docentes</p>
+        </div>
+        <div class="flex items-center justify-center gap-2 pt-2 border-t border-amber-500/30 w-full flex-wrap">
+            <a href="index.html" class="bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-4 py-1.5 rounded-xl text-[10px] font-extrabold uppercase transition shadow">
+                ⬅ Padrón Alumnos
+            </a>
+            <a href="registro_personal.html" class="btn-gold font-black px-4 py-1.5 rounded-xl text-[10px] uppercase tracking-wider transition shadow">
+                ➕ Nueva Credencial Docente
+            </a>
+            <button type="button" onclick="window.cargarPersonal(true)" class="bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-4 py-1.5 rounded-xl text-[10px] font-extrabold uppercase transition shadow cursor-pointer">
+                🔄 Sincronizar
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="w-full max-w-5xl bg-white rounded-2xl app-card-shadow p-4 md:p-6 border border-slate-200 space-y-4 mb-4">
+        <div class="flex flex-col sm:flex-row gap-3 justify-between items-center">
+            <input type="text" id="buscarDocente" placeholder="Buscar por nombre, turno o CURP..." class="w-full sm:w-80 bg-slate-50 border border-slate-300 focus:border-[#4a0e1e] rounded-xl px-3 py-2 text-xs font-bold uppercase text-slate-900 outline-none">
+            <span id="contadorDocentes" class="text-[11px] font-mono font-bold text-slate-600">0 registros</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-[#4a0e1e] text-amber-300 uppercase text-[10px] tracking-wider">
+                        <th class="p-2.5 rounded-tl-xl">Foto</th>
+                        <th class="p-2.5">Nombre Completo</th>
+                        <th class="p-2.5">Turno</th>
+                        <th class="p-2.5">CURP</th>
+                        <th class="p-2.5">Tipo de Sangre</th>
+                        <th class="p-2.5">Vigencia</th>
+                        <th class="p-2.5">C.C.T.</th>
+                        <th class="p-2.5 rounded-tr-xl text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPersonalDocente" class="divide-y divide-slate-200">
+                    <tr>
+                        <td colspan="8" class="p-4 text-center text-slate-500 font-bold">Cargando personal docente...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- MODAL PERSONALIZADO -->
+    <div id="customModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(7, 11, 20, 0.85); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
+        <div class="modal-anim bg-white border-2 border-[#c59b4d] rounded-2xl w-full max-w-[340px] shadow-2xl overflow-hidden text-center p-5">
+            <div class="w-10 h-10 bg-[#4a0e1e] text-amber-300 rounded-full mx-auto flex items-center justify-center text-lg font-bold border border-amber-400 mb-2">⚙️</div>
+            <h3 class="text-xs font-black uppercase tracking-wider text-[#4a0e1e] mb-1">CETis No. 116</h3>
+            <p id="modalMessage" class="text-xs font-bold text-slate-800 mb-4 whitespace-pre-line">Mensaje del sistema</p>
+            <div id="modalButtons" class="flex gap-2 justify-center">
+                <button onclick="window.cerrarModalPersonalizado()" class="w-full btn-gold font-black py-2.5 rounded-xl uppercase text-xs tracking-wider cursor-pointer">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="w-full max-w-5xl text-center text-slate-400 text-[10px] py-3 border-t border-slate-800">
+        <p>CETis No. 116 • C.C.T. 12DCT0007F • Acapulco, Guerrero</p>
+        <p class="text-amber-400/80 mt-0.5">Plataforma Inteligente de Credencialización • By J.F.A.M</p>
+    </footer>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { collection, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        let listaDocentes = [];
+        const tbody = document.getElementById("tablaPersonalDocente");
+        const inputBuscar = document.getElementById("buscarDocente");
+        const contador = document.getElementById("contadorDocentes");
+
+        window.cerrarModalPersonalizado = function() {
+            document.getElementById("customModal").style.display = "none";
+        };
+
+        window.mostrarAlerta = function(mensaje, callbackConfirmar = null, mostrarCancelar = false, textoConfirmar = "Eliminar") {
+            document.getElementById("modalMessage").innerText = mensaje;
+            const modal = document.getElementById("customModal");
+            const btnContainer = document.getElementById("modalButtons");
+
+            if (mostrarCancelar) {
+                btnContainer.innerHTML = `
+                    <button onclick="window.cerrarModalPersonalizado()" class="flex-1 bg-slate-200 text-slate-700 font-black py-2.5 rounded-xl uppercase text-xs cursor-pointer">Cancelar</button>
+                    <button id="btnModalConfirmar" class="flex-1 bg-rose-600 text-white font-black py-2.5 rounded-xl uppercase text-xs cursor-pointer">${textoConfirmar}</button>
+                `;
+                document.getElementById("btnModalConfirmar").onclick = () => {
+                    window.cerrarModalPersonalizado();
+                    if (callbackConfirmar) callbackConfirmar();
+                };
+            } else {
+                btnContainer.innerHTML = `
+                    <button onclick="window.cerrarModalPersonalizado()" class="w-full btn-gold font-black py-2.5 rounded-xl uppercase text-xs cursor-pointer">Aceptar</button>
+                `;
+            }
+            modal.style.display = "flex";
+        };
+
+        function escaparHtml(texto) {
+            return String(texto || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function renderizarTabla(registros) {
+            contador.innerText = `${registros.length} ${registros.length === 1 ? "registro" : "registros"}`;
+
+            if (!registros.length) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-500 font-bold">No hay registros de personal docente.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = registros.map(item => {
+                const nombreSeguro = escaparHtml(item.nombreCompleto || "-");
+                const nombreJs = JSON.stringify(item.nombreCompleto || "Docente");
+                const fotoHtml = item.fotoBase64
+                    ? `<img src="${item.fotoBase64}" alt="${nombreSeguro}" class="w-9 h-11 object-cover rounded-lg border border-[#c59b4d]">`
+                    : `<div class="w-9 h-11 bg-slate-200 rounded-lg border border-slate-300 flex items-center justify-center text-[9px] text-slate-500 font-bold">Sin foto</div>`;
+
+                const botonEliminar = tienePermisoAdmin
+                    ? `<button type="button" onclick='window.eliminarDocente(${JSON.stringify(item.id)}, ${nombreJs})' class="inline-block bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase cursor-pointer transition">🗑️</button>`
+                    : "";
+
+                return `
+                    <tr class="hover:bg-amber-50/50 transition">
+                        <td class="p-2">${fotoHtml}</td>
+                        <td class="p-2 font-black text-slate-900 uppercase">${nombreSeguro}</td>
+                        <td class="p-2 font-bold text-slate-700 uppercase">${escaparHtml(item.turno || "-")}</td>
+                        <td class="p-2 font-mono text-[11px] text-slate-800 uppercase">${escaparHtml(item.curp || "-")}</td>
+                        <td class="p-2 font-mono font-black text-rose-700 uppercase">${escaparHtml(item.tipoSangre || "-")}</td>
+                        <td class="p-2 font-mono text-[11px] text-slate-700 uppercase">${escaparHtml(item.vigencia || "-")}</td>
+                        <td class="p-2 font-mono font-bold text-[#4a0e1e] uppercase">${escaparHtml(item.cct || "-")}</td>
+                        <td class="p-2 text-center whitespace-nowrap space-x-1">
+                            <a href="credencial_personal.html?id=${encodeURIComponent(item.id)}" class="inline-block bg-[#4a0e1e] hover:bg-[#631328] text-amber-300 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition">
+                                🪪 Credencial
+                            </a>
+                            <a href="registro_personal.html?id=${encodeURIComponent(item.id)}" class="inline-block bg-amber-500 hover:bg-amber-400 text-[#1a1205] px-2.5 py-1 rounded-lg text-[10px] font-black uppercase transition">
+                                ✏️ Editar
+                            </a>
+                            ${botonEliminar}
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        window.eliminarDocente = function(id, nombre) {
+            if (!tienePermisoAdmin) {
+                mostrarAlerta("Solo cuentas con rol Administrador pueden eliminar registros.");
+                return;
+            }
+            mostrarAlerta(`¿Eliminar el registro de personal docente:\n"${nombre}"?`, async () => {
+                try {
+                    await deleteDoc(doc(db, "personal_credenciales", id));
+                    listaDocentes = listaDocentes.filter(d => d.id !== id);
+                    filtrarDocentes();
+                    mostrarAlerta("Registro eliminado correctamente.");
+                } catch (error) {
+                    console.error("Error al eliminar docente:", error);
+                    mostrarAlerta("No se pudo eliminar el registro.");
+                }
+            }, true, "Eliminar");
+        };
+
+        function filtrarDocentes() {
+            const q = inputBuscar.value.trim().toUpperCase();
+            if (!q) {
+                renderizarTabla(listaDocentes);
+                return;
+            }
+            const filtrados = listaDocentes.filter(d =>
+                (d.nombreCompleto || "").toUpperCase().includes(q) ||
+                (d.curp || "").toUpperCase().includes(q) ||
+                (d.turno || "").toUpperCase().includes(q)
+            );
+            renderizarTabla(filtrados);
+        }
+
+        window.cargarPersonal = async function(notificar = false) {
+            try {
+                const snap = await getDocs(collection(db, "personal_credenciales"));
+                listaDocentes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                listaDocentes.sort((a, b) => (a.nombreCompleto || "").localeCompare(b.nombreCompleto || ""));
+                filtrarDocentes();
+                if (notificar) {
+                    mostrarAlerta(`Padrón docente sincronizado (${listaDocentes.length} registros).`);
+                }
+            } catch (error) {
+                console.error("Error al cargar personal docente:", error);
+                tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-rose-600 font-bold">Error al consultar Firestore.</td></tr>`;
+            }
+        };
+
+        inputBuscar.addEventListener("input", filtrarDocentes);
+        window.cargarPersonal();
+    </script>
+</body>
+</html>
