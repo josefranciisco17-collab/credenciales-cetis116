@@ -186,11 +186,11 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td style="width: 40%; padding-top: 0.7mm; vertical-align: bottom;">
+                                <td style="width: 45%; padding-top: 0.7mm; vertical-align: bottom;">
                                     <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
-                                    <div style="font-size: 6pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm;">MATUTINO</div>
+                                    <div id="cardTurno" style="font-size: 6pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm;">-</div>
                                 </td>
-                                <td style="width: 60%; padding-top: 0.7mm; vertical-align: bottom; text-align: right;">
+                                <td style="width: 55%; padding-top: 0.7mm; vertical-align: bottom; text-align: right;">
                                     <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TIPO DE SANGRE:</div>
                                     <div id="cardSangre" style="font-size: 5.8pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm; white-space: nowrap;">-</div>
                                 </td>
@@ -262,7 +262,8 @@
                     
                     document.getElementById('cardMatricula').innerText = data.matricula || '';
                     document.getElementById('cardCurp').innerText = data.curp || '';
-                    document.getElementById('cardSangre').innerText = data.tipoSangre || 'O+';
+                    document.getElementById('cardTurno').innerText = (data.turno || '').trim().toUpperCase() || '-';
+                    document.getElementById('cardSangre').innerText = (data.tipoSangre || '').trim().toUpperCase() || '-';
 
                     if (data.fotoBase64) {
                         document.getElementById('cardFoto').src = data.fotoBase64;
