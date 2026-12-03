@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credencial Personal Docente - CETis No. 116</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+
+        body {
+            background-color: #070b14;
+            color: #0f172a;
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* TARJETA CR-80 VERTICAL EXACTA (54mm x 85.6mm) */
+        .cr80-card {
+            width: 54mm;
+            height: 85.6mm;
+            background-color: #fcfaf5;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2.5mm;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+            border: 0.3mm solid #c59b4d;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4b26f 0%, #c59b4d 100%);
+            color: #1a1205;
+        }
+
+        @media print {
+            @page {
+                size: 54mm 85.6mm;
+                margin: 0 !important;
+            }
+            html, body {
+                width: 54mm !important;
+                height: 85.6mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fcfaf5 !important;
+                overflow: hidden !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #areaImpresion {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 54mm !important;
+                height: 85.6mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .cr80-card {
+                width: 54mm !important;
+                height: 85.6mm !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barra de Navegación (Se oculta al imprimir) -->
+    <div class="no-print" style="width: 54mm; display: flex; justify-content: space-between; margin-bottom: 12px;">
+        <a href="index.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+            ⬅ Padrón
+        </a>
+        <a id="linkEditar" href="registro_personal.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+            ✏️ Editar
+        </a>
+    </div>
+
+    <!-- ÁREA DE IMPRESIÓN -->
+    <div id="areaImpresion">
+        <div class="cr80-card">
+
+            <!-- FONDO INSTITUCIONAL -->
+            <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fdfbf7"/>
+                        <stop offset="50%" stop-color="#f5efe2"/>
+                        <stop offset="100%" stop-color="#ebe1cd"/>
+                    </linearGradient>
+                    <pattern id="gridGuilloche" width="12" height="12" patternUnits="userSpaceOnUse">
+                        <path d="M 12 0 L 0 12 M 0 0 L 12 12" fill="none" stroke="#c59b4d" stroke-width="0.35" stroke-opacity="0.22"/>
+                    </pattern>
+                </defs>
+                <rect width="204" height="323" fill="url(#bgGrad)"/>
+                <rect width="204" height="323" fill="url(#gridGuilloche)"/>
+                <path d="M -10 75 Q 60 55 120 80 T 215 65 L 215 323 L -10 323 Z" fill="#c59b4d" fill-opacity="0.08"/>
+            </svg>
+
+            <img src="logo116.png" alt="" style="position: absolute; top: 30mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.08; z-index: 1; pointer-events: none;">
+
+            <!-- CONTENIDO ANVERSO PERSONAL DOCENTE -->
+            <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm;">
+
+                <!-- ENCABEZADO -->
+                <div style="width: 54mm; height: 12.5mm; background-color: #4a0e1e; border-bottom: 0.8mm solid #c59b4d; padding: 1mm 1.8mm;">
+                    <table style="width: 100%; height: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 8.5mm; vertical-align: middle; text-align: left;">
+                                <div style="width: 8mm; height: 8mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d;">
+                                    <img src="logo-dgti.png" alt="DGETI" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                </div>
+                            </td>
+                            <td style="vertical-align: middle; text-align: center; padding: 0 1mm;">
+                                <div style="font-size: 4.8pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.1;">SEP • SEMS • DGETI</div>
+                                <div style="font-size: 8pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.15; margin-top: 0.2mm;">CETis No. 116</div>
+                                <div style="font-size: 4.6pt; color: #fecdd3; font-style: italic; line-height: 1.1;">"Antonia Nava de Catalán"</div>
+                            </td>
+                            <td style="width: 8.5mm; vertical-align: middle; text-align: right;">
+                                <div style="width: 8mm; height: 8mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
+                                    <img src="logo116.png" alt="CETis 116" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- CUERPO: FOTO + SOLO LOS DATOS SOLICITADOS -->
+                <div style="padding: 1.2mm 2.2mm 0 2.2mm;">
+
+                    <div style="text-align: center; margin-bottom: 0.8mm;">
+                        <span id="badgePersonal" style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.8pt; font-weight: 800; padding: 0.3mm 2.5mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px;">
+                            PERSONAL DOCENTE
+                        </span>
+                    </div>
+
+                    <!-- Fotografía -->
+                    <div style="display: flex; justify-content: center; margin-bottom: 1mm;">
+                        <div style="width: 15mm; height: 18mm; background-color: #e2e8f0; border: 0.5mm solid #4a0e1e; outline: 0.25mm solid #c59b4d; border-radius: 1.2mm; overflow: hidden;">
+                            <img id="docFoto" src="" alt="Foto Docente" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                        </div>
+                    </div>
+
+                    <!-- Nombre completo -->
+                    <div id="docNombre" style="text-align: center; font-size: 6.8pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; min-height: 5.5mm; display: flex; align-items: center; justify-content: center; margin-bottom: 1mm; word-wrap: break-word;">
+                        CARGANDO...
+                    </div>
+
+                    <!-- Tabla con los datos exactos -->
+                    <div style="background-color: rgba(255, 255, 255, 0.9); border: 0.3mm solid #94a3b8; border-radius: 1.2mm; padding: 1mm 1.5mm;">
+                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                            <tr>
+                                <td style="width: 48%; padding-bottom: 0.7mm; vertical-align: top;">
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
+                                    <div id="docTurno" style="font-size: 5.8pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm;">-</div>
+                                </td>
+                                <td style="width: 52%; padding-bottom: 0.7mm; vertical-align: top; text-align: right;">
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TIPO DE SANGRE:</div>
+                                    <div id="docSangre" style="font-size: 5.8pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm;">-</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" style="padding: 0.6mm 0; border-top: 0.2mm solid #e2e8f0; border-bottom: 0.2mm solid #e2e8f0; vertical-align: middle;">
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">CURP:</div>
+                                    <div id="docCurp" style="font-size: 5.8pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.2mm; word-break: break-all;">-</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="width: 52%; padding-top: 0.6mm; vertical-align: bottom;">
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">VIGENCIA:</div>
+                                    <div id="docVigencia" style="font-size: 5.6pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.2mm;">-</div>
+                                </td>
+                                <td style="width: 48%; padding-top: 0.6mm; vertical-align: bottom; text-align: right;">
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">C.C.T.:</div>
+                                    <div id="docCct" style="font-size: 5.6pt; font-weight: 900; color: #4a0e1e; font-family: monospace; line-height: 1.15; margin-top: 0.2mm;">-</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                </div>
+
+                <!-- FIRMA DEL TRABAJADOR EN EL ANVERSO -->
+                <div style="position: absolute; bottom: 1.5mm; left: 2.2mm; right: 2.2mm; text-align: center;">
+                    <div style="height: 6.5mm; display: flex; align-items: flex-end; justify-content: center; overflow: hidden;">
+                        <img id="docFirmaImg" src="" alt="" style="max-height: 6mm; max-width: 28mm; object-fit: contain; display: none;">
+                    </div>
+                    <div style="border-top: 0.3mm solid #475569; padding-top: 0.4mm; font-size: 4.8pt; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.3px;">
+                        Firma del Trabajador
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón de Impresión -->
+    <div class="no-print" style="margin-top: 16px;">
+        <button onclick="window.print()" class="btn-gold" style="font-weight: 900; padding: 10px 24px; border-radius: 12px; border: none; cursor: pointer; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+            🖨️ Imprimir Credencial Docente
+        </button>
+    </div>
+
+    <script type="module">
+        import { db, doc, getDoc } from "./firebase-config.js";
+
+        async function cargarCredencialPersonal() {
+            const params = new URLSearchParams(window.location.search);
+            const personalId = params.get("id");
+
+            if (!personalId) {
+                alert("No se especificó el registro del personal docente.");
+                return;
+            }
+
+            document.getElementById("linkEditar").href = `registro_personal.html?id=${encodeURIComponent(personalId)}`;
+
+            try {
+                const docSnap = await getDoc(doc(db, "personal_credenciales", personalId));
+                if (!docSnap.exists()) {
+                    alert("Registro de personal no encontrado en Firebase.");
+                    return;
+                }
+
+                const data = docSnap.data();
+                document.getElementById("badgePersonal").innerText = `PERSONAL ${(data.tipoPersonal || "DOCENTE").toUpperCase()}`;
+                document.getElementById("docNombre").innerText = (data.nombreCompleto || "").toUpperCase() || "-";
+                document.getElementById("docTurno").innerText = (data.turno || "").toUpperCase() || "-";
+                document.getElementById("docSangre").innerText = (data.tipoSangre || "").toUpperCase() || "-";
+                document.getElementById("docCurp").innerText = (data.curp || "").toUpperCase() || "-";
+                document.getElementById("docVigencia").innerText = (data.vigencia || "2026 - 2027").toUpperCase();
+                document.getElementById("docCct").innerText = (data.cct || "12DCT0007F").toUpperCase();
+
+                if (data.fotoBase64) {
+                    document.getElementById("docFoto").src = data.fotoBase64;
+                }
+
+                if (data.firmaBase64) {
+                    const firmaEl = document.getElementById("docFirmaImg");
+                    firmaEl.src = data.firmaBase64;
+                    firmaEl.style.display = "block";
+                }
+            } catch (error) {
+                console.error("Error al cargar credencial de personal:", error);
+            }
+        }
+
+        cargarCredencialPersonal();
+    </script>
+</body>
+</html>
