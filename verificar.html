@@ -62,6 +62,14 @@
                     <span id="verifSemestreGrupo" class="font-mono font-bold text-slate-900">-</span>
                 </div>
                 <div class="flex justify-between border-b border-slate-200 pb-2">
+                    <span class="font-extrabold text-slate-500 uppercase text-[10px]">Turno:</span>
+                    <span id="verifTurno" class="font-mono font-bold text-slate-900 uppercase">-</span>
+                </div>
+                <div class="flex justify-between border-b border-slate-200 pb-2">
+                    <span class="font-extrabold text-slate-500 uppercase text-[10px]">Tipo de Sangre:</span>
+                    <span id="verifSangre" class="font-mono font-black text-rose-700 uppercase">-</span>
+                </div>
+                <div class="flex justify-between border-b border-slate-200 pb-2">
                     <span class="font-extrabold text-slate-500 uppercase text-[10px]">Clave CURP:</span>
                     <span id="verifCurp" class="font-mono font-bold text-slate-900 text-[11px]">-</span>
                 </div>
@@ -111,6 +119,8 @@
                     document.getElementById('verifEspecialidad').innerText = data.especialidad || '';
                     document.getElementById('verifMatricula').innerText = data.matricula || '-';
                     document.getElementById('verifSemestreGrupo').innerText = `${data.semestre || '1'}° "${data.grupo || 'A'}"`;
+                    document.getElementById('verifTurno').innerText = (data.turno || '').trim().toUpperCase() || '-';
+                    document.getElementById('verifSangre').innerText = (data.tipoSangre || '').trim().toUpperCase() || '-';
                     document.getElementById('verifCurp').innerText = data.curp || '-';
                     
                     if (data.fotoBase64) {
