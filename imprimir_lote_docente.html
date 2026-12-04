@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impresión Compatible Brother (1 Hoja) - Docentes CETis No. 116</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+
+        body {
+            background-color: #070b14;
+            color: #0f172a;
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4b26f 0%, #c59b4d 100%);
+            color: #1a1205;
+        }
+
+        .hoja-carta {
+            width: 215.9mm;
+            height: 279.4mm;
+            background-color: #ffffff;
+            position: relative;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65);
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        /* Grilla universal 3x2 con tarjetas CR-80 exactas (54mm x 85.6mm) */
+        .grid-tarjetas {
+            position: absolute;
+            top: 50.1mm;
+            left: 21.2mm;
+            width: 173.5mm;
+            height: 179.2mm;
+            display: grid;
+            grid-template-columns: 54mm 54mm 54mm;
+            grid-template-rows: 85.6mm 85.6mm;
+            column-gap: 4.75mm;
+            row-gap: 8mm;
+        }
+
+        .celda-tarjeta {
+            position: relative;
+            width: 54mm;
+            height: 85.6mm;
+        }
+
+        /* Marcas finas en las 4 esquinas para cortar y enmicar con precisión */
+        .marca-esquina {
+            position: absolute;
+            width: 2.2mm;
+            height: 2.2mm;
+            pointer-events: none;
+            z-index: 25;
+        }
+        .marca-tl { top: -0.6mm; left: -0.6mm; border-top: 0.35mm solid #0f172a; border-left: 0.35mm solid #0f172a; }
+        .marca-tr { top: -0.6mm; right: -0.6mm; border-top: 0.35mm solid #0f172a; border-right: 0.35mm solid #0f172a; }
+        .marca-bl { bottom: -0.6mm; left: -0.6mm; border-bottom: 0.35mm solid #0f172a; border-left: 0.35mm solid #0f172a; }
+        .marca-br { bottom: -0.6mm; right: -0.6mm; border-bottom: 0.35mm solid #0f172a; border-right: 0.35mm solid #0f172a; }
+
+        .cr80-card {
+            width: 54mm;
+            height: 85.6mm;
+            background-color: #fcfaf5;
+            position: relative;
+            overflow: hidden;
+            border: 0.2mm solid #cbd5e1;
+        }
+
+        .etiqueta-cara {
+            position: absolute;
+            top: 12mm;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4a0e1e;
+            color: #fcd34d;
+            border: 1px solid #c59b4d;
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            z-index: 30;
+        }
+
+        @media print {
+            @page {
+                size: letter portrait;
+                margin: 0 !important;
+            }
+
+            html, body {
+                width: 215.9mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+
+            .no-print,
+            .etiqueta-cara {
+                display: none !important;
+            }
+
+            .hoja-carta {
+                width: 215.9mm !important;
+                height: 279.4mm !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            .hoja-carta:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            .cr80-card {
+                border: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CONTROLES SUPERIORES COMPATIBLES CON TODOS LOS MODELOS BROTHER -->
+    <div class="no-print w-full max-w-4xl bg-slate-900 border border-amber-500/30 rounded-2xl p-4 mb-5 text-white space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <p class="text-[10px] font-black uppercase tracking-wider text-amber-300">CETis No. 116 • Compatibilidad Universal Brother</p>
+                <h1 class="text-sm md:text-base font-black uppercase">Anverso y Reverso en Una Misma Hoja (CR-80 54×85.6 mm)</h1>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <a href="personal.html" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase">
+                    ⬅ Padrón Docente
+                </a>
+                <button type="button" onclick="window.imprimirAmbosLados()" class="btn-gold px-4 py-1.5 rounded-xl text-[10px] font-black uppercase cursor-pointer shadow">
+                    🖨️ Imprimir Ambos Lados (1 Hoja)
+                </button>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 bg-slate-950/90 border border-amber-500/20 rounded-xl p-2.5 text-[11px]">
+            <label for="modoGiroBrother" class="font-bold text-amber-300 uppercase text-[10px]">
+                Alineación al voltear en Brother:
+            </label>
+            <select id="modoGiroBrother" onchange="window.construirHojas()" class="bg-slate-900 border border-amber-500/40 text-white rounded-lg px-2.5 py-1 text-[11px] font-bold outline-none">
+                <option value="horizontal">Espejo Horizontal (Voltear izq. ↔ der. / Dúplex borde largo)</option>
+                <option value="vertical">Espejo Vertical (Voltear arriba ↕ abajo / Dúplex borde corto)</option>
+            </select>
+        </div>
+
+        <div id="avisoAmbosLados" class="hidden bg-amber-950/80 border border-amber-400/50 rounded-xl p-2.5 text-[11px] text-amber-200">
+            En el cuadro de impresión de tu <strong>Brother</strong>: deja <strong>Escala: 100%</strong> y <strong>Márgenes: Ninguno</strong>. Si tu modelo tiene doble cara, activa <strong>2-sided / Ambos lados</strong>; si es de una cara, imprime la <strong>Hoja 1</strong>, mete esa misma hoja volteada según el giro elegido y manda la <strong>Hoja 2</strong>.
+        </div>
+
+        <div class="bg-slate-950/80 border border-amber-500/20 rounded-xl p-3 text-[11px] text-slate-300 space-y-1">
+            <p class="font-bold text-amber-300 uppercase text-[10px]">Guía rápida para cualquier modelo Brother:</p>
+            <p>1. Usa papel tamaño <strong>Carta</strong>, <strong>Escala: 100%</strong> (sin ajustar al área de impresión) y <strong>Márgenes: Ninguno</strong>.</p>
+            <p>2. Con dúplex automático, ambos lados salen en la misma hoja en un solo envío; con dúplex manual, imprime el frente, vuelve a cargar la misma hoja en la bandeja según el giro seleccionado y manda el reverso.</p>
+            <p>3. Recorta por las marcas de esquina y enmica.</p>
+        </div>
+    </div>
+
+    <div id="contenedorHojas" class="flex flex-col items-center">
+        <p class="no-print text-amber-300 text-xs font-bold py-8">Cargando credenciales para armar la hoja...</p>
+    </div>
+
+    <script type="module">
+        import { db, collection, getDocs, doc, getDoc } from "./firebase-config.js";
+
+        let registrosCargados = [];
+
+        window.imprimirAmbosLados = function() {
+            const aviso = document.getElementById("avisoAmbosLados");
+            if (aviso) aviso.classList.remove("hidden");
+            setTimeout(() => {
+                window.print();
+            }, 80);
+        };
+
+        function escaparHtml(texto) {
+            return String(texto || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function crearAnversoHtml(data) {
+            const badge = escaparHtml(`PERSONAL ${(data.tipoPersonal || "DOCENTE").toUpperCase()}`);
+            const nombre = escaparHtml((data.nombreCompleto || "").toUpperCase() || "-");
+            const turno = escaparHtml((data.turno || "").toUpperCase() || "-");
+            const sangre = escaparHtml((data.tipoSangre || "").toUpperCase() || "-");
+            const curp = escaparHtml((data.curp || "").toUpperCase() || "-");
+            const vigencia = escaparHtml((data.vigencia || "2026 - 2027").toUpperCase());
+            const cct = escaparHtml((data.cct || "12DCT0007F").toUpperCase());
+
+            const fotoTag = data.fotoBase64
+                ? `<img src="${data.fotoBase64}" alt="Foto" style="width: 100%; height: 100%; object-fit: cover; display: block;">`
+                : "";
+
+            const firmaTag = data.firmaBase64
+                ? `<img src="${data.firmaBase64}" alt="Firma" style="max-height: 4.5mm; max-width: 26mm; object-fit: contain; display: block;">`
+                : "";
+
+            return `
+                <span class="marca-esquina marca-tl"></span>
+                <span class="marca-esquina marca-tr"></span>
+                <span class="marca-esquina marca-bl"></span>
+                <span class="marca-esquina marca-br"></span>
+                <div class="cr80-card">
+                    <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bgGradAnv" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fdfbf7"/>
+                                <stop offset="50%" stop-color="#f5efe2"/>
+                                <stop offset="100%" stop-color="#ebe1cd"/>
+                            </linearGradient>
+                            <pattern id="gridGuillocheAnv" width="12" height="12" patternUnits="userSpaceOnUse">
+                                <path d="M 12 0 L 0 12 M 0 0 L 12 12" fill="none" stroke="#c59b4d" stroke-width="0.35" stroke-opacity="0.22"/>
+                            </pattern>
+                        </defs>
+                        <rect width="204" height="323" fill="url(#bgGradAnv)"/>
+                        <rect width="204" height="323" fill="url(#gridGuillocheAnv)"/>
+                        <path d="M -10 75 Q 60 55 120 80 T 215 65 L 215 323 L -10 323 Z" fill="#c59b4d" fill-opacity="0.08"/>
+                        <path d="M 0 185 L 55 323 L 0 323 Z" fill="#c59b4d" fill-opacity="0.12"/>
+                        <circle cx="102" cy="259" r="42" fill="none" stroke="#c59b4d" stroke-width="0.6" stroke-dasharray="3,2" stroke-opacity="0.45"/>
+                    </svg>
+                    <img src="logo116.png" alt="" style="position: absolute; top: 31mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.08; z-index: 1; pointer-events: none;">
+
+                    <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm;">
+                        <div style="width: 54mm; height: 11.5mm; background-color: #4a0e1e; border-bottom: 0.7mm solid #c59b4d; padding: 0.8mm 1.8mm;">
+                            <table style="width: 100%; height: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 7.8mm; vertical-align: middle; text-align: left;">
+                                        <div style="width: 7.2mm; height: 7.2mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.4mm; border: 0.3mm solid #c59b4d;">
+                                            <img src="logo-dgti.png" alt="DGETI" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                        </div>
+                                    </td>
+                                    <td style="vertical-align: middle; text-align: center; padding: 0 1mm;">
+                                        <div style="font-size: 4.5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.05;">SEP • SEMS • DGETI</div>
+                                        <div style="font-size: 7.4pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.1; margin-top: 0.1mm;">CETis No. 116</div>
+                                        <div style="font-size: 4.3pt; color: #fecdd3; font-style: italic; line-height: 1.05;">"Antonia Nava de Catalán"</div>
+                                    </td>
+                                    <td style="width: 7.8mm; vertical-align: middle; text-align: right;">
+                                        <div style="width: 7.2mm; height: 7.2mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.4mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
+                                            <img src="logo116.png" alt="CETis 116" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="padding: 0.7mm 2.2mm 0 2.2mm;">
+                            <div style="text-align: center; margin-bottom: 0.5mm;">
+                                <span style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.5pt; font-weight: 800; padding: 0.15mm 2.2mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px;">
+                                    ${badge}
+                                </span>
+                            </div>
+
+                            <div style="display: flex; justify-content: center; margin-bottom: 0.65mm;">
+                                <div style="width: 18.5mm; height: 21.5mm; background-color: #e2e8f0; border: 0.5mm solid #4a0e1e; outline: 0.22mm solid #c59b4d; border-radius: 1.2mm; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+                                    ${fotoTag}
+                                </div>
+                            </div>
+
+                            <div style="text-align: center; font-size: 6.3pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; min-height: 4.5mm; display: flex; align-items: center; justify-content: center; margin-bottom: 0.7mm; word-wrap: break-word;">
+                                ${nombre}
+                            </div>
+
+                            <div style="background-color: rgba(255, 255, 255, 0.92); border: 0.3mm solid #94a3b8; border-radius: 1.3mm; padding: 0.7mm 1.3mm;">
+                                <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                                    <tr>
+                                        <td style="width: 52%; padding-bottom: 0.45mm; vertical-align: top;">
+                                            <div style="font-size: 3.8pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
+                                            <div style="font-size: 5.5pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; line-height: 1.12; margin-top: 0.1mm;">${turno}</div>
+                                        </td>
+                                        <td style="width: 48%; padding-bottom: 0.45mm; vertical-align: top; text-align: right;">
+                                            <div style="font-size: 3.8pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TIPO DE SANGRE:</div>
+                                            <div style="font-size: 5.4pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.12; margin-top: 0.1mm;">${sangre}</div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="padding-top: 0.45mm; border-top: 0.2mm solid #e2e8f0; vertical-align: middle;">
+                                            <div style="font-size: 3.8pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">CURP:</div>
+                                            <div style="font-size: 5.4pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.12; margin-top: 0.1mm; word-break: break-all;">${curp}</div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div style="position: absolute; bottom: 5.3mm; left: 2.2mm; right: 2.2mm; text-align: center;">
+                            <div style="height: 5mm; display: flex; align-items: flex-end; justify-content: center; overflow: hidden;">
+                                ${firmaTag}
+                            </div>
+                            <div style="border-top: 0.3mm solid #475569; padding-top: 0.22mm; font-size: 4.4pt; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px; line-height: 1.1;">
+                                FIRMA DEL TRABAJADOR
+                            </div>
+                        </div>
+
+                        <div style="position: absolute; bottom: 0; left: 0; width: 54mm; height: 4.8mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm;">
+                            <table style="width: 100%; height: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="text-align: left; vertical-align: middle; font-size: 4.6pt; color: #f1f5f9; font-weight: 700;">
+                                        VIGENCIA: <span style="color: #fcd34d; font-weight: 900; font-family: monospace;">${vigencia}</span>
+                                    </td>
+                                    <td style="text-align: right; vertical-align: middle; font-size: 4.6pt; color: #fcd34d; font-family: monospace; font-weight: 900;">
+                                        C.C.T. <span style="color: #ffffff;">${cct}</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function crearReversoHtml(data, qrId) {
+            const direccion = escaparHtml((data.direccionPlantel || "CIUDAD RENACIMIENTO, ACAPULCO DE JUÁREZ, GRO.").toUpperCase());
+            const vigencia = escaparHtml((data.vigencia || "2026 - 2027").toUpperCase());
+            const cct = escaparHtml((data.cct || "12DCT0007F").toUpperCase());
+            const firmaDirector = data.firmaDirectorBase64 || localStorage.getItem("cetis116_firma_director") || "";
+            const firmaDirTag = firmaDirector
+                ? `<img src="${firmaDirector}" alt="Firma Director" style="max-height: 3.4mm; max-width: 24mm; object-fit: contain; display: block; margin-bottom: 0.15mm;">`
+                : "";
+
+            return `
+                <span class="marca-esquina marca-tl"></span>
+                <span class="marca-esquina marca-tr"></span>
+                <span class="marca-esquina marca-bl"></span>
+                <span class="marca-esquina marca-br"></span>
+                <div class="cr80-card">
+                    <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bgGradRev" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fdfbf7"/>
+                                <stop offset="50%" stop-color="#f5efe2"/>
+                                <stop offset="100%" stop-color="#ebe1cd"/>
+                            </linearGradient>
+                            <pattern id="gridGuillocheRev" width="12" height="12" patternUnits="userSpaceOnUse">
+                                <path d="M 12 0 L 0 12 M 0 0 L 12 12" fill="none" stroke="#c59b4d" stroke-width="0.35" stroke-opacity="0.22"/>
+                            </pattern>
+                        </defs>
+                        <rect width="204" height="323" fill="url(#bgGradRev)"/>
+                        <rect width="204" height="323" fill="url(#gridGuillocheRev)"/>
+                        <circle cx="102" cy="162" r="56" fill="none" stroke="#c59b4d" stroke-width="0.55" stroke-dasharray="3,2" stroke-opacity="0.35"/>
+                    </svg>
+                    <img src="logo116.png" alt="" style="position: absolute; top: 28mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.07; z-index: 1; pointer-events: none;">
+
+                    <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; padding: 1.5mm 2mm; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div style="background-color: #4a0e1e; border-bottom: 0.6mm solid #c59b4d; border-radius: 1.4mm; padding: 0.85mm 1.3mm; text-align: center;">
+                            <div style="font-size: 4.1pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.3px; text-transform: uppercase;">
+                                CONTROL Y VALIDACIÓN INSTITUCIONAL
+                            </div>
+                            <div style="font-size: 5.8pt; font-weight: 900; color: #ffffff; text-transform: uppercase; margin-top: 0.1mm;">
+                                CETis No. 116 • "ANTONIA NAVA DE CATALÁN"
+                            </div>
+                        </div>
+
+                        <div style="background-color: rgba(255, 255, 255, 0.92); border: 0.3mm solid #94a3b8; border-radius: 1.3mm; padding: 0.75mm 1.1mm;">
+                            <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase;">DIRECCIÓN DEL PLANTEL:</div>
+                            <div style="font-size: 3.95pt; font-weight: 700; color: #1e293b; text-transform: uppercase; line-height: 1.18; margin-top: 0.08mm; margin-bottom: 0.45mm;">
+                                ${direccion}
+                            </div>
+                            <table style="width: 100%; border-collapse: collapse; table-layout: fixed; border-top: 0.2mm solid #e2e8f0;">
+                                <tr>
+                                    <td style="width: 50%; padding-top: 0.35mm; vertical-align: top;">
+                                        <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase;">VIGENCIA:</div>
+                                        <div style="font-size: 4.6pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.08mm;">${vigencia}</div>
+                                    </td>
+                                    <td style="width: 50%; padding-top: 0.35mm; vertical-align: top; text-align: right;">
+                                        <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase;">C.C.T.:</div>
+                                        <div style="font-size: 4.6pt; font-weight: 900; color: #4a0e1e; font-family: monospace; margin-top: 0.08mm;">${cct}</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.3mm solid #cbd5e1; border-radius: 1.3mm; padding: 0.65mm 1mm;">
+                            <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                                <tr>
+                                    <td style="width: 50%; vertical-align: middle; text-align: center; border-right: 0.2mm dashed #cbd5e1;">
+                                        <div id="${qrId}" style="width: 11.5mm; height: 11.5mm; background: #ffffff; padding: 0.4mm; border: 0.2mm solid #94a3b8; border-radius: 0.8mm; display: flex; align-items: center; justify-content: center; margin: 0 auto;"></div>
+                                        <div style="font-size: 3.6pt; font-weight: 800; color: #475569; text-transform: uppercase; margin-top: 0.15mm; line-height: 1;">VALIDACIÓN QR</div>
+                                    </td>
+                                    <td style="width: 50%; vertical-align: middle; text-align: center;">
+                                        <img src="sello-reverso.png" alt="Sello" style="width: 11.5mm; height: 11.5mm; object-fit: contain; display: block; margin: 0 auto; opacity: 0.92;">
+                                        <div style="font-size: 3.6pt; font-weight: 800; color: #475569; text-transform: uppercase; margin-top: 0.15mm; line-height: 1;">SELLO OFICIAL</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="text-align: center;">
+                            <div style="min-height: 5.2mm; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; padding-bottom: 0.2mm;">
+                                ${firmaDirTag}
+                                <div style="font-size: 4.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.05;">
+                                    Jose Marcelo Olea
+                                </div>
+                            </div>
+                            <div style="border-top: 0.35mm solid #0f172a; padding-top: 0.22mm; font-size: 4.4pt; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px; line-height: 1.1;">
+                                DIRECTOR DEL PLANTEL
+                            </div>
+                            <div style="font-size: 4.6pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.35px; margin-top: 0.3mm; line-height: 1.1;">
+                                SEP • SEMS • DGETI
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function ordenarReversoParaBrother(bloqueDe6, modoGiro) {
+            // Índices en grilla 3x2:
+            // [0, 1, 2]
+            // [3, 4, 5]
+            const ordenHorizontal = [2, 1, 0, 5, 4, 3];
+            const ordenVertical = [3, 4, 5, 0, 1, 2];
+            const mapa = modoGiro === "vertical" ? ordenVertical : ordenHorizontal;
+            return mapa.map(idx => bloqueDe6[idx] || null);
+        }
+
+        window.construirHojas = function() {
+            const contenedor = document.getElementById("contenedorHojas");
+            if (!registrosCargados.length) return;
+
+            const modoGiro = document.getElementById("modoGiroBrother")?.value || "horizontal";
+            contenedor.innerHTML = "";
+            const baseUrl = window.location.origin + window.location.pathname.replace(/imprimir_lote_docente\.html.*$/, "");
+            const qrsPorGenerar = [];
+
+            for (let i = 0; i < registrosCargados.length; i += 6) {
+                const lote6 = registrosCargados.slice(i, i + 6);
+
+                const hojaFrente = document.createElement("div");
+                hojaFrente.className = "hoja-carta";
+                hojaFrente.innerHTML = `
+                    <div class="etiqueta-cara">Hoja Frente • Anverso</div>
+                    <div class="grid-tarjetas">
+                        ${[0, 1, 2, 3, 4, 5].map(idx => `<div class="celda-tarjeta">${lote6[idx] ? crearAnversoHtml(lote6[idx]) : ""}</div>`).join("")}
+                    </div>
+                `;
+                contenedor.appendChild(hojaFrente);
+
+                const loteReverso = ordenarReversoParaBrother(lote6, modoGiro);
+                const hojaDorso = document.createElement("div");
+                hojaDorso.className = "hoja-carta";
+                hojaDorso.innerHTML = `
+                    <div class="etiqueta-cara">Hoja Dorso • Reverso (${modoGiro === "vertical" ? "Giro Vertical" : "Giro Horizontal"})</div>
+                    <div class="grid-tarjetas">
+                        ${loteReverso.map((item, idx) => {
+                            if (!item) return `<div class="celda-tarjeta"></div>`;
+                            const qrId = `qr_brother_${i}_${idx}_${item.id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+                            qrsPorGenerar.push({ qrId, personalId: item.id });
+                            return `<div class="celda-tarjeta">${crearReversoHtml(item, qrId)}</div>`;
+                        }).join("")}
+                    </div>
+                `;
+                contenedor.appendChild(hojaDorso);
+            }
+
+            qrsPorGenerar.forEach(({ qrId, personalId }) => {
+                const el = document.getElementById(qrId);
+                if (!el) return;
+                const urlVerificacion = `${baseUrl}verificar.html?id=${encodeURIComponent(personalId)}&tipo=personal`;
+                new QRCode(el, {
+                    text: urlVerificacion,
+                    width: 40,
+                    height: 40,
+                    colorDark: "#0f172a",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            });
+        };
+
+        async function iniciarCarga() {
+            const contenedor = document.getElementById("contenedorHojas");
+            const params = new URLSearchParams(window.location.search);
+            const idUnico = params.get("id");
+
+            try {
+                if (idUnico) {
+                    const snap = await getDoc(doc(db, "personal_credenciales", idUnico));
+                    if (snap.exists()) registrosCargados = [{ id: snap.id, ...snap.data() }];
+                } else {
+                    const snap = await getDocs(collection(db, "personal_credenciales"));
+                    registrosCargados = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    registrosCargados.sort((a, b) => (a.nombreCompleto || "").localeCompare(b.nombreCompleto || ""));
+                }
+            } catch (e) {
+                console.error("Error cargando credenciales:", e);
+                contenedor.innerHTML = `<p class="no-print text-rose-400 text-xs font-bold py-8">Error al cargar datos de Firestore.</p>`;
+                return;
+            }
+
+            if (!registrosCargados.length) {
+                contenedor.innerHTML = `<p class="no-print text-amber-300 text-xs font-bold py-8">No hay registros docentes para imprimir.</p>`;
+                return;
+            }
+
+            window.construirHojas();
+        }
+
+        iniciarCarga();
+    </script>
+</body>
+</html>
