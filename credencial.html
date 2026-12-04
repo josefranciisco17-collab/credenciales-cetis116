@@ -50,8 +50,15 @@
             border: 1px solid rgba(245, 158, 11, 0.55);
         }
 
+        .btn-foto-4r {
+            background: linear-gradient(135deg, #4a0e1e 0%, #6b152c 100%);
+            color: #fcd34d;
+            border: 1px solid #c59b4d;
+        }
+
         /* Contenedor de hojas para impresión a 2 caras */
-        #hojasDosCaras {
+        #hojasDosCaras,
+        #hojaFoto4R {
             display: none;
         }
 
@@ -90,8 +97,36 @@
             border: none;
         }
 
-        #qrDosCarasAlumno img,
-        #qrDosCarasAlumno canvas {
+        /* HOJA PAPEL FOTOGRÁFICO 4R (15.2 cm x 10.2 cm = 152mm x 102mm) */
+        .pagina-4r {
+            width: 152mm;
+            height: 102mm;
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6mm;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot-4r {
+            width: 54mm;
+            height: 85.6mm;
+            position: relative;
+            outline: 0.2mm dashed #94a3b8;
+        }
+
+        .slot-4r .cr80-card {
+            width: 54mm;
+            height: 85.6mm;
+            border-radius: 0;
+            box-shadow: none;
+            border: none;
+        }
+
+        .qr-nitido img,
+        .qr-nitido canvas {
             width: 100% !important;
             height: 100% !important;
             object-fit: contain !important;
@@ -100,7 +135,7 @@
             image-rendering: crisp-edges;
         }
 
-        /* IMPRESIÓN SIMPLE SIN ROMPER EL DISEÑO INTERNO */
+        /* IMPRESIÓN */
         @media print {
             .no-print {
                 display: none !important;
@@ -116,7 +151,8 @@
                 display: block !important;
             }
 
-            body.modo-simple #hojasDosCaras {
+            body.modo-simple #hojasDosCaras,
+            body.modo-simple #hojaFoto4R {
                 display: none !important;
             }
 
@@ -148,7 +184,8 @@
                 display: block !important;
             }
 
-            body.modo-dos-caras #areaImpresion {
+            body.modo-dos-caras #areaImpresion,
+            body.modo-dos-caras #hojaFoto4R {
                 display: none !important;
             }
 
@@ -168,6 +205,39 @@
                 page-break-after: auto;
                 break-after: auto;
             }
+
+            /* MODO PAPEL FOTOGRÁFICO 4R (10.2 cm x 15.2 cm) */
+            body.modo-foto-4r {
+                width: 152mm !important;
+                height: 102mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: hidden !important;
+                display: block !important;
+            }
+
+            body.modo-foto-4r #areaImpresion,
+            body.modo-foto-4r #hojasDosCaras {
+                display: none !important;
+            }
+
+            body.modo-foto-4r #hojaFoto4R {
+                display: block !important;
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 152mm !important;
+                height: 102mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+    <style id="estiloPaginaDinamico">
+        @page {
+            size: 54mm 85.6mm;
+            margin: 0;
         }
     </style>
 </head>
@@ -317,17 +387,23 @@
     </div>
 
     <!-- Botones de Impresión -->
-    <div class="no-print" style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
-        <button type="button" onclick="window.imprimirSimple()" class="btn-gold" style="font-weight: 900; padding: 10px 24px; border-radius: 12px; border: none; cursor: pointer; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+    <div class="no-print" style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px; align-items: center; width: 54mm;">
+        <button type="button" onclick="window.imprimirSimple()" class="btn-gold" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; border: none; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
             🖨️ Imprimir Anverso Vertical
         </button>
-        <button type="button" onclick="window.imprimirDosCaras()" class="btn-dos-caras" style="font-weight: 900; padding: 10px 20px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+        <button type="button" onclick="window.imprimirDosCaras()" class="btn-dos-caras" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
             🖨️ Imprimir Credencial a 2 Caras
+        </button>
+        <button type="button" onclick="window.imprimirPapelFotografico()" class="btn-foto-4r" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+            📸 Imprimir Papel Fotográfico 4R
         </button>
     </div>
 
     <!-- Hojas para Imprimir a 2 Caras -->
     <div id="hojasDosCaras"></div>
+
+    <!-- Hoja para Imprimir en Papel Fotográfico 4R (10.2 cm x 15.2 cm) -->
+    <div id="hojaFoto4R"></div>
 
     <!-- Script de Conexión Firestore y Asignación de Colores por Semestre -->
     <script type="module">
@@ -342,7 +418,7 @@
                 .replace(/'/g, "&#39;");
         }
 
-        function crearReversoDosCarasHtml(data, qrId) {
+        function crearReversoHtml(data, qrId) {
             const direccion = escaparHtml((data.direccionPlantel || "BLDV. VICENTE GUERRERO L1 CD. RENACIMIENTO CP. 39715").toUpperCase());
             const vigencia = escaparHtml((data.vigencia || "2026 - 2027").toUpperCase());
             const cct = escaparHtml((data.cct || "12DCT0007F").toUpperCase());
@@ -399,7 +475,7 @@
                             <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                                 <tr>
                                     <td style="width: 50%; vertical-align: middle; text-align: center; border-right: 0.2mm dashed #cbd5e1;">
-                                        <div id="${qrId}" style="width: 12mm; height: 12mm; background: #ffffff; padding: 0.4mm; border: 0.2mm solid #94a3b8; border-radius: 0.8mm; display: flex; align-items: center; justify-content: center; margin: 0 auto; overflow: hidden;"></div>
+                                        <div id="${qrId}" class="qr-nitido" style="width: 12mm; height: 12mm; background: #ffffff; padding: 0.4mm; border: 0.2mm solid #94a3b8; border-radius: 0.8mm; display: flex; align-items: center; justify-content: center; margin: 0 auto; overflow: hidden;"></div>
                                         <div style="font-size: 4.2pt; font-weight: 900; color: #334155; text-transform: uppercase; margin-top: 0.2mm; line-height: 1.05;">VALIDACIÓN QR</div>
                                     </td>
                                     <td style="width: 50%; vertical-align: middle; text-align: center;">
@@ -428,16 +504,33 @@
             `;
         }
 
-        function prepararHojasDosCaras(data, alumnoId) {
-            const contenedor = document.getElementById("hojasDosCaras");
+        function renderizarQr(qrId, alumnoId) {
+            const qrEl = document.getElementById(qrId);
+            if (!qrEl || !alumnoId) return;
+            qrEl.innerHTML = "";
+            const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
+            const urlVerificacion = `${baseUrl}verificar.html?id=${encodeURIComponent(alumnoId)}&tipo=alumno`;
+            new QRCode(qrEl, {
+                text: urlVerificacion,
+                width: 240,
+                height: 240,
+                colorDark: "#0f172a",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function prepararFormatosImpresion(data, alumnoId) {
             const anversoHtml = document.querySelector("#areaImpresion .cr80-card").outerHTML;
-            const qrId = "qrDosCarasAlumno";
-            const reversoHtml = crearReversoDosCarasHtml(data, qrId);
 
+            // 1. Formato 2 caras en hoja carta
+            const contenedorCarta = document.getElementById("hojasDosCaras");
+            const qrCartaId = "qrDosCarasAlumno";
+            const reversoCartaHtml = crearReversoHtml(data, qrCartaId);
             const celdasFrente = [anversoHtml, "", "", "", "", ""];
-            const celdasDorso = ["", "", reversoHtml, "", "", ""];
+            const celdasDorso = ["", "", reversoCartaHtml, "", "", ""];
 
-            contenedor.innerHTML = `
+            contenedorCarta.innerHTML = `
                 <div class="hoja-carta">
                     <div class="grid-tarjetas">
                         ${celdasFrente.map(html => `<div class="celda-tarjeta">${html}</div>`).join("")}
@@ -449,38 +542,50 @@
                     </div>
                 </div>
             `;
+            renderizarQr(qrCartaId, alumnoId);
 
-            const qrEl = document.getElementById(qrId);
-            if (qrEl && alumnoId) {
-                qrEl.innerHTML = "";
-                const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
-                const urlVerificacion = `${baseUrl}verificar.html?id=${encodeURIComponent(alumnoId)}&tipo=alumno`;
-                new QRCode(qrEl, {
-                    text: urlVerificacion,
-                    width: 240,
-                    height: 240,
-                    colorDark: "#0f172a",
-                    colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.H
-                });
+            // 2. Formato Papel Fotográfico 4R (10.2 cm x 15.2 cm -> Anverso y Reverso lado a lado)
+            const contenedor4R = document.getElementById("hojaFoto4R");
+            const qr4RId = "qrFoto4RAlumno";
+            const reverso4RHtml = crearReversoHtml(data, qr4RId);
+
+            contenedor4R.innerHTML = `
+                <div class="pagina-4r">
+                    <div class="slot-4r">${anversoHtml}</div>
+                    <div class="slot-4r">${reverso4RHtml}</div>
+                </div>
+            `;
+            renderizarQr(qr4RId, alumnoId);
+        }
+
+        function configurarReglaPagina(cssPage) {
+            const styleTag = document.getElementById("estiloPaginaDinamico");
+            if (styleTag) {
+                styleTag.textContent = `@page { ${cssPage} }`;
             }
         }
 
         window.imprimirSimple = function() {
-            document.body.classList.remove("modo-dos-caras");
-            document.body.classList.add("modo-simple");
+            configurarReglaPagina("size: 54mm 85.6mm; margin: 0;");
+            document.body.className = "modo-simple";
             window.print();
         };
 
         window.imprimirDosCaras = function() {
-            document.body.classList.remove("modo-simple");
-            document.body.classList.add("modo-dos-caras");
+            configurarReglaPagina("size: letter portrait; margin: 0;");
+            document.body.className = "modo-dos-caras";
+            window.print();
+        };
+
+        window.imprimirPapelFotografico = function() {
+            configurarReglaPagina("size: 152mm 102mm; margin: 0;");
+            document.body.className = "modo-foto-4r";
             window.print();
         };
 
         window.addEventListener("afterprint", () => {
-            document.body.classList.remove("modo-dos-caras");
-            document.body.classList.add("modo-simple");
+            configurarReglaPagina("size: 54mm 85.6mm; margin: 0;");
+            document.body.className = "modo-simple";
         });
 
         async function cargarCredencialVertical() {
@@ -521,20 +626,17 @@
                     const footerEl = document.getElementById('cardFooter');
 
                     if (semestreNum === 1 || semestreNum === 2) {
-                        // Gris Claro Institucional
                         headerEl.style.backgroundColor = "#64748b";
                         footerEl.style.backgroundColor = "#64748b";
                     } else if (semestreNum === 3 || semestreNum === 4) {
-                        // Azul Institucional
                         headerEl.style.backgroundColor = "#1e3a8a";
                         footerEl.style.backgroundColor = "#1e3a8a";
                     } else {
-                        // 5to y 6to Semestre: Color Vino Oficial por default
                         headerEl.style.backgroundColor = "#4a0e1e";
                         footerEl.style.backgroundColor = "#4a0e1e";
                     }
 
-                    prepararHojasDosCaras(data, alumnoId);
+                    prepararFormatosImpresion(data, alumnoId);
 
                 } else {
                     alert("Estudiante no encontrado en Firebase.");
