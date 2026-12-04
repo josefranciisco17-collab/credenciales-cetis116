@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reverso Oficial Vertical - Credencial CETis No. 116</title>
+    <title>Reverso Oficial - Credencial CETis No. 116</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -27,7 +28,7 @@
         }
 
         /* TARJETA CR-80 VERTICAL EXACTA (54mm x 85.6mm) */
-        .cr80-card-vertical-rev {
+        .cr80-card {
             width: 54mm;
             height: 85.6mm;
             background-color: #fcfaf5;
@@ -36,37 +37,41 @@
             border-radius: 2.5mm;
             box-shadow: 0 12px 30px rgba(0,0,0,0.6);
             border: 0.3mm solid #c59b4d;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
         }
 
         .btn-gold {
             background: linear-gradient(135deg, #d4b26f 0%, #c59b4d 100%);
             color: #1a1205;
         }
-        .btn-gold:hover {
-            background: linear-gradient(135deg, #e0c283 0%, #d1a95b 100%);
+
+        .qr-nitido img,
+        .qr-nitido canvas {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain !important;
+            display: block !important;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
         }
 
-        /* IMPRESIÓN PERFECTA */
         @media print {
             @page {
                 size: 54mm 85.6mm;
-                margin: 0 !important;
+                margin: 0;
             }
-            html, body {
+            .no-print {
+                display: none !important;
+            }
+            body {
                 width: 54mm !important;
                 height: 85.6mm !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #fcfaf5 !important;
                 overflow: hidden !important;
+                display: block !important;
             }
-            .no-print {
-                display: none !important;
-            }
-            #areaImpresionReverso {
+            #areaImpresion {
                 position: fixed !important;
                 top: 0 !important;
                 left: 0 !important;
@@ -75,7 +80,7 @@
                 margin: 0 !important;
                 padding: 0 !important;
             }
-            .cr80-card-vertical-rev {
+            .cr80-card {
                 width: 54mm !important;
                 height: 85.6mm !important;
                 border-radius: 0 !important;
@@ -88,187 +93,199 @@
 </head>
 <body>
 
-    <!-- Barra de Navegación y Título Superior -->
-    <div class="no-print" style="width: 54mm; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 12px;">
-        <div style="width: 100%; display: flex; justify-content: flex-start;">
-            <a id="linkAnverso" href="credencial.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 12px; border-radius: 8px; text-decoration: none; font-weight: bold;">
-                ⬅ Ver Anverso
-            </a>
-        </div>
-        <span style="font-size: 10px; color: #fcd34d; font-weight: bold; text-transform: uppercase; letter-spacing: 1.2px; text-align: center;">
-            REVERSO VERTICAL OFICIAL
-        </span>
+    <!-- Barra Superior -->
+    <div class="no-print" style="width: 54mm; display: flex; justify-content: flex-start; margin-bottom: 12px;">
+        <a id="linkAnverso" href="credencial.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+            ⬅ Ver Anverso
+        </a>
     </div>
 
-    <!-- ÁREA DE IMPRESIÓN REVERSO VERTICAL -->
-    <div id="areaImpresionReverso">
-        <div class="cr80-card-vertical-rev select-none">
+    <div class="no-print" style="font-size: 10px; font-weight: 800; color: #fcd34d; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 10px;">
+        REVERSO VERTICAL OFICIAL
+    </div>
 
-            <!-- 1. DISEÑO DE FONDO REAL (SVG INSTITUCIONAL CON TRAMA DE SEGURIDAD) -->
+    <!-- ÁREA DE IMPRESIÓN CR-80 -->
+    <div id="areaImpresion">
+        <div class="cr80-card">
+
+            <!-- Fondo Guilloche Institucional -->
             <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
                 <defs>
-                    <linearGradient id="bgGradV" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <linearGradient id="bgGradRev" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" stop-color="#fdfbf7"/>
                         <stop offset="50%" stop-color="#f5efe2"/>
                         <stop offset="100%" stop-color="#ebe1cd"/>
                     </linearGradient>
-                    <pattern id="gridGuillocheV" width="12" height="12" patternUnits="userSpaceOnUse">
+                    <pattern id="gridGuillocheRev" width="12" height="12" patternUnits="userSpaceOnUse">
                         <path d="M 12 0 L 0 12 M 0 0 L 12 12" fill="none" stroke="#c59b4d" stroke-width="0.35" stroke-opacity="0.22"/>
                     </pattern>
                 </defs>
-                <rect width="204" height="323" fill="url(#bgGradV)"/>
-                <rect width="204" height="323" fill="url(#gridGuillocheV)"/>
-                
-                <path d="M -10 75 Q 60 55 120 80 T 215 65 L 215 323 L -10 323 Z" fill="#c59b4d" fill-opacity="0.08"/>
-                <path d="M 204 165 L 145 323 L 204 323 Z" fill="#4a0e1e" fill-opacity="0.07"/>
+                <rect width="204" height="323" fill="url(#bgGradRev)"/>
+                <rect width="204" height="323" fill="url(#gridGuillocheRev)"/>
+                <circle cx="102" cy="162" r="56" fill="none" stroke="#c59b4d" stroke-width="0.55" stroke-dasharray="3,2" stroke-opacity="0.35"/>
             </svg>
 
-            <!-- 2. CONTENIDO INTERIOR VERTICAL CON BLOQUE DE PERIODOS UNIFICADO Y QR REAL -->
-            <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between; padding: 2mm;">
+            <!-- Marca de agua central -->
+            <img src="logo116.png" alt="" style="position: absolute; top: 28mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.07; z-index: 1; pointer-events: none;">
 
-                <!-- Bloque Unificado de Periodos / Semestres SEP -->
-                <div style="border: 0.3mm solid #4a0e1e; border-radius: 1mm; background-color: rgba(255,255,255,0.92); overflow: hidden;">
-                    <div style="background-color: #4a0e1e; border-bottom: 0.3mm solid #c59b4d; padding: 0.7mm; text-align: center;">
-                        <p style="font-size: 4.8pt; font-weight: 900; letter-spacing: 0.6px; color: #fcd34d; text-transform: uppercase; margin: 0;">PERIODOS / SEMESTRES SEP</p>
-                    </div>
-                    <div style="display: flex; justify-content: space-around; padding: 1mm 0; text-align: center;">
-                        <div>
-                            <span style="font-size: 3.8pt; font-weight: 800; color: #64748b; display: block; text-transform: uppercase;">1ER PERIODO</span>
-                            <span style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace;">SEP 26 / ENE 27</span>
+            <!-- Contenido Principal -->
+            <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between;">
+
+                <!-- Cuerpo Superior y Central -->
+                <div style="padding: 2mm 2mm 0 2mm; display: flex; flex-direction: column; gap: 1.5mm;">
+
+                    <!-- 1. PERIODOS / SEMESTRES SEP -->
+                    <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; overflow: hidden;">
+                        <div style="background-color: #4a0e1e; color: #fcd34d; font-size: 4.5pt; font-weight: 900; text-align: center; padding: 0.8mm 1mm; letter-spacing: 0.35px; text-transform: uppercase;">
+                            PERIODOS / SEMESTRES SEP
                         </div>
-                        <div style="border-left: 0.2mm solid #cbd5e1;"></div>
-                        <div>
-                            <span style="font-size: 3.8pt; font-weight: 800; color: #64748b; display: block; text-transform: uppercase;">2DO PERIODO</span>
-                            <span style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace;">FEB 27 / AGO 27</span>
+                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                            <tr>
+                                <td style="width: 50%; padding: 1mm 0.8mm; text-align: center; border-right: 0.25mm solid #cbd5e1;">
+                                    <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase;">1ER PERIODO</div>
+                                    <div style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.3mm;">SEP 26 / ENE 27</div>
+                                </td>
+                                <td style="width: 50%; padding: 1mm 0.8mm; text-align: center;">
+                                    <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase;">2DO PERIODO</div>
+                                    <div style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.3mm;">FEB 27 / AGO 27</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- 2. FIRMA DEL ALUMNO Y SELLO OFICIAL -->
+                    <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1.2mm 1.5mm;">
+                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                            <tr>
+                                <td style="width: 68%; vertical-align: bottom; text-align: center; padding-right: 1.5mm; border-right: 0.25mm dashed #cbd5e1;">
+                                    <div style="height: 11.5mm; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                        <img id="imgFirmaAlumno" src="" alt="Firma Alumno" style="max-height: 11mm; max-width: 100%; object-fit: contain; display: none;">
+                                    </div>
+                                    <div style="border-top: 0.3mm solid #0f172a; padding-top: 0.4mm; font-size: 4.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px;">
+                                        FIRMA DEL ALUMNO
+                                    </div>
+                                </td>
+                                <td style="width: 32%; vertical-align: middle; text-align: center; padding-left: 1mm;">
+                                    <img src="sello-reverso.png" alt="Sello Oficial" style="width: 14.5mm; height: 14.5mm; object-fit: contain; display: block; margin: 0 auto;">
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- 3. DIRECCIÓN DEL PLANTEL -->
+                    <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1mm 1.4mm; text-align: center;">
+                        <div style="font-size: 4.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.25px;">
+                            DIRECCIÓN DEL PLANTEL
+                        </div>
+                        <div style="font-size: 4.6pt; font-weight: 800; color: #0f172a; text-transform: uppercase; line-height: 1.2; margin-top: 0.3mm;">
+                            BLDV. VICENTE GUERRERO L1 CD. RENACIMIENTO CP. 39715
                         </div>
                     </div>
+
+                    <!-- 4. DIRECTOR DEL PLANTEL CON FIRMA ENCIMADA Y VERIFY QR -->
+                    <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                        <tr>
+                            <td style="width: 68%; padding-right: 1.2mm; vertical-align: stretch;">
+                                <div style="height: 100%; background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1.2mm 1.2mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden;">
+                                    <!-- Bloque de Nombre con firma.png encimada -->
+                                    <div style="position: relative; width: 100%; min-height: 7.2mm; display: flex; align-items: center; justify-content: center;">
+                                        <div style="position: relative; z-index: 1; font-size: 5.4pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; letter-spacing: 0.15px;">
+                                            LIC. JOSÉ MARCELO OLEA
+                                        </div>
+                                        <img src="firma.png" alt="Firma Director" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -52%); width: 22mm; height: 8.5mm; object-fit: contain; z-index: 2; pointer-events: none; mix-blend-mode: multiply;">
+                                    </div>
+                                    <!-- Cargo -->
+                                    <div style="position: relative; z-index: 3; width: 92%; border-top: 0.25mm solid #0f172a; padding-top: 0.3mm; font-size: 4.3pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.1;">
+                                        DIRECTOR DEL PLANTEL
+                                    </div>
+                                    <!-- SEP • SEMS • DGETI debajo de DIRECTOR DEL PLANTEL -->
+                                    <div style="position: relative; z-index: 3; font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.25px; margin-top: 0.35mm; line-height: 1.1;">
+                                        SEP • SEMS • DGETI
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="width: 32%; vertical-align: stretch;">
+                                <div style="height: 100%; background-color: rgba(255, 255, 255, 0.96); border: 0.35mm solid #c59b4d; border-radius: 1.6mm; padding: 0.9mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                                    <div style="font-size: 4.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.3mm;">
+                                        VERIFY
+                                    </div>
+                                    <div id="qrAlumno" class="qr-nitido" style="width: 12.2mm; height: 12.2mm; background: #ffffff; padding: 0.3mm; border: 0.2mm solid #94a3b8; border-radius: 0.8mm; overflow: hidden;"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
                 </div>
 
-                <!-- Cuadro de Firma del Alumno + Sello Digitalizado a la Derecha -->
-                <div style="border: 0.3mm solid #4a0e1e; border-radius: 1mm; padding: 1.2mm 1.5mm; background-color: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: space-between; gap: 1.5mm;">
-                    <!-- Columna izquierda: firma capturada o línea de conformidad -->
-                    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; height: 11.5mm;">
-                        <div id="firmaAlumnoSlot" style="flex: 1; display: flex; align-items: center; justify-content: center; padding-bottom: 0.4mm; overflow: hidden;">
-                            <span style="font-size: 5pt; font-style: italic; color: #94a3b8; font-family: serif;">Firma de Conformidad</span>
-                        </div>
-                        <div style="border-top: 0.25mm solid #475569; padding-top: 0.4mm; text-align: center;">
-                            <p style="font-size: 4.3pt; font-weight: 900; text-transform: uppercase; color: #334155; letter-spacing: 0.3px; margin: 0;">FIRMA DEL ALUMNO</p>
-                        </div>
-                    </div>
-
-                    <!-- Columna derecha: sello oficial digitalizado -->
-                    <div id="selloReversoBox" style="width: 11.5mm; height: 14.5mm; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-left: 0.2mm dashed #cbd5e1; padding-left: 1mm;">
-                        <img
-                            id="selloReversoImg"
-                            src="sello-reverso.png"
-                            alt=""
-                            onload="document.getElementById('selloReversoBox').style.display='flex';"
-                            onerror="document.getElementById('selloReversoBox').style.display='none';"
-                            style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; mix-blend-mode: multiply; display: block;"
-                        >
-                    </div>
-                </div>
-
-                <!-- Dirección del Plantel -->
-                <div style="border: 0.3mm solid #4a0e1e; border-radius: 1mm; padding: 0.8mm 1mm; background-color: rgba(255,255,255,0.9); text-align: center;">
-                    <p style="font-size: 4.2pt; font-weight: 900; text-transform: uppercase; color: #4a0e1e; margin: 0 0 0.2mm 0;">DIRECCIÓN DEL PLANTEL</p>
-                    <p style="font-size: 4.3pt; font-weight: 700; color: #334155; line-height: 1.15; text-transform: uppercase; margin: 0;">
-                        BLDV. VICENTE GUERRERO L1 CD. RENACIMIENTO CP. 39715
-                    </p>
-                </div>
-
-                <!-- SECCIÓN INFERIOR: DIRECTOR + CÓDIGO QR REAL -->
-                <div style="display: flex; gap: 1.5mm; align-items: stretch;">
-                    <!-- Cuadro del Director del Plantel -->
-                    <div style="flex-grow: 1; border: 0.3mm solid #4a0e1e; border-radius: 1mm; padding: 0.8mm; text-align: center; background-color: #ffffff; display: flex; flex-direction: column; justify-content: center;">
-                        <div style="font-size: 4.2pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1; margin-bottom: 0.3mm;">
-                            SEP • SEMS • DGETI
-                        </div>
-                        <div style="font-size: 5.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; margin-bottom: 0.2mm;">
-                            LIC. JOSÉ MARCELO OLEA
-                        </div>
-                        <div style="font-size: 4.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; border-top: 0.2mm solid #cbd5e1; padding-top: 0.2mm; margin-top: 0.2mm;">
-                            DIRECTOR DEL PLANTEL
-                        </div>
-                    </div>
-
-                    <!-- CONTENEDOR DEL CÓDIGO QR REAL -->
-                    <div style="width: 14mm; height: 14mm; border: 0.3mm solid #c59b4d; border-radius: 1mm; background-color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.5mm;">
-                        <span style="font-size: 3.5pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1;">VERIFY</span>
-                        <div id="qrContainer" style="width: 10mm; height: 10mm; margin-top: 0.3mm; display: flex; align-items: center; justify-content: center;">
-                            <!-- Aquí se inyectará el código QR dinámico -->
-                        </div>
-                    </div>
+                <!-- PIE DE REVERSO FIJO AL FONDO -->
+                <div style="width: 54mm; height: 4.8mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm;">
+                    <table style="width: 100%; height: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="text-align: left; vertical-align: middle; font-size: 4.8pt; color: #ffffff; font-weight: 800; letter-spacing: 0.2px;">
+                                SISTEMA ESCOLARIZADO
+                            </td>
+                            <td style="text-align: right; vertical-align: middle; font-size: 4.8pt; color: #fcd34d; font-weight: 900;">
+                                SEP 2026
+                            </td>
+                        </tr>
+                    </table>
                 </div>
 
             </div>
-
-            <!-- 3. PIE INFERIOR VERTICAL: SISTEMA ESCOLARIZADO -->
-            <div style="position: relative; z-index: 2; width: 54mm; height: 4.5mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm; display: flex; align-items: center; justify-content: space-between;">
-                <span style="font-size: 4.8pt; font-weight: 900; letter-spacing: 1px; color: #ffffff; text-transform: uppercase;">
-                    SISTEMA ESCOLARIZADO
-                </span>
-                <span style="font-size: 4.8pt; font-weight: 900; color: #fcd34d; text-transform: uppercase;">
-                    SEP 2026
-                </span>
-            </div>
-
         </div>
     </div>
 
     <!-- Botón de Impresión -->
-    <div class="no-print" style="margin-top: 16px;">
-        <button onclick="window.print()" class="btn-gold" style="font-weight: 900; padding: 10px 24px; border-radius: 12px; border: none; cursor: pointer; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+    <div class="no-print" style="margin-top: 14px; width: 54mm;">
+        <button type="button" onclick="window.print()" class="btn-gold" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; border: none; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
             🖨️ Imprimir Reverso Vertical
         </button>
     </div>
 
-    <!-- Script para cargar firma del alumno y generar el Código QR dinámico -->
     <script type="module">
         import { db, doc, getDoc } from "./firebase-config.js";
 
-        async function generarReversoConQR() {
+        async function cargarReverso() {
             const params = new URLSearchParams(window.location.search);
-            const alumnoId = params.get('id');
+            const alumnoId = params.get("id");
 
-            if (!alumnoId) {
-                console.error("No se especificó un estudiante.");
-                return;
+            if (!alumnoId) return;
+
+            const linkAnverso = document.getElementById("linkAnverso");
+            if (linkAnverso) linkAnverso.href = `credencial.html?id=${encodeURIComponent(alumnoId)}`;
+
+            const qrEl = document.getElementById("qrAlumno");
+            if (qrEl) {
+                qrEl.innerHTML = "";
+                const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
+                const urlVerificacion = `${baseUrl}verificar.html?id=${encodeURIComponent(alumnoId)}&tipo=alumno`;
+                new QRCode(qrEl, {
+                    text: urlVerificacion,
+                    width: 240,
+                    height: 240,
+                    colorDark: "#0f172a",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
             }
 
-            document.getElementById('linkAnverso').href = `credencial.html?id=${alumnoId}`;
-
             try {
-                const docRef = doc(db, "estudiantes_credenciales", alumnoId);
-                const docSnap = await getDoc(docRef);
-
+                const docSnap = await getDoc(doc(db, "estudiantes_credenciales", alumnoId));
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-
-                    // Mostrar firma capturada si existe en Firestore
-                    if (data.firmaBase64 && data.firmaBase64.trim() !== "") {
-                        document.getElementById('firmaAlumnoSlot').innerHTML = `
-                            <img src="${data.firmaBase64}" alt="Firma del alumno" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; mix-blend-mode: multiply; display: block;">
-                        `;
+                    const firmaSrc = data.firmaBase64 || data.firmaAlumno || data.firma || "";
+                    const imgFirma = document.getElementById("imgFirmaAlumno");
+                    if (imgFirma && firmaSrc) {
+                        imgFirma.src = firmaSrc;
+                        imgFirma.style.display = "block";
                     }
-
-                    const baseURL = window.location.origin + window.location.pathname.replace('reverso.html', 'verificar.html');
-                    const linkVerificacion = `${baseURL}?id=${alumnoId}`;
-
-                    const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(linkVerificacion)}`;
-                    
-                    document.getElementById('qrContainer').innerHTML = `
-                        <img src="${qrImageUrl}" alt="QR Verificación" style="width: 100%; height: 100%; object-fit: contain; display: block;">
-                    `;
-                } else {
-                    console.error("Estudiante no encontrado para el QR.");
                 }
             } catch (error) {
-                console.error("Error al generar el QR:", error);
+                console.error("Error cargando datos en reverso:", error);
             }
         }
 
-        generarReversoConQR();
+        cargarReverso();
     </script>
 </body>
 </html>
