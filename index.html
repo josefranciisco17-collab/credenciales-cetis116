@@ -289,6 +289,9 @@
                 <button type="button" onclick="window.abrirColaImpresionPVC()" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-lg text-[11px] font-black uppercase cursor-pointer flex items-center gap-1">
                     <span>🖨️</span> Cola Impresión PVC
                 </button>
+                <button type="button" onclick="window.imprimirLoteSeleccionadosDosCaras()" class="bg-[#4a0e1e] hover:bg-rose-900 text-amber-300 border border-amber-400/50 px-3 py-1.5 rounded-lg text-[11px] font-black uppercase cursor-pointer flex items-center gap-1">
+                    <span>📄</span> Imprimir 6 (2 Caras)
+                </button>
                 <select id="estatusLoteSelect" class="bg-white border border-amber-400 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-800 outline-none">
                     <option value="Pendiente">Marcar como: Pendiente</option>
                     <option value="En impresión PVC">Marcar como: En impresión PVC</option>
@@ -388,8 +391,8 @@
         const esAdmin = tienePermisoAdmin;
         const LIMITE_KB_FOTO = 250;
         const STORAGE_FILTROS_KEY = "cetis116_filtros_padron_v1";
+        const STORAGE_LOTE_SELECCIONADOS_KEY = "cetis116_lote_seleccionados_ids";
 
-        // Atajo de teclado para enfocar el buscador (/ o Ctrl+K)
         document.addEventListener("keydown", (e) => {
             const tag = document.activeElement?.tagName?.toLowerCase();
             const esInput = tag === "input" || tag === "textarea" || tag === "select";
@@ -407,7 +410,6 @@
             }
         });
 
-        // Recargar forzado evitando caché del navegador
         window.recargarForzado = async function() {
             try {
                 if ("caches" in window) {
@@ -454,6 +456,36 @@
 
         window.cerrarColaImpresionPVC = function() {
             document.getElementById('colaImpresionModal').style.display = 'none';
+        }
+
+        // Envía ÚNICAMENTE los alumnos seleccionados (hasta 6 distintos, sin repetir) a credencial.html
+        window.imprimirLoteSeleccionadosDosCaras = function() {
+            const ordenVisible = padronFiltrado.map(item => item.id).filter(id => seleccionados.has(id));
+            [...seleccionados].forEach(id => {
+                if (!ordenVisible.includes(id)) ordenVisible.push(id);
+            });
+
+            const idsUnicos = [...new Set(ordenVisible)];
+            if (idsUnicos.length === 0) {
+                mostrarAlerta("Marca al menos 1 alumno en la casilla SEL. para armar el lote.");
+                return;
+            }
+
+            const lote6Unico = idsUnicos.slice(0, 6);
+            localStorage.setItem(STORAGE_LOTE_SELECCIONADOS_KEY, JSON.stringify(lote6Unico));
+
+            const avisoLimite = idsUnicos.length > 6
+                ? `\n\nSeleccionaste ${idsUnicos.length}; se tomarán los primeros 6 distintos sin repetir.`
+                : "\n\nSolo se imprimirán los alumnos elegidos sin duplicarlos.";
+
+            mostrarAlerta(
+                `Lote listo: ${lote6Unico.length} de 6 credencial(es) única(s) para imprimir a 2 caras.${avisoLimite}`,
+                () => {
+                    window.location.href = `credencial.html?id=${encodeURIComponent(lote6Unico[0])}&lote=seleccionados`;
+                },
+                true,
+                "Abrir Lote"
+            );
         }
 
         window.copiarMatricula = function(matricula) {
@@ -951,7 +983,6 @@
             }
         }
 
-        // Eliminar múltiples credenciales seleccionadas
         window.eliminarSeleccionados = function() {
             if (!esAdmin) {
                 mostrarAlerta("Solo cuentas con rol Administrador pueden eliminar credenciales.");
@@ -990,7 +1021,6 @@
             );
         }
 
-        // Eliminar todas las credenciales del padrón
         window.eliminarTodosRegistros = function() {
             if (!esAdmin) {
                 mostrarAlerta("Solo cuentas con rol Administrador pueden borrar todo el padrón.");
@@ -1060,6 +1090,7 @@
                 <p class="text-slate-600 font-medium">Abre cada anverso y reverso en pestaña nueva para enviarlos a tu impresora PVC o márcalos directamente como <strong>En impresión PVC</strong>:</p>
                 <div class="space-y-2">${filasHTML}</div>
                 <div class="pt-2 flex flex-wrap gap-2 justify-end border-t border-slate-200">
+                    <button type="button" onclick="window.imprimirLoteSeleccionadosDosCaras()" class="bg-[#4a0e1e] hover:bg-rose-900 text-amber-300 px-3.5 py-2 rounded-xl text-[10px] font-black uppercase cursor-pointer">📄 Imprimir 6 (2 Caras)</button>
                     <button type="button" onclick="window.marcarSeleccionadosEnImpresion()" class="bg-purple-700 hover:bg-purple-800 text-white px-3.5 py-2 rounded-xl text-[10px] font-black uppercase cursor-pointer">🖨️ Marcar Todos "En impresión PVC"</button>
                     <button type="button" onclick="window.cerrarColaImpresionPVC()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3.5 py-2 rounded-xl text-[10px] font-black uppercase cursor-pointer">Cerrar</button>
                 </div>
