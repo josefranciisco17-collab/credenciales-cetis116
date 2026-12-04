@@ -56,14 +56,21 @@
             border: 1px solid #c59b4d;
         }
 
+        .btn-opalina {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: #fef3c7;
+            border: 1px solid #d4b26f;
+        }
+
         .btn-activo {
             outline: 2px solid #fbbf24;
             outline-offset: 1px;
         }
 
-        /* Contenedor de hojas para impresión a 2 caras y 4R */
+        /* Contenedores de impresión múltiple */
         #hojasDosCaras,
-        #hojaFoto4R {
+        #hojaFoto4R,
+        #hojasOpalina2Caras {
             display: none;
         }
 
@@ -95,6 +102,40 @@
         }
 
         .celda-tarjeta .cr80-card {
+            width: 54mm;
+            height: 85.6mm;
+            border-radius: 0;
+            box-shadow: none;
+            border: none;
+        }
+
+        /* HOJA OPALINA A 2 CARAS (TAMAÑO DINÁMICO POR MEDIDA SELECCIONADA) */
+        .hoja-opalina {
+            width: var(--opalina-w, 215.9mm);
+            height: var(--opalina-h, 279.4mm);
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .grid-opalina {
+            display: grid;
+            grid-template-columns: repeat(2, 54mm);
+            grid-template-rows: 85.6mm;
+            gap: 8mm;
+        }
+
+        .slot-opalina {
+            width: 54mm;
+            height: 85.6mm;
+            position: relative;
+            outline: 0.25mm dashed #94a3b8;
+        }
+
+        .slot-opalina .cr80-card {
             width: 54mm;
             height: 85.6mm;
             border-radius: 0;
@@ -157,7 +198,8 @@
             }
 
             body.modo-simple #hojasDosCaras,
-            body.modo-simple #hojaFoto4R {
+            body.modo-simple #hojaFoto4R,
+            body.modo-simple #hojasOpalina2Caras {
                 display: none !important;
             }
 
@@ -190,7 +232,8 @@
             }
 
             body.modo-dos-caras #areaImpresion,
-            body.modo-dos-caras #hojaFoto4R {
+            body.modo-dos-caras #hojaFoto4R,
+            body.modo-dos-caras #hojasOpalina2Caras {
                 display: none !important;
             }
 
@@ -223,7 +266,8 @@
             }
 
             body.modo-foto-4r #areaImpresion,
-            body.modo-foto-4r #hojasDosCaras {
+            body.modo-foto-4r #hojasDosCaras,
+            body.modo-foto-4r #hojasOpalina2Caras {
                 display: none !important;
             }
 
@@ -236,6 +280,38 @@
                 height: 102mm !important;
                 margin: 0 !important;
                 padding: 0 !important;
+            }
+
+            /* MODO HOJA OPALINA A 2 CARAS */
+            body.modo-opalina-2caras {
+                width: var(--opalina-w, 215.9mm) !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                display: block !important;
+            }
+
+            body.modo-opalina-2caras #areaImpresion,
+            body.modo-opalina-2caras #hojasDosCaras,
+            body.modo-opalina-2caras #hojaFoto4R {
+                display: none !important;
+            }
+
+            body.modo-opalina-2caras #hojasOpalina2Caras {
+                display: block !important;
+            }
+
+            body.modo-opalina-2caras .hoja-opalina {
+                width: var(--opalina-w, 215.9mm) !important;
+                height: var(--opalina-h, 279.4mm) !important;
+                margin: 0 !important;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            body.modo-opalina-2caras .hoja-opalina:last-child {
+                page-break-after: auto;
+                break-after: auto;
             }
         }
     </style>
@@ -392,7 +468,7 @@
     </div>
 
     <!-- Panel Inteligente y Botones de Impresión -->
-    <div class="no-print" style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center; width: 64mm; max-width: 100%;">
+    <div class="no-print" style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center; width: 66mm; max-width: 100%;">
         <div id="infoImpresionInteligente" style="width: 100%; background: #0f172a; color: #e2e8f0; border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 8px 10px; font-size: 10px; line-height: 1.35;">
             <div style="font-weight: 900; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
                 ⚡ Modo Inteligente: <span id="etiquetaDispositivo">Detectando...</span>
@@ -411,6 +487,22 @@
         <button id="btnFoto4R" type="button" onclick="window.imprimirPapelFotografico()" class="btn-foto-4r" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
             📸 Imprimir Papel Fotográfico 4R
         </button>
+
+        <!-- Selector de Medida y Botón para Imprimir en Hoja Opalina a 2 Caras -->
+        <div style="width: 100%; background: #0f172a; border: 1px solid rgba(212, 178, 111, 0.45); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px;">
+            <label for="medidaOpalina" style="font-size: 9px; font-weight: 800; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
+                Medida de Hoja Opalina (2 Caras):
+            </label>
+            <select id="medidaOpalina" style="width: 100%; background: #1e293b; color: #ffffff; border: 1px solid #475569; border-radius: 8px; padding: 6px 8px; font-size: 10px; font-weight: 700; outline: none;">
+                <option value="215.9mm|279.4mm|letter portrait" selected>Carta (21.59 x 27.94 cm)</option>
+                <option value="215.9mm|355.6mm|legal portrait">Oficio / Legal (21.59 x 35.56 cm)</option>
+                <option value="139.7mm|215.9mm|139.7mm 215.9mm">Media Carta (13.97 x 21.59 cm)</option>
+                <option value="210mm|297mm|A4 portrait">A4 (21.0 x 29.7 cm)</option>
+            </select>
+            <button id="btnOpalina2Caras" type="button" onclick="window.imprimirHojaOpalina2Caras()" class="btn-opalina" style="width: 100%; font-weight: 900; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 8px 16px rgba(0,0,0,0.35);">
+                📄 Imprimir Hoja Opalina (2 Caras)
+            </button>
+        </div>
     </div>
 
     <!-- Hojas para Imprimir a 2 Caras -->
@@ -419,11 +511,15 @@
     <!-- Hoja para Imprimir en Papel Fotográfico 4R (10.2 cm x 15.2 cm) -->
     <div id="hojaFoto4R"></div>
 
+    <!-- Hojas para Imprimir en Hoja Opalina a 2 Caras -->
+    <div id="hojasOpalina2Caras"></div>
+
     <!-- Script de Conexión Firestore, Asignación de Colores por Semestre e Impresión Inteligente -->
     <script type="module">
         import { db, doc, getDoc } from "./firebase-config.js";
 
         const STORAGE_MODO_KEY = "cetis116_ultimo_modo_impresion";
+        const STORAGE_OPALINA_KEY = "cetis116_medida_opalina";
 
         function escaparHtml(texto) {
             return String(texto || "")
@@ -453,6 +549,13 @@
                 etiqueta.innerText = `${tipoEquipo} (${sistema}) • Universal`;
             }
 
+            const selectOpalina = document.getElementById("medidaOpalina");
+            const medidaGuardada = localStorage.getItem(STORAGE_OPALINA_KEY);
+            if (selectOpalina && medidaGuardada) {
+                const existe = Array.from(selectOpalina.options).some(opt => opt.value === medidaGuardada);
+                if (existe) selectOpalina.value = medidaGuardada;
+            }
+
             const modoGuardado = localStorage.getItem(STORAGE_MODO_KEY) || "simple";
             resaltarBotonGuardado(modoGuardado);
         }
@@ -461,7 +564,8 @@
             const mapaBotones = {
                 "simple": "btnSimple",
                 "dos-caras": "btnDosCaras",
-                "foto-4r": "btnFoto4R"
+                "foto-4r": "btnFoto4R",
+                "opalina-2caras": "btnOpalina2Caras"
             };
             Object.values(mapaBotones).forEach(id => {
                 const el = document.getElementById(id);
@@ -616,6 +720,27 @@
                 </div>
             `;
             renderizarQr(qr4RId, alumnoId);
+
+            // 3. Formato Hoja Opalina a 2 Caras (Hoja 1: Anverso | Hoja 2: Reverso alineado al voltear)
+            const contenedorOpalina = document.getElementById("hojasOpalina2Caras");
+            const qrOpalinaId = "qrOpalina2CarasAlumno";
+            const reversoOpalinaHtml = crearReversoHtml(data, qrOpalinaId);
+
+            contenedorOpalina.innerHTML = `
+                <div class="hoja-opalina">
+                    <div class="grid-opalina">
+                        <div class="slot-opalina">${anversoHtml}</div>
+                        <div class="slot-opalina"></div>
+                    </div>
+                </div>
+                <div class="hoja-opalina">
+                    <div class="grid-opalina">
+                        <div class="slot-opalina"></div>
+                        <div class="slot-opalina">${reversoOpalinaHtml}</div>
+                    </div>
+                </div>
+            `;
+            renderizarQr(qrOpalinaId, alumnoId);
         }
 
         function configurarReglaPagina(cssPage) {
@@ -649,6 +774,25 @@
             actualizarGuiaImpresion("Papel 4R (10.2 x 15.2 cm): elige 4x6\"/4R Horizontal y Papel Fotográfico Brillante.");
             configurarReglaPagina("size: 152mm 102mm; margin: 0;");
             document.body.className = "modo-foto-4r";
+            window.print();
+        };
+
+        window.imprimirHojaOpalina2Caras = function() {
+            const selectOpalina = document.getElementById("medidaOpalina");
+            const valorSel = selectOpalina ? selectOpalina.value : "215.9mm|279.4mm|letter portrait";
+            const textoMedida = selectOpalina ? selectOpalina.options[selectOpalina.selectedIndex].text : "Carta";
+            const [anchoMm, altoMm, reglaPage] = valorSel.split("|");
+
+            localStorage.setItem(STORAGE_MODO_KEY, "opalina-2caras");
+            localStorage.setItem(STORAGE_OPALINA_KEY, valorSel);
+            resaltarBotonGuardado("opalina-2caras");
+
+            document.documentElement.style.setProperty("--opalina-w", anchoMm);
+            document.documentElement.style.setProperty("--opalina-h", altoMm);
+
+            actualizarGuiaImpresion(`Opalina 2 Caras (${textoMedida}): imprime ambas hojas a Escala 100% y voltea en borde corto.`);
+            configurarReglaPagina(`size: ${reglaPage}; margin: 0;`);
+            document.body.className = "modo-opalina-2caras";
             window.print();
         };
 
