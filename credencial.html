@@ -110,7 +110,7 @@
             border: none;
         }
 
-        /* HOJA OPALINA A 2 CARAS (TAMAÑO DINÁMICO POR MEDIDA SELECCIONADA) */
+        /* HOJA OPALINA A 2 CARAS */
         .hoja-opalina {
             width: var(--opalina-w, 215.9mm);
             height: var(--opalina-h, 279.4mm);
@@ -144,7 +144,7 @@
             border: none;
         }
 
-        /* HOJA PAPEL FOTOGRÁFICO 4R (15.2 cm x 10.2 cm = 152mm x 102mm) */
+        /* HOJA PAPEL FOTOGRÁFICO 4R */
         .pagina-4r {
             width: 152mm;
             height: 102mm;
@@ -223,7 +223,6 @@
                 margin: 0 !important;
             }
 
-            /* MODO 2 CARAS (LOTE DE 6 CREDENCIALES) */
             body.modo-dos-caras {
                 width: 215.9mm !important;
                 margin: 0 !important;
@@ -255,7 +254,6 @@
                 break-after: auto;
             }
 
-            /* MODO PAPEL FOTOGRÁFICO 4R (10.2 cm x 15.2 cm) */
             body.modo-foto-4r {
                 width: 152mm !important;
                 height: 102mm !important;
@@ -283,7 +281,6 @@
                 padding: 0 !important;
             }
 
-            /* MODO HOJA OPALINA A 2 CARAS */
             body.modo-opalina-2caras {
                 width: var(--opalina-w, 215.9mm) !important;
                 margin: 0 !important;
@@ -325,7 +322,7 @@
 </head>
 <body class="modo-simple">
 
-    <!-- Barra de Navegación (Se oculta al imprimir) -->
+    <!-- Barra de Navegación -->
     <div class="no-print" style="width: 54mm; display: flex; justify-content: space-between; margin-bottom: 12px;">
         <a href="index.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
             ⬅ Padrón
@@ -353,10 +350,9 @@
                 </defs>
                 <rect width="204" height="323" fill="url(#bgGrad)"/>
                 <rect width="204" height="323" fill="url(#gridGuilloche)"/>
-                
                 <path d="M -10 75 Q 60 55 120 80 T 215 65 L 215 323 L -10 323 Z" fill="#c59b4d" fill-opacity="0.08"/>
                 <path d="M 0 185 L 55 323 L 0 323 Z" fill="#c59b4d" fill-opacity="0.12"/>
-                <circle cx="102" cy="259" r="42" fill="none" stroke="#c59b4d" stroke-width="0.6" stroke-dasharray="3,2" stroke-opacity="0.45"/>
+                <circle cx="102" cy="260" r="40" fill="none" stroke="#c59b4d" stroke-width="0.6" stroke-dasharray="3,2" stroke-opacity="0.45"/>
             </svg>
 
             <!-- Escudo Marca de Agua Central -->
@@ -365,7 +361,7 @@
             <!-- 2. CONTENIDO ESTRUCTURADO Y FIJO ENCIMA DEL FONDO -->
             <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm;">
 
-                <!-- ENCABEZADO INSTITUCIONAL (Color dinámico según semestre) -->
+                <!-- ENCABEZADO INSTITUCIONAL -->
                 <div id="cardHeader" style="width: 54mm; height: 13.5mm; background-color: #4a0e1e; border-bottom: 0.8mm solid #c59b4d; padding: 1.2mm 1.8mm; transition: background-color 0.3s ease;">
                     <table style="width: 100%; height: 100%; border-collapse: collapse;">
                         <tr>
@@ -389,53 +385,53 @@
                 </div>
 
                 <!-- CUERPO DE DATOS DEL ALUMNO -->
-                <div style="padding: 1.2mm 2.2mm 0 2.2mm;">
+                <div style="padding: 0.9mm 2.2mm 0 2.2mm;">
 
-                    <div style="text-align: center; margin-bottom: 0.6mm;">
-                        <span style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.8pt; font-weight: 800; padding: 0.3mm 2.5mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px;">
+                    <div style="text-align: center; margin-bottom: 0.45mm;">
+                        <span style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.7pt; font-weight: 800; padding: 0.22mm 2.5mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px;">
                             ESTUDIANTE ACREDITADO
                         </span>
                     </div>
 
-                    <div id="cardNombre" style="text-align: center; font-size: 7.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; min-height: 6.5mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; margin-bottom: 1mm;">
+                    <div id="cardNombre" style="text-align: center; font-size: 6.8pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; min-height: 5.5mm; max-height: 7.5mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; overflow: hidden; margin-bottom: 0.7mm;">
                         CARGANDO...
                     </div>
 
-                    <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.7mm 1.5mm; text-align: center; margin-bottom: 1.2mm;">
-                        <div style="font-size: 4.3pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.1;">
+                    <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.5mm 1.4mm; text-align: center; margin-bottom: 0.75mm;">
+                        <div style="font-size: 4.1pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.05;">
                             ESPECIALIDAD
                         </div>
-                        <div id="cardEspecialidad" style="font-size: 6.5pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; line-height: 1.2; margin-top: 0.2mm;">
+                        <div id="cardEspecialidad" style="font-size: 5.7pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; line-height: 1.1; margin-top: 0.12mm;">
                             -
                         </div>
                     </div>
 
-                    <div style="background-color: rgba(255, 255, 255, 0.88); border: 0.3mm solid #94a3b8; border-radius: 1.5mm; padding: 1mm 1.5mm;">
+                    <div style="background-color: rgba(255, 255, 255, 0.88); border: 0.3mm solid #94a3b8; border-radius: 1.5mm; padding: 0.75mm 1.4mm;">
                         <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                             <tr>
-                                <td style="width: 58%; padding-bottom: 0.8mm; vertical-align: top;">
-                                    <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">NO. CONTROL:</div>
-                                    <div id="cardMatricula" style="font-size: 6.5pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.2mm;">-</div>
+                                <td style="width: 58%; padding-bottom: 0.55mm; vertical-align: top;">
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">NO. CONTROL:</div>
+                                    <div id="cardMatricula" style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.1; margin-top: 0.12mm;">-</div>
                                 </td>
-                                <td style="width: 42%; padding-bottom: 0.8mm; vertical-align: top; text-align: right;">
-                                    <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">SEMESTRE / GRUPO:</div>
-                                    <div id="cardSemestreGrupo" style="font-size: 6.5pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.2mm;">-</div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 0.7mm 0; border-top: 0.2mm solid #e2e8f0; border-bottom: 0.2mm solid #e2e8f0; vertical-align: middle;">
-                                    <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">CURP:</div>
-                                    <div id="cardCurp" style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.2; margin-top: 0.2mm; word-break: break-all;">-</div>
+                                <td style="width: 42%; padding-bottom: 0.55mm; vertical-align: top; text-align: right;">
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">SEMESTRE / GRUPO:</div>
+                                    <div id="cardSemestreGrupo" style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.1; margin-top: 0.12mm;">-</div>
                                 </td>
                             </tr>
                             <tr>
-                                <td style="width: 45%; padding-top: 0.7mm; vertical-align: bottom;">
-                                    <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
-                                    <div id="cardTurno" style="font-size: 6pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm;">-</div>
+                                <td colspan="2" style="padding: 0.5mm 0; border-top: 0.2mm solid #e2e8f0; border-bottom: 0.2mm solid #e2e8f0; vertical-align: middle;">
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">CURP:</div>
+                                    <div id="cardCurp" style="font-size: 5.9pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.12; margin-top: 0.12mm; word-break: break-all;">-</div>
                                 </td>
-                                <td style="width: 55%; padding-top: 0.7mm; vertical-align: bottom; text-align: right;">
-                                    <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TIPO DE SANGRE:</div>
-                                    <div id="cardSangre" style="font-size: 5.8pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm; white-space: nowrap;">-</div>
+                            </tr>
+                            <tr>
+                                <td style="width: 45%; padding-top: 0.5mm; vertical-align: bottom;">
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
+                                    <div id="cardTurno" style="font-size: 5.7pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; margin-top: 0.12mm;">-</div>
+                                </td>
+                                <td style="width: 55%; padding-top: 0.5mm; vertical-align: bottom; text-align: right;">
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TIPO DE SANGRE:</div>
+                                    <div id="cardSangre" style="font-size: 5.6pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.1; margin-top: 0.12mm; white-space: nowrap;">-</div>
                                 </td>
                             </tr>
                         </table>
@@ -443,14 +439,14 @@
 
                 </div>
 
-                <!-- FOTOGRAFÍA ANCLADA -->
-                <div style="position: absolute; bottom: 6.2mm; left: 0; width: 54mm; display: flex; justify-content: center; align-items: center;">
-                    <div style="width: 17.5mm; height: 21mm; background-color: #e2e8f0; border: 0.6mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.5mm; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
-                        <img id="cardFoto" src="" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                <!-- FOTOGRAFÍA ANCLADA CON MARGEN SUPERIOR LIBRE -->
+                <div style="position: absolute; bottom: 5.5mm; left: 0; width: 54mm; display: flex; justify-content: center; align-items: center;">
+                    <div style="width: 16mm; height: 18.8mm; background-color: #e2e8f0; border: 0.6mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.5mm; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
+                        <img id="cardFoto" src="" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">
                     </div>
                 </div>
 
-                <!-- PIE DE CREDENCIAL FIJO AL FONDO (Color dinámico según semestre) -->
+                <!-- PIE DE CREDENCIAL FIJO AL FONDO -->
                 <div id="cardFooter" style="position: absolute; bottom: 0; left: 0; width: 54mm; height: 4.8mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm; transition: background-color 0.3s ease;">
                     <table style="width: 100%; height: 100%; border-collapse: collapse;">
                         <tr>
@@ -489,7 +485,6 @@
             📸 Imprimir Papel Fotográfico 4R
         </button>
 
-        <!-- Selector de Medida y Botón para Imprimir en Hoja Opalina a 2 Caras -->
         <div style="width: 100%; background: #0f172a; border: 1px solid rgba(212, 178, 111, 0.45); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px;">
             <label for="medidaOpalina" style="font-size: 9px; font-weight: 800; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
                 Medida de Hoja Opalina (2 Caras):
@@ -506,16 +501,10 @@
         </div>
     </div>
 
-    <!-- Hojas para Imprimir Lote de 6 Credenciales a 2 Caras -->
     <div id="hojasDosCaras"></div>
-
-    <!-- Hoja para Imprimir en Papel Fotográfico 4R (10.2 cm x 15.2 cm) -->
     <div id="hojaFoto4R"></div>
-
-    <!-- Hojas para Imprimir en Hoja Opalina a 2 Caras -->
     <div id="hojasOpalina2Caras"></div>
 
-    <!-- Script de Conexión Firestore, Lote de 6 Credenciales sin Repetir e Impresión Inteligente -->
     <script type="module">
         import { db, doc, getDoc } from "./firebase-config.js";
 
@@ -530,6 +519,15 @@
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#39;");
+        }
+
+        function normalizarImagenSrc(valor) {
+            const limpio = String(valor || "").trim();
+            if (!limpio) return "";
+            if (limpio.startsWith("data:image/") || limpio.startsWith("http://") || limpio.startsWith("https://")) {
+                return limpio;
+            }
+            return `data:image/jpeg;base64,${limpio}`;
         }
 
         function obtenerColoresSemestre(semestreNum) {
@@ -551,7 +549,7 @@
             const curp = escaparHtml(data.curp || "");
             const turno = escaparHtml((data.turno || "").trim().toUpperCase() || "-");
             const sangre = escaparHtml((data.tipoSangre || "").trim().toUpperCase() || "-");
-            const fotoSrc = escaparHtml(data.fotoBase64 || "");
+            const fotoSrc = escaparHtml(normalizarImagenSrc(data.fotoBase64 || data.foto || ""));
             const colorInstitucional = obtenerColoresSemestre(semestreNum);
 
             return `
@@ -571,7 +569,7 @@
                         <rect width="204" height="323" fill="url(#gridGuillocheLote)"/>
                         <path d="M -10 75 Q 60 55 120 80 T 215 65 L 215 323 L -10 323 Z" fill="#c59b4d" fill-opacity="0.08"/>
                         <path d="M 0 185 L 55 323 L 0 323 Z" fill="#c59b4d" fill-opacity="0.12"/>
-                        <circle cx="102" cy="259" r="42" fill="none" stroke="#c59b4d" stroke-width="0.6" stroke-dasharray="3,2" stroke-opacity="0.45"/>
+                        <circle cx="102" cy="260" r="40" fill="none" stroke="#c59b4d" stroke-width="0.6" stroke-dasharray="3,2" stroke-opacity="0.45"/>
                     </svg>
 
                     <img src="logo116.png" alt="" style="position: absolute; top: 31mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.08; z-index: 1; pointer-events: none;">
@@ -599,61 +597,61 @@
                             </table>
                         </div>
 
-                        <div style="padding: 1.2mm 2.2mm 0 2.2mm;">
-                            <div style="text-align: center; margin-bottom: 0.6mm;">
-                                <span style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.8pt; font-weight: 800; padding: 0.3mm 2.5mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px;">
+                        <div style="padding: 0.9mm 2.2mm 0 2.2mm;">
+                            <div style="text-align: center; margin-bottom: 0.45mm;">
+                                <span style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.7pt; font-weight: 800; padding: 0.22mm 2.5mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px;">
                                     ESTUDIANTE ACREDITADO
                                 </span>
                             </div>
 
-                            <div style="text-align: center; font-size: 7.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; min-height: 6.5mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; margin-bottom: 1mm;">
+                            <div style="text-align: center; font-size: 6.8pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; min-height: 5.5mm; max-height: 7.5mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; overflow: hidden; margin-bottom: 0.7mm;">
                                 ${nombre}
                             </div>
 
-                            <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.7mm 1.5mm; text-align: center; margin-bottom: 1.2mm;">
-                                <div style="font-size: 4.3pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.1;">
+                            <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.5mm 1.4mm; text-align: center; margin-bottom: 0.75mm;">
+                                <div style="font-size: 4.1pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.05;">
                                     ESPECIALIDAD
                                 </div>
-                                <div style="font-size: 6.5pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; line-height: 1.2; margin-top: 0.2mm;">
+                                <div style="font-size: 5.7pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; line-height: 1.1; margin-top: 0.12mm;">
                                     ${especialidad}
                                 </div>
                             </div>
 
-                            <div style="background-color: rgba(255, 255, 255, 0.88); border: 0.3mm solid #94a3b8; border-radius: 1.5mm; padding: 1mm 1.5mm;">
+                            <div style="background-color: rgba(255, 255, 255, 0.88); border: 0.3mm solid #94a3b8; border-radius: 1.5mm; padding: 0.75mm 1.4mm;">
                                 <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                                     <tr>
-                                        <td style="width: 58%; padding-bottom: 0.8mm; vertical-align: top;">
-                                            <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">NO. CONTROL:</div>
-                                            <div style="font-size: 6.5pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.2mm;">${matricula}</div>
+                                        <td style="width: 58%; padding-bottom: 0.55mm; vertical-align: top;">
+                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">NO. CONTROL:</div>
+                                            <div style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.1; margin-top: 0.12mm;">${matricula}</div>
                                         </td>
-                                        <td style="width: 42%; padding-bottom: 0.8mm; vertical-align: top; text-align: right;">
-                                            <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">SEMESTRE / GRUPO:</div>
-                                            <div style="font-size: 6.5pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.2mm;">${semestreGrupo}</div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="2" style="padding: 0.7mm 0; border-top: 0.2mm solid #e2e8f0; border-bottom: 0.2mm solid #e2e8f0; vertical-align: middle;">
-                                            <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">CURP:</div>
-                                            <div style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.2; margin-top: 0.2mm; word-break: break-all;">${curp}</div>
+                                        <td style="width: 42%; padding-bottom: 0.55mm; vertical-align: top; text-align: right;">
+                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">SEMESTRE / GRUPO:</div>
+                                            <div style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.1; margin-top: 0.12mm;">${semestreGrupo}</div>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style="width: 45%; padding-top: 0.7mm; vertical-align: bottom;">
-                                            <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
-                                            <div style="font-size: 6pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm;">${turno}</div>
+                                        <td colspan="2" style="padding: 0.5mm 0; border-top: 0.2mm solid #e2e8f0; border-bottom: 0.2mm solid #e2e8f0; vertical-align: middle;">
+                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">CURP:</div>
+                                            <div style="font-size: 5.9pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.12; margin-top: 0.12mm; word-break: break-all;">${curp}</div>
                                         </td>
-                                        <td style="width: 55%; padding-top: 0.7mm; vertical-align: bottom; text-align: right;">
-                                            <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TIPO DE SANGRE:</div>
-                                            <div style="font-size: 5.8pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm; white-space: nowrap;">${sangre}</div>
+                                    </tr>
+                                    <tr>
+                                        <td style="width: 45%; padding-top: 0.5mm; vertical-align: bottom;">
+                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
+                                            <div style="font-size: 5.7pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; margin-top: 0.12mm;">${turno}</div>
+                                        </td>
+                                        <td style="width: 55%; padding-top: 0.5mm; vertical-align: bottom; text-align: right;">
+                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TIPO DE SANGRE:</div>
+                                            <div style="font-size: 5.6pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.1; margin-top: 0.12mm; white-space: nowrap;">${sangre}</div>
                                         </td>
                                     </tr>
                                 </table>
                             </div>
                         </div>
 
-                        <div style="position: absolute; bottom: 6.2mm; left: 0; width: 54mm; display: flex; justify-content: center; align-items: center;">
-                            <div style="width: 17.5mm; height: 21mm; background-color: #e2e8f0; border: 0.6mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.5mm; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
-                                ${fotoSrc ? `<img src="${fotoSrc}" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; display: block;">` : ""}
+                        <div style="position: absolute; bottom: 5.5mm; left: 0; width: 54mm; display: flex; justify-content: center; align-items: center;">
+                            <div style="width: 16mm; height: 18.8mm; background-color: #e2e8f0; border: 0.6mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.5mm; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
+                                ${fotoSrc ? `<img src="${fotoSrc}" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">` : ""}
                             </div>
                         </div>
 
@@ -728,8 +726,7 @@
 
         function crearReversoHtml(data, qrId) {
             const direccion = escaparHtml((data.direccionPlantel || "BLDV. VICENTE GUERRERO L1 CD. RENACIMIENTO CP. 39715").toUpperCase());
-            const vigencia = escaparHtml((data.vigencia || "2026 - 2027").toUpperCase());
-            const cct = escaparHtml((data.cct || "12DCT0007F").toUpperCase());
+            const firmaAlumnoSrc = escaparHtml(normalizarImagenSrc(data.firmaBase64 || data.firmaAlumno || data.firma || ""));
 
             return `
                 <div class="cr80-card">
@@ -750,62 +747,96 @@
                     </svg>
                     <img src="logo116.png" alt="" style="position: absolute; top: 28mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.07; z-index: 1; pointer-events: none;">
 
-                    <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; padding: 1.4mm 1.8mm; display: flex; flex-direction: column; justify-content: space-between;">
-                        <div style="background-color: #4a0e1e; border-bottom: 0.6mm solid #c59b4d; border-radius: 1.4mm; padding: 0.9mm 1.2mm; text-align: center;">
-                            <div style="font-size: 4.6pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.3px; text-transform: uppercase;">
-                                CONTROL Y VALIDACIÓN INSTITUCIONAL
-                            </div>
-                            <div style="font-size: 6.4pt; font-weight: 900; color: #ffffff; text-transform: uppercase; margin-top: 0.15mm; line-height: 1.1;">
-                                CETis No. 116 • "ANTONIA NAVA DE CATALÁN"
+                    <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div style="padding: 1.8mm 2mm 0 2mm;">
+                            <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; overflow: hidden;">
+                                <div style="background-color: #4a0e1e; color: #fcd34d; font-size: 4.5pt; font-weight: 900; text-align: center; padding: 0.8mm 1mm; letter-spacing: 0.35px; text-transform: uppercase;">
+                                    PERIODOS / SEMESTRES SEP
+                                </div>
+                                <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                                    <tr>
+                                        <td style="width: 50%; padding: 0.9mm 0.8mm; text-align: center; border-right: 0.25mm solid #cbd5e1;">
+                                            <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase;">1ER PERIODO</div>
+                                            <div style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.25mm;">SEP 26 / ENE 27</div>
+                                        </td>
+                                        <td style="width: 50%; padding: 0.9mm 0.8mm; text-align: center;">
+                                            <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase;">2DO PERIODO</div>
+                                            <div style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.25mm;">FEB 27 / AGO 27</div>
+                                        </td>
+                                    </tr>
+                                </table>
                             </div>
                         </div>
 
-                        <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.3mm solid #94a3b8; border-radius: 1.3mm; padding: 0.8mm 1.15mm;">
-                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">DIRECCIÓN DEL PLANTEL:</div>
-                            <div style="font-size: 4.65pt; font-weight: 800; color: #1e293b; text-transform: uppercase; line-height: 1.18; margin-top: 0.12mm; margin-bottom: 0.5mm;">
-                                ${direccion}
+                        <div style="padding: 0 2mm 1.3mm 2mm; display: flex; flex-direction: column; gap: 1.4mm;">
+                            <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1.1mm 1.5mm;">
+                                <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                                    <tr>
+                                        <td style="width: 68%; vertical-align: bottom; text-align: center; padding-right: 1.5mm; border-right: 0.25mm dashed #cbd5e1;">
+                                            <div style="height: 11.2mm; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                                ${firmaAlumnoSrc ? `<img src="${firmaAlumnoSrc}" alt="Firma Alumno" style="max-height: 10.6mm; max-width: 100%; object-fit: contain; display: block;">` : ""}
+                                            </div>
+                                            <div style="border-top: 0.3mm solid #0f172a; padding-top: 0.35mm; font-size: 4.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px;">
+                                                FIRMA DEL ALUMNO
+                                            </div>
+                                        </td>
+                                        <td style="width: 32%; vertical-align: middle; text-align: center; padding-left: 1mm;">
+                                            <img src="sello-reverso.png" alt="Sello Oficial" style="width: 14.5mm; height: 14.5mm; object-fit: contain; display: block; margin: 0 auto;">
+                                        </td>
+                                    </tr>
+                                </table>
                             </div>
-                            <table style="width: 100%; border-collapse: collapse; table-layout: fixed; border-top: 0.2mm solid #e2e8f0;">
-                                <tr>
-                                    <td style="width: 50%; padding-top: 0.4mm; vertical-align: top;">
-                                        <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">VIGENCIA:</div>
-                                        <div style="font-size: 5.3pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.1mm; line-height: 1.1;">${vigencia}</div>
-                                    </td>
-                                    <td style="width: 50%; padding-top: 0.4mm; vertical-align: top; text-align: right;">
-                                        <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">C.C.T.:</div>
-                                        <div style="font-size: 5.3pt; font-weight: 900; color: #4a0e1e; font-family: monospace; margin-top: 0.1mm; line-height: 1.1;">${cct}</div>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
 
-                        <div style="background-color: rgba(255, 255, 255, 0.95); border: 0.3mm solid #cbd5e1; border-radius: 1.3mm; padding: 0.7mm 1mm;">
-                            <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
-                                <tr>
-                                    <td style="width: 50%; vertical-align: middle; text-align: center; border-right: 0.2mm dashed #cbd5e1;">
-                                        <div id="${qrId}" class="qr-nitido" style="width: 12mm; height: 12mm; background: #ffffff; padding: 0.4mm; border: 0.2mm solid #94a3b8; border-radius: 0.8mm; display: flex; align-items: center; justify-content: center; margin: 0 auto; overflow: hidden;"></div>
-                                        <div style="font-size: 4.2pt; font-weight: 900; color: #334155; text-transform: uppercase; margin-top: 0.2mm; line-height: 1.05;">VALIDACIÓN QR</div>
-                                    </td>
-                                    <td style="width: 50%; vertical-align: middle; text-align: center;">
-                                        <img src="sello-reverso.png" alt="Sello" style="width: 12mm; height: 12mm; object-fit: contain; display: block; margin: 0 auto; opacity: 0.94;">
-                                        <div style="font-size: 4.2pt; font-weight: 900; color: #334155; text-transform: uppercase; margin-top: 0.2mm; line-height: 1.05;">SELLO OFICIAL</div>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-
-                        <div style="text-align: center;">
-                            <div style="min-height: 5.2mm; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; padding-bottom: 0.2mm;">
-                                <div style="font-size: 5.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.1;">
-                                    Lic. José Marcelo Olea
+                            <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1mm 1.4mm; text-align: center;">
+                                <div style="font-size: 4.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.25px;">
+                                    DIRECCIÓN DEL PLANTEL
+                                </div>
+                                <div style="font-size: 4.6pt; font-weight: 800; color: #0f172a; text-transform: uppercase; line-height: 1.2; margin-top: 0.25mm;">
+                                    ${direccion}
                                 </div>
                             </div>
-                            <div style="border-top: 0.35mm solid #0f172a; padding-top: 0.25mm; font-size: 5.1pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px; line-height: 1.1;">
-                                DIRECTOR DEL PLANTEL
-                            </div>
-                            <div style="font-size: 5.3pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.35px; margin-top: 0.3mm; line-height: 1.1;">
-                                SEP • SEMS • DGETI
-                            </div>
+
+                            <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                                <tr>
+                                    <td style="width: 68%; padding-right: 1.2mm; vertical-align: bottom;">
+                                        <div style="height: 23.2mm; background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1.4mm 1.2mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden;">
+                                            <div style="position: relative; width: 100%; min-height: 8.4mm; display: flex; align-items: center; justify-content: center;">
+                                                <div style="position: relative; z-index: 1; font-size: 5.4pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; letter-spacing: 0.15px;">
+                                                    LIC. JOSÉ MARCELO OLEA
+                                                </div>
+                                                <img src="firma.png" alt="Firma Director" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -52%); width: 22.5mm; height: 9.2mm; object-fit: contain; z-index: 2; pointer-events: none; mix-blend-mode: multiply;">
+                                            </div>
+                                            <div style="position: relative; z-index: 3; width: 92%; border-top: 0.25mm solid #0f172a; padding-top: 0.35mm; font-size: 4.3pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.1;">
+                                                DIRECTOR DEL PLANTEL
+                                            </div>
+                                            <div style="position: relative; z-index: 3; font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.25px; margin-top: 0.4mm; line-height: 1.1;">
+                                                SEP • SEMS • DGETI
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="width: 32%; vertical-align: bottom;">
+                                        <div style="height: 23.2mm; background-color: rgba(255, 255, 255, 0.96); border: 0.35mm solid #c59b4d; border-radius: 1.6mm; padding: 1.1mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                                            <div style="font-size: 4.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.4mm;">
+                                                VERIFY
+                                            </div>
+                                            <div id="${qrId}" class="qr-nitido" style="width: 13.8mm; height: 13.8mm; background: #ffffff; padding: 0.3mm; border: 0.2mm solid #94a3b8; border-radius: 0.8mm; overflow: hidden;"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="width: 54mm; height: 4.8mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm;">
+                            <table style="width: 100%; height: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="text-align: left; vertical-align: middle; font-size: 4.8pt; color: #ffffff; font-weight: 800; letter-spacing: 0.2px;">
+                                        SISTEMA ESCOLARIZADO
+                                    </td>
+                                    <td style="text-align: right; vertical-align: middle; font-size: 4.8pt; color: #fcd34d; font-weight: 900;">
+                                        SEP 2026
+                                    </td>
+                                </tr>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -828,7 +859,6 @@
             });
         }
 
-        // Obtiene ÚNICAMENTE los alumnos seleccionados (hasta 6 distintos), sin repetir ninguno
         async function obtenerLoteSeisAlumnos(dataPrincipal, idPrincipal) {
             const params = new URLSearchParams(window.location.search);
             const esModoSeleccionados = params.get("lote") === "seleccionados";
@@ -867,15 +897,24 @@
             return lote.length > 0 ? lote : [{ id: idPrincipal, data: dataPrincipal }];
         }
 
+        async function esperarImagenesListas() {
+            const imgs = Array.from(document.querySelectorAll("img"));
+            await Promise.all(imgs.map(img => {
+                if (!img.src || img.complete) return Promise.resolve();
+                return new Promise(resolve => {
+                    img.addEventListener("load", resolve, { once: true });
+                    img.addEventListener("error", resolve, { once: true });
+                });
+            }));
+        }
+
         async function prepararFormatosImpresion(data, alumnoId) {
             const loteUnico = await obtenerLoteSeisAlumnos(data, alumnoId);
 
-            // 6 espacios fijos (3x2): solo se colocan los alumnos elegidos (sin repetir)
             const celdasFrente = Array.from({ length: 6 }, (_, i) =>
                 loteUnico[i] ? crearAnversoHtml(loteUnico[i].data) : ""
             );
 
-            // Orden espejo por fila de 3 columnas para voltear hoja: [2,1,0, 5,4,3]
             const ordenDorso = [2, 1, 0, 5, 4, 3];
             const celdasDorso = ordenDorso.map((idxOriginal, pos) => {
                 if (!loteUnico[idxOriginal]) return "";
@@ -903,11 +942,12 @@
                 }
             });
 
+            const sinFoto = loteUnico.filter(item => !normalizarImagenSrc(item.data.fotoBase64 || item.data.foto || "")).length;
+            const avisoFoto = sinFoto > 0 ? ` (${sinFoto} sin foto en Firestore)` : "";
             actualizarGuiaImpresion(
-                `Lote a 2 caras: ${loteUnico.length} de 6 credencial(es) seleccionada(s) sin repetir.`
+                `Lote a 2 caras: ${loteUnico.length} de 6 credencial(es) seleccionada(s) sin repetir${avisoFoto}.`
             );
 
-            // 2. Formato Papel Fotográfico 4R (10.2 cm x 15.2 cm -> Anverso y Reverso lado a lado)
             const anversoPrincipalHtml = crearAnversoHtml(data);
             const contenedor4R = document.getElementById("hojaFoto4R");
             const qr4RId = "qrFoto4RAlumno";
@@ -921,7 +961,6 @@
             `;
             renderizarQr(qr4RId, alumnoId);
 
-            // 3. Formato Hoja Opalina a 2 Caras
             const contenedorOpalina = document.getElementById("hojasOpalina2Caras");
             const qrOpalinaId = "qrOpalina2CarasAlumno";
             const reversoOpalinaHtml = crearReversoHtml(data, qrOpalinaId);
@@ -941,6 +980,8 @@
                 </div>
             `;
             renderizarQr(qrOpalinaId, alumnoId);
+
+            await esperarImagenesListas();
         }
 
         function configurarReglaPagina(cssPage) {
@@ -1022,18 +1063,19 @@
                     const data = docSnap.data();
                     document.getElementById('cardNombre').innerText = data.nombreCompleto || '';
                     document.getElementById('cardEspecialidad').innerText = data.especialidad || '';
-                    
+
                     const semestreNum = parseInt(data.semestre) || 1;
                     const grupoStr = data.grupo || 'A';
                     document.getElementById('cardSemestreGrupo').innerText = `${semestreNum}° "${grupoStr}"`;
-                    
+
                     document.getElementById('cardMatricula').innerText = data.matricula || '';
                     document.getElementById('cardCurp').innerText = data.curp || '';
                     document.getElementById('cardTurno').innerText = (data.turno || '').trim().toUpperCase() || '-';
                     document.getElementById('cardSangre').innerText = (data.tipoSangre || '').trim().toUpperCase() || '-';
 
-                    if (data.fotoBase64) {
-                        document.getElementById('cardFoto').src = data.fotoBase64;
+                    const fotoSrc = normalizarImagenSrc(data.fotoBase64 || data.foto || "");
+                    if (fotoSrc) {
+                        document.getElementById('cardFoto').src = fotoSrc;
                     }
 
                     const headerEl = document.getElementById('cardHeader');
@@ -1043,7 +1085,6 @@
                     footerEl.style.backgroundColor = colorSemestre;
 
                     await prepararFormatosImpresion(data, alumnoId);
-
                 } else {
                     alert("Estudiante no encontrado en Firebase.");
                 }
