@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Credencial Oficial - CETis No. 116</title>
+    <title>Credencial Alumno - CETis No. 116</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -43,24 +44,74 @@
             color: #1a1205;
         }
 
-        /* IMPRESIÓN PERFECTA SIN ROMPER EL DISEÑO INTERNO */
+        .btn-dos-caras {
+            background-color: #0f172a;
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.55);
+        }
+
+        #hojasDosCarasAlumno {
+            display: none;
+        }
+
+        .hoja-carta {
+            width: 215.9mm;
+            height: 279.4mm;
+            background-color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .grid-tarjetas {
+            position: absolute;
+            top: 50.1mm;
+            left: 21.2mm;
+            width: 173.5mm;
+            height: 179.2mm;
+            display: grid;
+            grid-template-columns: 54mm 54mm 54mm;
+            grid-template-rows: 85.6mm 85.6mm;
+            column-gap: 4.75mm;
+            row-gap: 8mm;
+        }
+
+        .celda-tarjeta {
+            position: relative;
+            width: 54mm;
+            height: 85.6mm;
+        }
+
+        #qrDosCarasAlumno img,
+        #qrDosCarasAlumno canvas {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain !important;
+            display: block !important;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
         @media print {
-            @page {
-                size: 54mm 85.6mm;
-                margin: 0 !important;
+            .no-print {
+                display: none !important;
             }
-            html, body {
+
+            body.modo-simple {
                 width: 54mm !important;
                 height: 85.6mm !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #fcfaf5 !important;
                 overflow: hidden !important;
+                display: block !important;
             }
-            .no-print {
+
+            body.modo-simple #hojasDosCarasAlumno {
                 display: none !important;
             }
-            #areaImpresion {
+
+            body.modo-simple #areaImpresion {
+                display: block !important;
                 position: fixed !important;
                 top: 0 !important;
                 left: 0 !important;
@@ -69,7 +120,8 @@
                 margin: 0 !important;
                 padding: 0 !important;
             }
-            .cr80-card {
+
+            body.modo-simple .cr80-card {
                 width: 54mm !important;
                 height: 85.6mm !important;
                 border-radius: 0 !important;
@@ -77,67 +129,99 @@
                 border: none !important;
                 margin: 0 !important;
             }
+
+            body.modo-dos-caras {
+                width: 215.9mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                display: block !important;
+            }
+
+            body.modo-dos-caras #areaImpresion {
+                display: none !important;
+            }
+
+            body.modo-dos-caras #hojasDosCarasAlumno {
+                display: block !important;
+            }
+
+            body.modo-dos-caras .hoja-carta {
+                width: 215.9mm !important;
+                height: 279.4mm !important;
+                margin: 0 !important;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            body.modo-dos-caras .hoja-carta:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            body.modo-dos-caras .cr80-card {
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
         }
     </style>
 </head>
-<body>
+<body class="modo-simple">
 
-    <!-- Barra de Navegación (Se oculta al imprimir) -->
-    <div class="no-print" style="width: 54mm; display: flex; justify-content: space-between; margin-bottom: 12px;">
-        <a href="index.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+    <!-- Barra de Navegación Superior -->
+    <div class="no-print" style="width: 54mm; display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 12px;">
+        <a href="alumnos.html" style="font-size: 10px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 8px; border-radius: 8px; text-decoration: none; font-weight: bold; white-space: nowrap;">
             ⬅ Padrón
         </a>
-        <a id="linkReverso" href="reverso.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+        <a id="linkReversoAlumno" href="reverso_alumno.html" style="font-size: 10px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 8px; border-radius: 8px; text-decoration: none; font-weight: bold; white-space: nowrap;">
             Ver Reverso ➡
         </a>
     </div>
 
-    <!-- ÁREA DE IMPRESIÓN -->
+    <!-- ÁREA DE IMPRESIÓN ANVERSO INDIVIDUAL -->
     <div id="areaImpresion">
         <div class="cr80-card">
 
-            <!-- 1. DISEÑO DE FONDO REAL (SVG + MARCA DE AGUA) -->
+            <!-- 1. FONDO DE SEGURIDAD INSTITUCIONAL -->
             <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
                 <defs>
-                    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <linearGradient id="bgGradAlu" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" stop-color="#fdfbf7"/>
                         <stop offset="50%" stop-color="#f5efe2"/>
                         <stop offset="100%" stop-color="#ebe1cd"/>
                     </linearGradient>
-                    <pattern id="gridGuilloche" width="12" height="12" patternUnits="userSpaceOnUse">
+                    <pattern id="gridGuillocheAlu" width="12" height="12" patternUnits="userSpaceOnUse">
                         <path d="M 12 0 L 0 12 M 0 0 L 12 12" fill="none" stroke="#c59b4d" stroke-width="0.35" stroke-opacity="0.22"/>
                     </pattern>
                 </defs>
-                <rect width="204" height="323" fill="url(#bgGrad)"/>
-                <rect width="204" height="323" fill="url(#gridGuilloche)"/>
-                
+                <rect width="204" height="323" fill="url(#bgGradAlu)"/>
+                <rect width="204" height="323" fill="url(#gridGuillocheAlu)"/>
                 <path d="M -10 75 Q 60 55 120 80 T 215 65 L 215 323 L -10 323 Z" fill="#c59b4d" fill-opacity="0.08"/>
                 <path d="M 0 185 L 55 323 L 0 323 Z" fill="#c59b4d" fill-opacity="0.12"/>
-                <circle cx="102" cy="259" r="42" fill="none" stroke="#c59b4d" stroke-width="0.6" stroke-dasharray="3,2" stroke-opacity="0.45"/>
             </svg>
 
-            <!-- Escudo Marca de Agua Central -->
-            <img src="logo116.png" alt="" style="position: absolute; top: 31mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.08; z-index: 1; pointer-events: none;">
+            <img src="logo116.png" alt="" style="position: absolute; top: 28mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.08; z-index: 1; pointer-events: none;">
 
-            <!-- 2. CONTENIDO ESTRUCTURADO Y FIJO ENCIMA DEL FONDO -->
+            <!-- 2. CONTENIDO ESTRUCTURADO ANVERSO ALUMNO -->
             <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm;">
 
-                <!-- ENCABEZADO INSTITUCIONAL (Color dinámico según semestre) -->
-                <div id="cardHeader" style="width: 54mm; height: 13.5mm; background-color: #4a0e1e; border-bottom: 0.8mm solid #c59b4d; padding: 1.2mm 1.8mm; transition: background-color 0.3s ease;">
+                <!-- ENCABEZADO INSTITUCIONAL -->
+                <div style="width: 54mm; height: 11.2mm; background-color: #4a0e1e; border-bottom: 0.7mm solid #c59b4d; padding: 0.7mm 1.8mm;">
                     <table style="width: 100%; height: 100%; border-collapse: collapse;">
                         <tr>
-                            <td style="width: 9mm; vertical-align: middle; text-align: left;">
-                                <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d;">
+                            <td style="width: 7.6mm; vertical-align: middle; text-align: left;">
+                                <div style="width: 7mm; height: 7mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.4mm; border: 0.3mm solid #c59b4d;">
                                     <img src="logo-dgti.png" alt="DGETI" style="width: 100%; height: 100%; object-fit: contain; display: block;">
                                 </div>
                             </td>
                             <td style="vertical-align: middle; text-align: center; padding: 0 1mm;">
-                                <div style="font-size: 5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.1;">SEP • SEMS • DGETI</div>
-                                <div style="font-size: 8.5pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.15; margin-top: 0.3mm;">CETis No. 116</div>
-                                <div style="font-size: 5pt; color: #fecdd3; font-style: italic; line-height: 1.1;">"Antonia Nava de Catalán"</div>
+                                <div style="font-size: 4.5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.05;">SEP • SEMS • DGETI</div>
+                                <div style="font-size: 7.3pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.1; margin-top: 0.08mm;">CETis No. 116</div>
+                                <div style="font-size: 4.3pt; color: #fecdd3; font-style: italic; line-height: 1.05;">"Antonia Nava de Catalán"</div>
                             </td>
-                            <td style="width: 9mm; vertical-align: middle; text-align: right;">
-                                <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
+                            <td style="width: 7.6mm; vertical-align: middle; text-align: right;">
+                                <div style="width: 7mm; height: 7mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.4mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
                                     <img src="logo116.png" alt="CETis 116" style="width: 100%; height: 100%; object-fit: contain; display: block;">
                                 </div>
                             </td>
@@ -145,77 +229,74 @@
                     </table>
                 </div>
 
-                <!-- CUERPO DE DATOS DEL ALUMNO -->
-                <div style="padding: 1.2mm 2.2mm 0 2.2mm;">
+                <!-- CUERPO DE DATOS -->
+                <div style="padding: 0.85mm 2mm 0 2mm;">
 
-                    <div style="text-align: center; margin-bottom: 0.6mm;">
-                        <span style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.8pt; font-weight: 800; padding: 0.3mm 2.5mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px;">
+                    <div style="text-align: center; margin-bottom: 0.65mm;">
+                        <span id="badgeAlumno" style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.7pt; font-weight: 900; padding: 0.15mm 2.4mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px;">
                             ESTUDIANTE ACREDITADO
                         </span>
                     </div>
 
-                    <div id="cardNombre" style="text-align: center; font-size: 7.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; min-height: 6.5mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; margin-bottom: 1mm;">
+                    <div id="aluNombre" style="text-align: center; font-size: 6.6pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; min-height: 4.2mm; display: flex; align-items: center; justify-content: center; margin-bottom: 0.65mm; word-wrap: break-word;">
                         CARGANDO...
                     </div>
 
-                    <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.7mm 1.5mm; text-align: center; margin-bottom: 1.2mm;">
-                        <div style="font-size: 4.3pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.1;">
+                    <div style="background-color: #1e293b; border: 0.35mm solid #c59b4d; border-radius: 1.3mm; padding: 0.5mm 1mm; text-align: center; margin-bottom: 0.7mm;">
+                        <div style="font-size: 3.9pt; font-weight: 800; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.4px; line-height: 1.05;">
                             ESPECIALIDAD
                         </div>
-                        <div id="cardEspecialidad" style="font-size: 6.5pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; line-height: 1.2; margin-top: 0.2mm;">
+                        <div id="aluEspecialidad" style="font-size: 5.7pt; font-weight: 900; color: #ffffff; text-transform: uppercase; line-height: 1.12; margin-top: 0.1mm;">
                             -
                         </div>
                     </div>
 
-                    <div style="background-color: rgba(255, 255, 255, 0.88); border: 0.3mm solid #94a3b8; border-radius: 1.5mm; padding: 1mm 1.5mm;">
+                    <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.3mm solid #94a3b8; border-radius: 1.3mm; padding: 0.55mm 1.15mm;">
                         <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                             <tr>
-                                <td style="width: 58%; padding-bottom: 0.8mm; vertical-align: top;">
-                                    <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">NO. CONTROL:</div>
-                                    <div id="cardMatricula" style="font-size: 6.5pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.2mm;">-</div>
+                                <td style="width: 55%; padding-bottom: 0.35mm; vertical-align: top;">
+                                    <div style="font-size: 3.8pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">NO. CONTROL:</div>
+                                    <div id="aluControl" style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.1; margin-top: 0.08mm;">-</div>
                                 </td>
-                                <td style="width: 42%; padding-bottom: 0.8mm; vertical-align: top; text-align: right;">
-                                    <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">SEMESTRE / GRUPO:</div>
-                                    <div id="cardSemestreGrupo" style="font-size: 6.5pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.2mm;">-</div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 0.7mm 0; border-top: 0.2mm solid #e2e8f0; border-bottom: 0.2mm solid #e2e8f0; vertical-align: middle;">
-                                    <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">CURP:</div>
-                                    <div id="cardCurp" style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.2; margin-top: 0.2mm; word-break: break-all;">-</div>
+                                <td style="width: 45%; padding-bottom: 0.35mm; vertical-align: top; text-align: right;">
+                                    <div style="font-size: 3.8pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">SEMESTRE / GRUPO:</div>
+                                    <div id="aluSemestreGrupo" style="font-size: 5.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; margin-top: 0.08mm;">-</div>
                                 </td>
                             </tr>
                             <tr>
-                                <td style="width: 45%; padding-top: 0.7mm; vertical-align: bottom;">
-                                    <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
-                                    <div id="cardTurno" style="font-size: 6pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm;">-</div>
+                                <td colspan="2" style="padding-top: 0.3mm; padding-bottom: 0.35mm; border-top: 0.2mm solid #e2e8f0; vertical-align: middle;">
+                                    <div style="font-size: 3.8pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">CURP:</div>
+                                    <div id="aluCurp" style="font-size: 5.4pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.1; margin-top: 0.08mm; word-break: break-all;">-</div>
                                 </td>
-                                <td style="width: 55%; padding-top: 0.7mm; vertical-align: bottom; text-align: right;">
-                                    <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TIPO DE SANGRE:</div>
-                                    <div id="cardSangre" style="font-size: 5.8pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm; white-space: nowrap;">-</div>
+                            </tr>
+                            <tr>
+                                <td style="width: 55%; padding-top: 0.3mm; border-top: 0.2mm solid #e2e8f0; vertical-align: top;">
+                                    <div style="font-size: 3.8pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
+                                    <div id="aluTurno" style="font-size: 5.4pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; margin-top: 0.08mm;">-</div>
+                                </td>
+                                <td style="width: 45%; padding-top: 0.3mm; border-top: 0.2mm solid #e2e8f0; vertical-align: top; text-align: right;">
+                                    <div style="font-size: 3.8pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">TIPO DE SANGRE:</div>
+                                    <div id="aluSangre" style="font-size: 5.4pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.1; margin-top: 0.08mm;">-</div>
                                 </td>
                             </tr>
                         </table>
                     </div>
 
-                </div>
-
-                <!-- FOTOGRAFÍA ANCLADA -->
-                <div style="position: absolute; bottom: 6.2mm; left: 0; width: 54mm; display: flex; justify-content: center; align-items: center;">
-                    <div style="width: 17.5mm; height: 21mm; background-color: #e2e8f0; border: 0.6mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.5mm; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
-                        <img id="cardFoto" src="" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    <div style="width: 17.5mm; height: 20mm; margin: 1.5mm auto 0 auto; background-color: #e2e8f0; border: 0.5mm solid #4a0e1e; outline: 0.22mm solid #c59b4d; border-radius: 1.2mm; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+                        <img id="aluFoto" src="" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
                     </div>
+
                 </div>
 
-                <!-- PIE DE CREDENCIAL FIJO AL FONDO (Color dinámico según semestre) -->
-                <div id="cardFooter" style="position: absolute; bottom: 0; left: 0; width: 54mm; height: 4.8mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm; transition: background-color 0.3s ease;">
+                <!-- PIE DE CREDENCIAL -->
+                <div style="position: absolute; bottom: 0; left: 0; width: 54mm; height: 4.8mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm;">
                     <table style="width: 100%; height: 100%; border-collapse: collapse;">
                         <tr>
-                            <td style="text-align: left; vertical-align: middle; font-size: 5pt; color: #f1f5f9; font-weight: 700;">
-                                VIGENCIA: <span style="color: #fcd34d; font-weight: 900;">2026 - 2027</span>
+                            <td style="text-align: left; vertical-align: middle; font-size: 4.6pt; color: #f1f5f9; font-weight: 700;">
+                                VIGENCIA: <span id="aluVigencia" style="color: #fcd34d; font-weight: 900; font-family: monospace;">2026 - 2027</span>
                             </td>
-                            <td style="text-align: right; vertical-align: middle; font-size: 5pt; color: #e2e8f0; font-family: monospace; font-weight: 700;">
-                                C.C.T. 12DCT0007F
+                            <td style="text-align: right; vertical-align: middle; font-size: 4.6pt; color: #fcd34d; font-family: monospace; font-weight: 900;">
+                                C.C.T. <span id="aluCct" style="color: #ffffff;">12DCT0007F</span>
                             </td>
                         </tr>
                     </table>
@@ -225,77 +306,218 @@
         </div>
     </div>
 
-    <!-- Botón de Impresión -->
-    <div class="no-print" style="margin-top: 16px;">
-        <button onclick="window.print()" class="btn-gold" style="font-weight: 900; padding: 10px 24px; border-radius: 12px; border: none; cursor: pointer; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
-            🖨️ Imprimir Anverso Vertical
+    <!-- BOTONES DE IMPRESIÓN -->
+    <div class="no-print" style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
+        <button type="button" onclick="window.imprimirAlumnoSimple()" class="btn-gold" style="font-weight: 900; padding: 10px 22px; border-radius: 12px; border: none; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+            🖨️ IMPRIMIR ANVERSO VERTICAL
+        </button>
+        <button type="button" onclick="window.imprimirAlumnoDosCaras()" class="btn-dos-caras" style="font-weight: 900; padding: 10px 20px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+            🖨️ IMPRIMIR CREDENCIAL A 2 CARAS
         </button>
     </div>
 
-    <!-- Script de Conexión Firestore y Asignación de Colores por Semestre -->
+    <!-- HOJAS PARA IMPRIMIR A 2 CARAS -->
+    <div id="hojasDosCarasAlumno"></div>
+
     <script type="module">
         import { db, doc, getDoc } from "./firebase-config.js";
 
-        async function cargarCredencialVertical() {
-            const params = new URLSearchParams(window.location.search);
-            const alumnoId = params.get('id');
+        function escaparHtml(texto) {
+            return String(texto || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
 
-            if (!alumnoId) {
-                alert("No se especificó un estudiante.");
-                return;
-            }
+        function crearReversoAlumnoDosCarasHtml(data, qrId) {
+            const direccion = escaparHtml((data.direccionPlantel || "CIUDAD RENACIMIENTO, ACAPULCO DE JUÁREZ, GRO.").toUpperCase());
+            const vigencia = escaparHtml((data.vigencia || "2026 - 2027").toUpperCase());
+            const cct = escaparHtml((data.cct || "12DCT0007F").toUpperCase());
+            const noControl = escaparHtml((data.noControl || data.matricula || "").toUpperCase());
 
-            document.getElementById('linkReverso').href = `reverso.html?id=${alumnoId}`;
+            return `
+                <div class="cr80-card">
+                    <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bgGradAluRev" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fdfbf7"/>
+                                <stop offset="50%" stop-color="#f5efe2"/>
+                                <stop offset="100%" stop-color="#ebe1cd"/>
+                            </linearGradient>
+                            <pattern id="gridGuillocheAluRev" width="12" height="12" patternUnits="userSpaceOnUse">
+                                <path d="M 12 0 L 0 12 M 0 0 L 12 12" fill="none" stroke="#c59b4d" stroke-width="0.35" stroke-opacity="0.22"/>
+                            </pattern>
+                        </defs>
+                        <rect width="204" height="323" fill="url(#bgGradAluRev)"/>
+                        <rect width="204" height="323" fill="url(#gridGuillocheAluRev)"/>
+                        <circle cx="102" cy="162" r="56" fill="none" stroke="#c59b4d" stroke-width="0.55" stroke-dasharray="3,2" stroke-opacity="0.35"/>
+                    </svg>
+                    <img src="logo116.png" alt="" style="position: absolute; top: 28mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.07; z-index: 1; pointer-events: none;">
 
-            try {
-                const docRef = doc(db, "estudiantes_credenciales", alumnoId);
-                const docSnap = await getDoc(docRef);
+                    <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; padding: 1.4mm 1.8mm; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div style="background-color: #4a0e1e; border-bottom: 0.6mm solid #c59b4d; border-radius: 1.4mm; padding: 0.9mm 1.2mm; text-align: center;">
+                            <div style="font-size: 4.6pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.3px; text-transform: uppercase;">
+                                CONTROL Y VALIDACIÓN INSTITUCIONAL
+                            </div>
+                            <div style="font-size: 6.4pt; font-weight: 900; color: #ffffff; text-transform: uppercase; margin-top: 0.15mm; line-height: 1.1;">
+                                CETis No. 116 • "ANTONIA NAVA DE CATALÁN"
+                            </div>
+                        </div>
 
-                if (docSnap.exists()) {
-                    const data = docSnap.data();
-                    document.getElementById('cardNombre').innerText = data.nombreCompleto || '';
-                    document.getElementById('cardEspecialidad').innerText = data.especialidad || '';
-                    
-                    const semestreNum = parseInt(data.semestre) || 1;
-                    const grupoStr = data.grupo || 'A';
-                    document.getElementById('cardSemestreGrupo').innerText = `${semestreNum}° "${grupoStr}"`;
-                    
-                    document.getElementById('cardMatricula').innerText = data.matricula || '';
-                    document.getElementById('cardCurp').innerText = data.curp || '';
-                    document.getElementById('cardTurno').innerText = (data.turno || '').trim().toUpperCase() || '-';
-                    document.getElementById('cardSangre').innerText = (data.tipoSangre || '').trim().toUpperCase() || '-';
+                        <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.3mm solid #94a3b8; border-radius: 1.3mm; padding: 0.8mm 1.15mm;">
+                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">DIRECCIÓN DEL PLANTEL:</div>
+                            <div style="font-size: 4.65pt; font-weight: 800; color: #1e293b; text-transform: uppercase; line-height: 1.18; margin-top: 0.12mm; margin-bottom: 0.5mm;">
+                                ${direccion}
+                            </div>
+                            <table style="width: 100%; border-collapse: collapse; table-layout: fixed; border-top: 0.2mm solid #e2e8f0;">
+                                <tr>
+                                    <td style="width: 50%; padding-top: 0.4mm; vertical-align: top;">
+                                        <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">VIGENCIA:</div>
+                                        <div style="font-size: 5.3pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.1mm; line-height: 1.1;">${vigencia}</div>
+                                    </td>
+                                    <td style="width: 50%; padding-top: 0.4mm; vertical-align: top; text-align: right;">
+                                        <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">C.C.T.:</div>
+                                        <div style="font-size: 5.3pt; font-weight: 900; color: #4a0e1e; font-family: monospace; margin-top: 0.1mm; line-height: 1.1;">${cct}</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
 
-                    if (data.fotoBase64) {
-                        document.getElementById('cardFoto').src = data.fotoBase64;
-                    }
+                        <div style="background-color: rgba(255, 255, 255, 0.95); border: 0.3mm solid #cbd5e1; border-radius: 1.3mm; padding: 0.7mm 1mm;">
+                            <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                                <tr>
+                                    <td style="width: 50%; vertical-align: middle; text-align: center; border-right: 0.2mm dashed #cbd5e1;">
+                                        <div id="${qrId}" style="width: 12mm; height: 12mm; background: #ffffff; padding: 0.4mm; border: 0.2mm solid #94a3b8; border-radius: 0.8mm; display: flex; align-items: center; justify-content: center; margin: 0 auto; overflow: hidden;"></div>
+                                        <div style="font-size: 4.2pt; font-weight: 900; color: #334155; text-transform: uppercase; margin-top: 0.2mm; line-height: 1.05;">VALIDACIÓN QR</div>
+                                    </td>
+                                    <td style="width: 50%; vertical-align: middle; text-align: center;">
+                                        <img src="sello-reverso.png" alt="Sello" style="width: 12mm; height: 12mm; object-fit: contain; display: block; margin: 0 auto; opacity: 0.94;">
+                                        <div style="font-size: 4.2pt; font-weight: 900; color: #334155; text-transform: uppercase; margin-top: 0.2mm; line-height: 1.05;">SELLO OFICIAL</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
 
-                    // APLICAR COLORES DINÁMICOS SEGÚN EL SEMESTRE
-                    const headerEl = document.getElementById('cardHeader');
-                    const footerEl = document.getElementById('cardFooter');
+                        <div style="text-align: center;">
+                            <div style="min-height: 5.2mm; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; padding-bottom: 0.2mm;">
+                                <div style="font-size: 5.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.1;">
+                                    Jose Marcelo Olea
+                                </div>
+                            </div>
+                            <div style="border-top: 0.35mm solid #0f172a; padding-top: 0.25mm; font-size: 5.1pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px; line-height: 1.1;">
+                                DIRECTOR DEL PLANTEL
+                            </div>
+                            <div style="font-size: 5.3pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.35px; margin-top: 0.3mm; line-height: 1.1;">
+                                SEP • SEMS • DGETI
+                            </div>
+                        </div>
+                        ${noControl ? `<div style="display:none;">${noControl}</div>` : ""}
+                    </div>
+                </div>
+            `;
+        }
 
-                    if (semestreNum === 1 || semestreNum === 2) {
-                        // Gris Claro Institucional
-                        headerEl.style.backgroundColor = "#64748b";
-                        footerEl.style.backgroundColor = "#64748b";
-                    } else if (semestreNum === 3 || semestreNum === 4) {
-                        // Azul Institucional
-                        headerEl.style.backgroundColor = "#1e3a8a";
-                        footerEl.style.backgroundColor = "#1e3a8a";
-                    } else {
-                        // 5to y 6to Semestre: Color Vino Oficial por default
-                        headerEl.style.backgroundColor = "#4a0e1e";
-                        footerEl.style.backgroundColor = "#4a0e1e";
-                    }
+        function prepararHojasDosCarasAlumno(data, alumnoId) {
+            const contenedor = document.getElementById("hojasDosCarasAlumno");
+            const anversoHtml = document.querySelector("#areaImpresion .cr80-card").outerHTML;
+            const qrId = "qrDosCarasAlumno";
+            const reversoHtml = crearReversoAlumnoDosCarasHtml(data, qrId);
 
-                } else {
-                    alert("Estudiante no encontrado en Firebase.");
-                }
-            } catch (error) {
-                console.error("Error al cargar credencial:", error);
+            const celdasFrente = [anversoHtml, "", "", "", "", ""];
+            const celdasDorso = ["", "", reversoHtml, "", "", ""];
+
+            contenedor.innerHTML = `
+                <div class="hoja-carta">
+                    <div class="grid-tarjetas">
+                        ${celdasFrente.map(html => `<div class="celda-tarjeta">${html}</div>`).join("")}
+                    </div>
+                </div>
+                <div class="hoja-carta">
+                    <div class="grid-tarjetas">
+                        ${celdasDorso.map(html => `<div class="celda-tarjeta">${html}</div>`).join("")}
+                    </div>
+                </div>
+            `;
+
+            const qrEl = document.getElementById(qrId);
+            if (qrEl && alumnoId) {
+                qrEl.innerHTML = "";
+                const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
+                const urlVerificacion = `${baseUrl}verificar.html?id=${encodeURIComponent(alumnoId)}&tipo=alumno`;
+                new QRCode(qrEl, {
+                    text: urlVerificacion,
+                    width: 240,
+                    height: 240,
+                    colorDark: "#0f172a",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
             }
         }
 
-        cargarCredencialVertical();
+        window.imprimirAlumnoSimple = function() {
+            document.body.classList.remove("modo-dos-caras");
+            document.body.classList.add("modo-simple");
+            window.print();
+        };
+
+        window.imprimirAlumnoDosCaras = function() {
+            document.body.classList.remove("modo-simple");
+            document.body.classList.add("modo-dos-caras");
+            window.print();
+        };
+
+        window.addEventListener("afterprint", () => {
+            document.body.classList.remove("modo-dos-caras");
+            document.body.classList.add("modo-simple");
+        });
+
+        async function cargarCredencialAlumno() {
+            const params = new URLSearchParams(window.location.search);
+            const alumnoId = params.get("id");
+
+            if (!alumnoId) {
+                alert("No se especificó el registro del alumno.");
+                return;
+            }
+
+            const idCodificado = encodeURIComponent(alumnoId);
+            document.getElementById("linkReversoAlumno").href = `reverso_alumno.html?id=${idCodificado}`;
+
+            try {
+                const docSnap = await getDoc(doc(db, "alumnos_credenciales", alumnoId));
+                if (!docSnap.exists()) {
+                    alert("Registro de alumno no encontrado en Firebase.");
+                    return;
+                }
+
+                const data = docSnap.data();
+                const semestre = data.semestre ? `${data.semestre}°` : "";
+                const grupo = data.grupo ? `"${String(data.grupo).replace(/^"+|"+$/g, "")}"` : "";
+
+                document.getElementById("aluNombre").innerText = (data.nombreCompleto || "").toUpperCase() || "-";
+                document.getElementById("aluEspecialidad").innerText = (data.especialidad || "").toUpperCase() || "-";
+                document.getElementById("aluControl").innerText = (data.noControl || data.matricula || "").toUpperCase() || "-";
+                document.getElementById("aluSemestreGrupo").innerText = `${semestre} ${grupo}`.trim() || "-";
+                document.getElementById("aluCurp").innerText = (data.curp || "").toUpperCase() || "-";
+                document.getElementById("aluTurno").innerText = (data.turno || "").toUpperCase() || "-";
+                document.getElementById("aluSangre").innerText = (data.tipoSangre || "").toUpperCase() || "-";
+                document.getElementById("aluVigencia").innerText = (data.vigencia || "2026 - 2027").toUpperCase();
+                document.getElementById("aluCct").innerText = (data.cct || "12DCT0007F").toUpperCase();
+
+                if (data.fotoBase64) {
+                    document.getElementById("aluFoto").src = data.fotoBase64;
+                }
+
+                prepararHojasDosCarasAlumno(data, alumnoId);
+            } catch (error) {
+                console.error("Error al cargar credencial de alumno:", error);
+            }
+        }
+
+        cargarCredencialAlumno();
     </script>
 </body>
 </html>
