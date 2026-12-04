@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Credencial Personal Docente - CETis No. 116</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -43,23 +44,66 @@
             color: #1a1205;
         }
 
+        .btn-dos-caras {
+            background-color: #0f172a;
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.55);
+        }
+
+        /* Contenedor de hoja 2 caras (solo para impresión a 2 caras) */
+        #hojasDosCaras {
+            display: none;
+        }
+
+        .hoja-carta {
+            width: 215.9mm;
+            height: 279.4mm;
+            background-color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .grid-tarjetas {
+            position: absolute;
+            top: 50.1mm;
+            left: 21.2mm;
+            width: 173.5mm;
+            height: 179.2mm;
+            display: grid;
+            grid-template-columns: 54mm 54mm 54mm;
+            grid-template-rows: 85.6mm 85.6mm;
+            column-gap: 4.75mm;
+            row-gap: 8mm;
+        }
+
+        .celda-tarjeta {
+            position: relative;
+            width: 54mm;
+            height: 85.6mm;
+        }
+
+        /* MODO 1: IMPRIMIR SOLO CREDENCIAL INDIVIDUAL */
         @media print {
-            @page {
-                size: 54mm 85.6mm;
-                margin: 0 !important;
+            .no-print {
+                display: none !important;
             }
-            html, body {
+
+            body.modo-simple {
                 width: 54mm !important;
                 height: 85.6mm !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #fcfaf5 !important;
                 overflow: hidden !important;
+                display: block !important;
             }
-            .no-print {
+
+            body.modo-simple #hojasDosCaras {
                 display: none !important;
             }
-            #areaImpresion {
+
+            body.modo-simple #areaImpresion {
+                display: block !important;
                 position: fixed !important;
                 top: 0 !important;
                 left: 0 !important;
@@ -68,7 +112,8 @@
                 margin: 0 !important;
                 padding: 0 !important;
             }
-            .cr80-card {
+
+            body.modo-simple .cr80-card {
                 width: 54mm !important;
                 height: 85.6mm !important;
                 border-radius: 0 !important;
@@ -76,10 +121,46 @@
                 border: none !important;
                 margin: 0 !important;
             }
+
+            /* MODO 2: IMPRIMIR A 2 CARAS EN UNA MISMA HOJA */
+            body.modo-dos-caras {
+                width: 215.9mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                display: block !important;
+            }
+
+            body.modo-dos-caras #areaImpresion {
+                display: none !important;
+            }
+
+            body.modo-dos-caras #hojasDosCaras {
+                display: block !important;
+            }
+
+            body.modo-dos-caras .hoja-carta {
+                width: 215.9mm !important;
+                height: 279.4mm !important;
+                margin: 0 !important;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            body.modo-dos-caras .hoja-carta:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            body.modo-dos-caras .cr80-card {
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
         }
     </style>
 </head>
-<body>
+<body class="modo-simple">
 
     <!-- Barra de Navegación (Se oculta al imprimir) -->
     <div class="no-print" style="width: 54mm; display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 12px;">
@@ -94,7 +175,7 @@
         </a>
     </div>
 
-    <!-- ÁREA DE IMPRESIÓN ANVERSO -->
+    <!-- ÁREA DE IMPRESIÓN ANVERSO INDIVIDUAL -->
     <div id="areaImpresion">
         <div class="cr80-card">
 
@@ -220,15 +301,177 @@
         </div>
     </div>
 
-    <!-- Botón de Impresión -->
-    <div class="no-print" style="margin-top: 16px;">
-        <button onclick="window.print()" class="btn-gold" style="font-weight: 900; padding: 10px 24px; border-radius: 12px; border: none; cursor: pointer; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
-            🖨️ Imprimir Credencial Docente
+    <!-- BOTONES DE IMPRESIÓN APILADOS -->
+    <div class="no-print" style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
+        <button type="button" onclick="window.imprimirCredencialSimple()" class="btn-gold" style="font-weight: 900; padding: 10px 22px; border-radius: 12px; border: none; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+            🖨️ Imprimir credencial docente
+        </button>
+        <button type="button" onclick="window.imprimirCredencialDosCaras()" class="btn-dos-caras" style="font-weight: 900; padding: 10px 20px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+            🖨️ Imprimir credencial a 2 caras
         </button>
     </div>
 
+    <!-- HOJAS PARA IMPRIMIR A 2 CARAS EN UNA MISMA HOJA -->
+    <div id="hojasDosCaras"></div>
+
     <script type="module">
         import { db, doc, getDoc } from "./firebase-config.js";
+
+        function escaparHtml(texto) {
+            return String(texto || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function crearReversoDosCarasHtml(data, qrId) {
+            const direccion = escaparHtml((data.direccionPlantel || "CIUDAD RENACIMIENTO, ACAPULCO DE JUÁREZ, GRO.").toUpperCase());
+            const vigencia = escaparHtml((data.vigencia || "2026 - 2027").toUpperCase());
+            const cct = escaparHtml((data.cct || "12DCT0007F").toUpperCase());
+            const firmaDirector = data.firmaDirectorBase64 || localStorage.getItem("cetis116_firma_director") || "";
+            const firmaDirTag = firmaDirector
+                ? `<img src="${firmaDirector}" alt="Firma Director" style="max-height: 3.4mm; max-width: 24mm; object-fit: contain; display: block; margin-bottom: 0.15mm;">`
+                : "";
+
+            return `
+                <div class="cr80-card">
+                    <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bgGradRev2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fdfbf7"/>
+                                <stop offset="50%" stop-color="#f5efe2"/>
+                                <stop offset="100%" stop-color="#ebe1cd"/>
+                            </linearGradient>
+                            <pattern id="gridGuillocheRev2" width="12" height="12" patternUnits="userSpaceOnUse">
+                                <path d="M 12 0 L 0 12 M 0 0 L 12 12" fill="none" stroke="#c59b4d" stroke-width="0.35" stroke-opacity="0.22"/>
+                            </pattern>
+                        </defs>
+                        <rect width="204" height="323" fill="url(#bgGradRev2)"/>
+                        <rect width="204" height="323" fill="url(#gridGuillocheRev2)"/>
+                        <circle cx="102" cy="162" r="56" fill="none" stroke="#c59b4d" stroke-width="0.55" stroke-dasharray="3,2" stroke-opacity="0.35"/>
+                    </svg>
+                    <img src="logo116.png" alt="" style="position: absolute; top: 28mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.07; z-index: 1; pointer-events: none;">
+
+                    <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; padding: 1.5mm 2mm; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div style="background-color: #4a0e1e; border-bottom: 0.6mm solid #c59b4d; border-radius: 1.4mm; padding: 0.85mm 1.3mm; text-align: center;">
+                            <div style="font-size: 4.1pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.3px; text-transform: uppercase;">
+                                CONTROL Y VALIDACIÓN INSTITUCIONAL
+                            </div>
+                            <div style="font-size: 5.8pt; font-weight: 900; color: #ffffff; text-transform: uppercase; margin-top: 0.1mm;">
+                                CETis No. 116 • "ANTONIA NAVA DE CATALÁN"
+                            </div>
+                        </div>
+
+                        <div style="background-color: rgba(255, 255, 255, 0.92); border: 0.3mm solid #94a3b8; border-radius: 1.3mm; padding: 0.75mm 1.1mm;">
+                            <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase;">DIRECCIÓN DEL PLANTEL:</div>
+                            <div style="font-size: 3.95pt; font-weight: 700; color: #1e293b; text-transform: uppercase; line-height: 1.18; margin-top: 0.08mm; margin-bottom: 0.45mm;">
+                                ${direccion}
+                            </div>
+                            <table style="width: 100%; border-collapse: collapse; table-layout: fixed; border-top: 0.2mm solid #e2e8f0;">
+                                <tr>
+                                    <td style="width: 50%; padding-top: 0.35mm; vertical-align: top;">
+                                        <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase;">VIGENCIA:</div>
+                                        <div style="font-size: 4.6pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.08mm;">${vigencia}</div>
+                                    </td>
+                                    <td style="width: 50%; padding-top: 0.35mm; vertical-align: top; text-align: right;">
+                                        <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase;">C.C.T.:</div>
+                                        <div style="font-size: 4.6pt; font-weight: 900; color: #4a0e1e; font-family: monospace; margin-top: 0.08mm;">${cct}</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.3mm solid #cbd5e1; border-radius: 1.3mm; padding: 0.65mm 1mm;">
+                            <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                                <tr>
+                                    <td style="width: 50%; vertical-align: middle; text-align: center; border-right: 0.2mm dashed #cbd5e1;">
+                                        <div id="${qrId}" style="width: 11.5mm; height: 11.5mm; background: #ffffff; padding: 0.4mm; border: 0.2mm solid #94a3b8; border-radius: 0.8mm; display: flex; align-items: center; justify-content: center; margin: 0 auto;"></div>
+                                        <div style="font-size: 3.6pt; font-weight: 800; color: #475569; text-transform: uppercase; margin-top: 0.15mm; line-height: 1;">VALIDACIÓN QR</div>
+                                    </td>
+                                    <td style="width: 50%; vertical-align: middle; text-align: center;">
+                                        <img src="sello-reverso.png" alt="Sello" style="width: 11.5mm; height: 11.5mm; object-fit: contain; display: block; margin: 0 auto; opacity: 0.92;">
+                                        <div style="font-size: 3.6pt; font-weight: 800; color: #475569; text-transform: uppercase; margin-top: 0.15mm; line-height: 1;">SELLO OFICIAL</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="text-align: center;">
+                            <div style="min-height: 5.2mm; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; padding-bottom: 0.2mm;">
+                                ${firmaDirTag}
+                                <div style="font-size: 4.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.05;">
+                                    Jose Marcelo Olea
+                                </div>
+                            </div>
+                            <div style="border-top: 0.35mm solid #0f172a; padding-top: 0.22mm; font-size: 4.4pt; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px; line-height: 1.1;">
+                                DIRECTOR DEL PLANTEL
+                            </div>
+                            <div style="font-size: 4.6pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.35px; margin-top: 0.3mm; line-height: 1.1;">
+                                SEP • SEMS • DGETI
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function prepararHojasDosCaras(data, personalId) {
+            const contenedor = document.getElementById("hojasDosCaras");
+            const anversoHtml = document.querySelector("#areaImpresion .cr80-card").outerHTML;
+            const qrId = "qr_dos_caras_docente";
+            const reversoHtml = crearReversoDosCarasHtml(data, qrId);
+
+            // Posición 0 (arriba izquierda) para frente; posición 2 (arriba derecha) para reverso en espejo horizontal
+            const celdasFrente = [anversoHtml, "", "", "", "", ""];
+            const celdasDorso = ["", "", reversoHtml, "", "", ""];
+
+            contenedor.innerHTML = `
+                <div class="hoja-carta">
+                    <div class="grid-tarjetas">
+                        ${celdasFrente.map(html => `<div class="celda-tarjeta">${html}</div>`).join("")}
+                    </div>
+                </div>
+                <div class="hoja-carta">
+                    <div class="grid-tarjetas">
+                        ${celdasDorso.map(html => `<div class="celda-tarjeta">${html}</div>`).join("")}
+                    </div>
+                </div>
+            `;
+
+            const qrEl = document.getElementById(qrId);
+            if (qrEl && personalId) {
+                qrEl.innerHTML = "";
+                const baseUrl = window.location.origin + window.location.pathname.replace(/credencial_personal\.html.*$/, "");
+                const urlVerificacion = `${baseUrl}verificar.html?id=${encodeURIComponent(personalId)}&tipo=personal`;
+                new QRCode(qrEl, {
+                    text: urlVerificacion,
+                    width: 40,
+                    height: 40,
+                    colorDark: "#0f172a",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            }
+        }
+
+        window.imprimirCredencialSimple = function() {
+            document.body.classList.remove("modo-dos-caras");
+            document.body.classList.add("modo-simple");
+            window.print();
+        };
+
+        window.imprimirCredencialDosCaras = function() {
+            document.body.classList.remove("modo-simple");
+            document.body.classList.add("modo-dos-caras");
+            window.print();
+        };
+
+        window.addEventListener("afterprint", () => {
+            document.body.classList.remove("modo-dos-caras");
+            document.body.classList.add("modo-simple");
+        });
 
         async function cargarCredencialPersonal() {
             const params = new URLSearchParams(window.location.search);
@@ -268,6 +511,8 @@
                     firmaEl.src = data.firmaBase64;
                     firmaEl.style.display = "block";
                 }
+
+                prepararHojasDosCaras(data, personalId);
             } catch (error) {
                 console.error("Error al cargar credencial de personal:", error);
             }
