@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Credencial Personal Docente - CETis No. 116</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -94,11 +95,11 @@
         </a>
     </div>
 
-    <!-- ÁREA DE IMPRESIÓN -->
+    <!-- ÁREA DE IMPRESIÓN ANVERSO -->
     <div id="areaImpresion">
         <div class="cr80-card">
 
-            <!-- 1. DISEÑO DE FONDO IGUAL AL ANVERSO DE ALUMNOS (SVG + MARCA DE AGUA) -->
+            <!-- 1. FONDO DE SEGURIDAD INSTITUCIONAL -->
             <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -121,25 +122,25 @@
             <!-- Escudo Marca de Agua Central -->
             <img src="logo116.png" alt="" style="position: absolute; top: 31mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.08; z-index: 1; pointer-events: none;">
 
-            <!-- 2. CONTENIDO ESTRUCTURADO Y FIJO ENCIMA DEL FONDO -->
+            <!-- 2. CONTENIDO ESTRUCTURADO ANVERSO -->
             <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm;">
 
                 <!-- ENCABEZADO INSTITUCIONAL -->
-                <div style="width: 54mm; height: 12.5mm; background-color: #4a0e1e; border-bottom: 0.8mm solid #c59b4d; padding: 1mm 1.8mm;">
+                <div style="width: 54mm; height: 11.5mm; background-color: #4a0e1e; border-bottom: 0.7mm solid #c59b4d; padding: 0.8mm 1.8mm;">
                     <table style="width: 100%; height: 100%; border-collapse: collapse;">
                         <tr>
-                            <td style="width: 8.5mm; vertical-align: middle; text-align: left;">
-                                <div style="width: 8mm; height: 8mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d;">
+                            <td style="width: 7.8mm; vertical-align: middle; text-align: left;">
+                                <div style="width: 7.2mm; height: 7.2mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.4mm; border: 0.3mm solid #c59b4d;">
                                     <img src="logo-dgti.png" alt="DGETI" style="width: 100%; height: 100%; object-fit: contain; display: block;">
                                 </div>
                             </td>
                             <td style="vertical-align: middle; text-align: center; padding: 0 1mm;">
-                                <div style="font-size: 4.8pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.1;">SEP • SEMS • DGETI</div>
-                                <div style="font-size: 8pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.15; margin-top: 0.2mm;">CETis No. 116</div>
-                                <div style="font-size: 4.6pt; color: #fecdd3; font-style: italic; line-height: 1.1;">"Antonia Nava de Catalán"</div>
+                                <div style="font-size: 4.5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.05;">SEP • SEMS • DGETI</div>
+                                <div style="font-size: 7.4pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.1; margin-top: 0.1mm;">CETis No. 116</div>
+                                <div style="font-size: 4.3pt; color: #fecdd3; font-style: italic; line-height: 1.05;">"Antonia Nava de Catalán"</div>
                             </td>
-                            <td style="width: 8.5mm; vertical-align: middle; text-align: right;">
-                                <div style="width: 8mm; height: 8mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
+                            <td style="width: 7.8mm; vertical-align: middle; text-align: right;">
+                                <div style="width: 7.2mm; height: 7.2mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.4mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
                                     <img src="logo116.png" alt="CETis 116" style="width: 100%; height: 100%; object-fit: contain; display: block;">
                                 </div>
                             </td>
@@ -147,44 +148,60 @@
                     </table>
                 </div>
 
-                <!-- CUERPO DE DATOS DEL PERSONAL DOCENTE -->
-                <div style="padding: 1mm 2.2mm 0 2.2mm;">
+                <!-- CUERPO DE DATOS -->
+                <div style="padding: 0.6mm 2mm 0 2mm;">
 
-                    <div style="text-align: center; margin-bottom: 0.6mm;">
-                        <span id="badgePersonal" style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.7pt; font-weight: 800; padding: 0.25mm 2.5mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px;">
+                    <div style="text-align: center; margin-bottom: 0.4mm;">
+                        <span id="badgePersonal" style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.4pt; font-weight: 800; padding: 0.15mm 2.2mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px;">
                             PERSONAL DOCENTE
                         </span>
                     </div>
 
                     <!-- Fotografía -->
-                    <div style="display: flex; justify-content: center; margin-bottom: 0.8mm;">
-                        <div style="width: 13.5mm; height: 16.5mm; background-color: #e2e8f0; border: 0.5mm solid #4a0e1e; outline: 0.25mm solid #c59b4d; border-radius: 1.2mm; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
+                    <div style="display: flex; justify-content: center; margin-bottom: 0.5mm;">
+                        <div style="width: 12mm; height: 14.5mm; background-color: #e2e8f0; border: 0.45mm solid #4a0e1e; outline: 0.2mm solid #c59b4d; border-radius: 1.1mm; overflow: hidden;">
                             <img id="docFoto" src="" alt="Foto Docente" style="width: 100%; height: 100%; object-fit: cover; display: block;">
                         </div>
                     </div>
 
                     <!-- Nombre completo -->
-                    <div id="docNombre" style="text-align: center; font-size: 6.6pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.12; min-height: 5mm; display: flex; align-items: center; justify-content: center; margin-bottom: 0.8mm; word-wrap: break-word;">
+                    <div id="docNombre" style="text-align: center; font-size: 6.1pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.08; min-height: 4.2mm; display: flex; align-items: center; justify-content: center; margin-bottom: 0.5mm; word-wrap: break-word;">
                         CARGANDO...
                     </div>
 
-                    <!-- Tabla de datos solicitados -->
-                    <div style="background-color: rgba(255, 255, 255, 0.88); border: 0.3mm solid #94a3b8; border-radius: 1.4mm; padding: 0.8mm 1.4mm;">
+                    <!-- Tabla de datos -->
+                    <div style="background-color: rgba(255, 255, 255, 0.9); border: 0.3mm solid #94a3b8; border-radius: 1.2mm; padding: 0.55mm 1.2mm; margin-bottom: 0.6mm;">
                         <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                             <tr>
-                                <td style="width: 48%; padding-bottom: 0.5mm; vertical-align: top;">
-                                    <div style="font-size: 3.9pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
-                                    <div id="docTurno" style="font-size: 5.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; margin-top: 0.15mm;">-</div>
+                                <td style="width: 48%; padding-bottom: 0.3mm; vertical-align: top;">
+                                    <div style="font-size: 3.7pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
+                                    <div id="docTurno" style="font-size: 5.1pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; margin-top: 0.1mm;">-</div>
                                 </td>
-                                <td style="width: 52%; padding-bottom: 0.5mm; vertical-align: top; text-align: right;">
-                                    <div style="font-size: 3.9pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TIPO DE SANGRE:</div>
-                                    <div id="docSangre" style="font-size: 5.5pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.15; margin-top: 0.15mm;">-</div>
+                                <td style="width: 52%; padding-bottom: 0.3mm; vertical-align: top; text-align: right;">
+                                    <div style="font-size: 3.7pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TIPO DE SANGRE:</div>
+                                    <div id="docSangre" style="font-size: 5.1pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.1; margin-top: 0.1mm;">-</div>
                                 </td>
                             </tr>
                             <tr>
-                                <td colspan="2" style="padding-top: 0.5mm; border-top: 0.2mm solid #e2e8f0; vertical-align: middle;">
-                                    <div style="font-size: 3.9pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">CURP:</div>
-                                    <div id="docCurp" style="font-size: 5.6pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.15mm; word-break: break-all;">-</div>
+                                <td colspan="2" style="padding-top: 0.3mm; border-top: 0.2mm solid #e2e8f0; vertical-align: middle;">
+                                    <div style="font-size: 3.7pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">CURP:</div>
+                                    <div id="docCurp" style="font-size: 5.2pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.1; margin-top: 0.1mm; word-break: break-all;">-</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- QR Y SELLO BIEN VISIBLES EN EL ANVERSO -->
+                    <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.3mm solid #cbd5e1; border-radius: 1.2mm; padding: 0.6mm 1mm;">
+                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                            <tr>
+                                <td style="width: 50%; vertical-align: middle; text-align: center; border-right: 0.2mm dashed #cbd5e1;">
+                                    <div id="qrAnversoContainer" style="width: 10.5mm; height: 10.5mm; background: #ffffff; padding: 0.4mm; border: 0.2mm solid #94a3b8; border-radius: 0.8mm; display: flex; align-items: center; justify-content: center; margin: 0 auto;"></div>
+                                    <div style="font-size: 3.6pt; font-weight: 800; color: #475569; text-transform: uppercase; margin-top: 0.15mm; line-height: 1;">VALIDACIÓN QR</div>
+                                </td>
+                                <td style="width: 50%; vertical-align: middle; text-align: center;">
+                                    <img src="sello-reverso.png" alt="Sello" style="width: 10.5mm; height: 10.5mm; object-fit: contain; display: block; margin: 0 auto; opacity: 0.92;">
+                                    <div style="font-size: 3.6pt; font-weight: 800; color: #475569; text-transform: uppercase; margin-top: 0.15mm; line-height: 1;">SELLO OFICIAL</div>
                                 </td>
                             </tr>
                         </table>
@@ -193,23 +210,23 @@
                 </div>
 
                 <!-- FIRMA DEL TRABAJADOR SOBRE EL PIE -->
-                <div style="position: absolute; bottom: 5.4mm; left: 2.2mm; right: 2.2mm; text-align: center;">
-                    <div style="height: 5.5mm; display: flex; align-items: flex-end; justify-content: center; overflow: hidden;">
-                        <img id="docFirmaImg" src="" alt="" style="max-height: 5mm; max-width: 28mm; object-fit: contain; display: none;">
+                <div style="position: absolute; bottom: 5.2mm; left: 2.2mm; right: 2.2mm; text-align: center;">
+                    <div style="height: 4.5mm; display: flex; align-items: flex-end; justify-content: center; overflow: hidden;">
+                        <img id="docFirmaImg" src="" alt="" style="max-height: 4.2mm; max-width: 26mm; object-fit: contain; display: none;">
                     </div>
-                    <div style="border-top: 0.3mm solid #475569; padding-top: 0.25mm; font-size: 4.5pt; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px; line-height: 1.1;">
+                    <div style="border-top: 0.3mm solid #475569; padding-top: 0.2mm; font-size: 4.3pt; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px; line-height: 1.05;">
                         FIRMA DEL TRABAJADOR
                     </div>
                 </div>
 
-                <!-- PIE DE CREDENCIAL FIJO AL FONDO (C.C.T. EN ESQUINA INFERIOR DERECHA) -->
-                <div style="position: absolute; bottom: 0; left: 0; width: 54mm; height: 4.8mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm;">
+                <!-- PIE DE CREDENCIAL FIJO AL FONDO -->
+                <div style="position: absolute; bottom: 0; left: 0; width: 54mm; height: 4.7mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm;">
                     <table style="width: 100%; height: 100%; border-collapse: collapse;">
                         <tr>
-                            <td style="text-align: left; vertical-align: middle; font-size: 4.8pt; color: #f1f5f9; font-weight: 700;">
+                            <td style="text-align: left; vertical-align: middle; font-size: 4.6pt; color: #f1f5f9; font-weight: 700;">
                                 VIGENCIA: <span id="docVigencia" style="color: #fcd34d; font-weight: 900; font-family: monospace;">2026 - 2027</span>
                             </td>
-                            <td style="text-align: right; vertical-align: middle; font-size: 4.8pt; color: #fcd34d; font-family: monospace; font-weight: 900;">
+                            <td style="text-align: right; vertical-align: middle; font-size: 4.6pt; color: #fcd34d; font-family: monospace; font-weight: 900;">
                                 C.C.T. <span id="docCct" style="color: #ffffff;">12DCT0007F</span>
                             </td>
                         </tr>
@@ -268,6 +285,20 @@
                     firmaEl.src = data.firmaBase64;
                     firmaEl.style.display = "block";
                 }
+
+                const qrContainer = document.getElementById("qrAnversoContainer");
+                qrContainer.innerHTML = "";
+                const baseUrl = window.location.origin + window.location.pathname.replace(/credencial_personal\.html.*$/, "");
+                const urlVerificacion = `${baseUrl}verificar.html?id=${idCodificado}&tipo=personal`;
+
+                new QRCode(qrContainer, {
+                    text: urlVerificacion,
+                    width: 36,
+                    height: 36,
+                    colorDark: "#0f172a",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
             } catch (error) {
                 console.error("Error al cargar credencial de personal:", error);
             }
