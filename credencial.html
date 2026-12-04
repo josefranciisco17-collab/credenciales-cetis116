@@ -475,7 +475,7 @@
                 ⚡ Modo Inteligente: <span id="etiquetaDispositivo">Detectando...</span>
             </div>
             <div id="textoGuiaImpresion" style="color: #cbd5e1; margin-top: 2px;">
-                Lote de 6 credenciales listo en doble cara (3x2 por hoja).
+                Lote de hasta 6 credenciales seleccionadas sin repetir (3x2 por hoja).
             </div>
         </div>
 
@@ -515,12 +515,13 @@
     <!-- Hojas para Imprimir en Hoja Opalina a 2 Caras -->
     <div id="hojasOpalina2Caras"></div>
 
-    <!-- Script de Conexión Firestore, Lote de 6 Credenciales e Impresión Inteligente -->
+    <!-- Script de Conexión Firestore, Lote de 6 Credenciales sin Repetir e Impresión Inteligente -->
     <script type="module">
-        import { db, doc, getDoc, collection, getDocs } from "./firebase-config.js";
+        import { db, doc, getDoc } from "./firebase-config.js";
 
         const STORAGE_MODO_KEY = "cetis116_ultimo_modo_impresion";
         const STORAGE_OPALINA_KEY = "cetis116_medida_opalina";
+        const STORAGE_LOTE_SELECCIONADOS_KEY = "cetis116_lote_seleccionados_ids";
 
         function escaparHtml(texto) {
             return String(texto || "")
@@ -827,39 +828,62 @@
             });
         }
 
+        // Obtiene ÚNICAMENTE los alumnos seleccionados (hasta 6 distintos), sin repetir ninguno
         async function obtenerLoteSeisAlumnos(dataPrincipal, idPrincipal) {
-            const lote = [{ id: idPrincipal, data: dataPrincipal }];
-            try {
-                const snap = await getDocs(collection(db, "estudiantes_credenciales"));
-                snap.forEach(docItem => {
-                    if (lote.length < 6 && docItem.id !== idPrincipal) {
-                        lote.push({ id: docItem.id, data: docItem.data() });
+            const params = new URLSearchParams(window.location.search);
+            const esModoSeleccionados = params.get("lote") === "seleccionados";
+
+            let idsCandidatos = [idPrincipal];
+            if (esModoSeleccionados) {
+                try {
+                    const raw = localStorage.getItem(STORAGE_LOTE_SELECCIONADOS_KEY);
+                    const parsed = raw ? JSON.parse(raw) : [];
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        idsCandidatos = parsed;
                     }
-                });
-            } catch (err) {
-                console.warn("No se pudo ampliar el lote desde Firestore, se repetirá el alumno actual:", err);
+                } catch (err) {
+                    console.warn("No se pudo leer el lote de seleccionados:", err);
+                }
             }
 
-            while (lote.length < 6) {
-                lote.push({ id: idPrincipal, data: dataPrincipal });
+            const idsUnicos = [...new Set(idsCandidatos.filter(Boolean))].slice(0, 6);
+            const lote = [];
+
+            for (const idItem of idsUnicos) {
+                if (idItem === idPrincipal) {
+                    lote.push({ id: idPrincipal, data: dataPrincipal });
+                } else {
+                    try {
+                        const snap = await getDoc(doc(db, "estudiantes_credenciales", idItem));
+                        if (snap.exists()) {
+                            lote.push({ id: snap.id, data: snap.data() });
+                        }
+                    } catch (err) {
+                        console.warn("Error cargando alumno del lote:", idItem, err);
+                    }
+                }
             }
-            return lote.slice(0, 6);
+
+            return lote.length > 0 ? lote : [{ id: idPrincipal, data: dataPrincipal }];
         }
 
         async function prepararFormatosImpresion(data, alumnoId) {
-            const lote6 = await obtenerLoteSeisAlumnos(data, alumnoId);
+            const loteUnico = await obtenerLoteSeisAlumnos(data, alumnoId);
 
-            // 1. Lote de 6 credenciales a 2 caras en Hoja Carta (3x2 frente y 3x2 reverso alineado)
-            const contenedorCarta = document.getElementById("hojasDosCaras");
-            const celdasFrente = lote6.map(item => crearAnversoHtml(item.data));
+            // 6 espacios fijos (3x2): solo se colocan los alumnos elegidos (sin repetir)
+            const celdasFrente = Array.from({ length: 6 }, (_, i) =>
+                loteUnico[i] ? crearAnversoHtml(loteUnico[i].data) : ""
+            );
 
             // Orden espejo por fila de 3 columnas para voltear hoja: [2,1,0, 5,4,3]
             const ordenDorso = [2, 1, 0, 5, 4, 3];
             const celdasDorso = ordenDorso.map((idxOriginal, pos) => {
+                if (!loteUnico[idxOriginal]) return "";
                 const qrId = `qrLote6_${pos}`;
-                return crearReversoHtml(lote6[idxOriginal].data, qrId);
+                return crearReversoHtml(loteUnico[idxOriginal].data, qrId);
             });
 
+            const contenedorCarta = document.getElementById("hojasDosCaras");
             contenedorCarta.innerHTML = `
                 <div class="hoja-carta">
                     <div class="grid-tarjetas">
@@ -874,8 +898,14 @@
             `;
 
             ordenDorso.forEach((idxOriginal, pos) => {
-                renderizarQr(`qrLote6_${pos}`, lote6[idxOriginal].id);
+                if (loteUnico[idxOriginal]) {
+                    renderizarQr(`qrLote6_${pos}`, loteUnico[idxOriginal].id);
+                }
             });
+
+            actualizarGuiaImpresion(
+                `Lote a 2 caras: ${loteUnico.length} de 6 credencial(es) seleccionada(s) sin repetir.`
+            );
 
             // 2. Formato Papel Fotográfico 4R (10.2 cm x 15.2 cm -> Anverso y Reverso lado a lado)
             const anversoPrincipalHtml = crearAnversoHtml(data);
@@ -932,7 +962,7 @@
         window.imprimirDosCaras = function() {
             localStorage.setItem(STORAGE_MODO_KEY, "dos-caras");
             resaltarBotonGuardado("dos-caras");
-            actualizarGuiaImpresion("Lote de 6 credenciales a 2 caras: imprime frente y reverso a Escala 100%.");
+            actualizarGuiaImpresion("Lote a 2 caras sin repetir: imprime frente y reverso a Escala 100%.");
             configurarReglaPagina("size: letter portrait; margin: 0;");
             document.body.className = "modo-dos-caras";
             window.print();
@@ -1006,7 +1036,6 @@
                         document.getElementById('cardFoto').src = data.fotoBase64;
                     }
 
-                    // APLICAR COLORES DINÁMICOS SEGÚN EL SEMESTRE
                     const headerEl = document.getElementById('cardHeader');
                     const footerEl = document.getElementById('cardFooter');
                     const colorSemestre = obtenerColoresSemestre(semestreNum);
