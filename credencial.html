@@ -99,6 +99,7 @@
             position: relative;
             width: 54mm;
             height: 85.6mm;
+            outline: 0.2mm dashed #cbd5e1;
         }
 
         .celda-tarjeta .cr80-card {
@@ -222,7 +223,7 @@
                 margin: 0 !important;
             }
 
-            /* MODO 2 CARAS */
+            /* MODO 2 CARAS (LOTE DE 6 CREDENCIALES) */
             body.modo-dos-caras {
                 width: 215.9mm !important;
                 margin: 0 !important;
@@ -474,7 +475,7 @@
                 ⚡ Modo Inteligente: <span id="etiquetaDispositivo">Detectando...</span>
             </div>
             <div id="textoGuiaImpresion" style="color: #cbd5e1; margin-top: 2px;">
-                Escala 100% y fondos activos para cualquier impresora.
+                Lote de 6 credenciales listo en doble cara (3x2 por hoja).
             </div>
         </div>
 
@@ -482,7 +483,7 @@
             🖨️ Imprimir Anverso Vertical
         </button>
         <button id="btnDosCaras" type="button" onclick="window.imprimirDosCaras()" class="btn-dos-caras" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
-            🖨️ Imprimir Credencial a 2 Caras
+            🖨️ Imprimir Lote 6 Credenciales (2 Caras)
         </button>
         <button id="btnFoto4R" type="button" onclick="window.imprimirPapelFotografico()" class="btn-foto-4r" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
             📸 Imprimir Papel Fotográfico 4R
@@ -505,7 +506,7 @@
         </div>
     </div>
 
-    <!-- Hojas para Imprimir a 2 Caras -->
+    <!-- Hojas para Imprimir Lote de 6 Credenciales a 2 Caras -->
     <div id="hojasDosCaras"></div>
 
     <!-- Hoja para Imprimir en Papel Fotográfico 4R (10.2 cm x 15.2 cm) -->
@@ -514,9 +515,9 @@
     <!-- Hojas para Imprimir en Hoja Opalina a 2 Caras -->
     <div id="hojasOpalina2Caras"></div>
 
-    <!-- Script de Conexión Firestore, Asignación de Colores por Semestre e Impresión Inteligente -->
+    <!-- Script de Conexión Firestore, Lote de 6 Credenciales e Impresión Inteligente -->
     <script type="module">
-        import { db, doc, getDoc } from "./firebase-config.js";
+        import { db, doc, getDoc, collection, getDocs } from "./firebase-config.js";
 
         const STORAGE_MODO_KEY = "cetis116_ultimo_modo_impresion";
         const STORAGE_OPALINA_KEY = "cetis116_medida_opalina";
@@ -528,6 +529,148 @@
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#39;");
+        }
+
+        function obtenerColoresSemestre(semestreNum) {
+            if (semestreNum === 1 || semestreNum === 2) {
+                return "#64748b";
+            } else if (semestreNum === 3 || semestreNum === 4) {
+                return "#1e3a8a";
+            }
+            return "#4a0e1e";
+        }
+
+        function crearAnversoHtml(data) {
+            const nombre = escaparHtml((data.nombreCompleto || "").toUpperCase());
+            const especialidad = escaparHtml((data.especialidad || "").toUpperCase());
+            const semestreNum = parseInt(data.semestre) || 1;
+            const grupoStr = escaparHtml(data.grupo || "A");
+            const semestreGrupo = `${semestreNum}° "${grupoStr}"`;
+            const matricula = escaparHtml(data.matricula || "");
+            const curp = escaparHtml(data.curp || "");
+            const turno = escaparHtml((data.turno || "").trim().toUpperCase() || "-");
+            const sangre = escaparHtml((data.tipoSangre || "").trim().toUpperCase() || "-");
+            const fotoSrc = escaparHtml(data.fotoBase64 || "");
+            const colorInstitucional = obtenerColoresSemestre(semestreNum);
+
+            return `
+                <div class="cr80-card">
+                    <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bgGradLote" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fdfbf7"/>
+                                <stop offset="50%" stop-color="#f5efe2"/>
+                                <stop offset="100%" stop-color="#ebe1cd"/>
+                            </linearGradient>
+                            <pattern id="gridGuillocheLote" width="12" height="12" patternUnits="userSpaceOnUse">
+                                <path d="M 12 0 L 0 12 M 0 0 L 12 12" fill="none" stroke="#c59b4d" stroke-width="0.35" stroke-opacity="0.22"/>
+                            </pattern>
+                        </defs>
+                        <rect width="204" height="323" fill="url(#bgGradLote)"/>
+                        <rect width="204" height="323" fill="url(#gridGuillocheLote)"/>
+                        <path d="M -10 75 Q 60 55 120 80 T 215 65 L 215 323 L -10 323 Z" fill="#c59b4d" fill-opacity="0.08"/>
+                        <path d="M 0 185 L 55 323 L 0 323 Z" fill="#c59b4d" fill-opacity="0.12"/>
+                        <circle cx="102" cy="259" r="42" fill="none" stroke="#c59b4d" stroke-width="0.6" stroke-dasharray="3,2" stroke-opacity="0.45"/>
+                    </svg>
+
+                    <img src="logo116.png" alt="" style="position: absolute; top: 31mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.08; z-index: 1; pointer-events: none;">
+
+                    <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm;">
+                        <div style="width: 54mm; height: 13.5mm; background-color: ${colorInstitucional}; border-bottom: 0.8mm solid #c59b4d; padding: 1.2mm 1.8mm;">
+                            <table style="width: 100%; height: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 9mm; vertical-align: middle; text-align: left;">
+                                        <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d;">
+                                            <img src="logo-dgti.png" alt="DGETI" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                        </div>
+                                    </td>
+                                    <td style="vertical-align: middle; text-align: center; padding: 0 1mm;">
+                                        <div style="font-size: 5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.1;">SEP • SEMS • DGETI</div>
+                                        <div style="font-size: 8.5pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.15; margin-top: 0.3mm;">CETis No. 116</div>
+                                        <div style="font-size: 5pt; color: #fecdd3; font-style: italic; line-height: 1.1;">"Antonia Nava de Catalán"</div>
+                                    </td>
+                                    <td style="width: 9mm; vertical-align: middle; text-align: right;">
+                                        <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
+                                            <img src="logo116.png" alt="CETis 116" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="padding: 1.2mm 2.2mm 0 2.2mm;">
+                            <div style="text-align: center; margin-bottom: 0.6mm;">
+                                <span style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.8pt; font-weight: 800; padding: 0.3mm 2.5mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px;">
+                                    ESTUDIANTE ACREDITADO
+                                </span>
+                            </div>
+
+                            <div style="text-align: center; font-size: 7.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; min-height: 6.5mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; margin-bottom: 1mm;">
+                                ${nombre}
+                            </div>
+
+                            <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.7mm 1.5mm; text-align: center; margin-bottom: 1.2mm;">
+                                <div style="font-size: 4.3pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.1;">
+                                    ESPECIALIDAD
+                                </div>
+                                <div style="font-size: 6.5pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; line-height: 1.2; margin-top: 0.2mm;">
+                                    ${especialidad}
+                                </div>
+                            </div>
+
+                            <div style="background-color: rgba(255, 255, 255, 0.88); border: 0.3mm solid #94a3b8; border-radius: 1.5mm; padding: 1mm 1.5mm;">
+                                <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                                    <tr>
+                                        <td style="width: 58%; padding-bottom: 0.8mm; vertical-align: top;">
+                                            <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">NO. CONTROL:</div>
+                                            <div style="font-size: 6.5pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.2mm;">${matricula}</div>
+                                        </td>
+                                        <td style="width: 42%; padding-bottom: 0.8mm; vertical-align: top; text-align: right;">
+                                            <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">SEMESTRE / GRUPO:</div>
+                                            <div style="font-size: 6.5pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.2mm;">${semestreGrupo}</div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="padding: 0.7mm 0; border-top: 0.2mm solid #e2e8f0; border-bottom: 0.2mm solid #e2e8f0; vertical-align: middle;">
+                                            <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">CURP:</div>
+                                            <div style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.2; margin-top: 0.2mm; word-break: break-all;">${curp}</div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="width: 45%; padding-top: 0.7mm; vertical-align: bottom;">
+                                            <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
+                                            <div style="font-size: 6pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm;">${turno}</div>
+                                        </td>
+                                        <td style="width: 55%; padding-top: 0.7mm; vertical-align: bottom; text-align: right;">
+                                            <div style="font-size: 4.3pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TIPO DE SANGRE:</div>
+                                            <div style="font-size: 5.8pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm; white-space: nowrap;">${sangre}</div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div style="position: absolute; bottom: 6.2mm; left: 0; width: 54mm; display: flex; justify-content: center; align-items: center;">
+                            <div style="width: 17.5mm; height: 21mm; background-color: #e2e8f0; border: 0.6mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.5mm; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
+                                ${fotoSrc ? `<img src="${fotoSrc}" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; display: block;">` : ""}
+                            </div>
+                        </div>
+
+                        <div style="position: absolute; bottom: 0; left: 0; width: 54mm; height: 4.8mm; background-color: ${colorInstitucional}; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm;">
+                            <table style="width: 100%; height: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="text-align: left; vertical-align: middle; font-size: 5pt; color: #f1f5f9; font-weight: 700;">
+                                        VIGENCIA: <span style="color: #fcd34d; font-weight: 900;">2026 - 2027</span>
+                                    </td>
+                                    <td style="text-align: right; vertical-align: middle; font-size: 5pt; color: #e2e8f0; font-family: monospace; font-weight: 700;">
+                                        C.C.T. 12DCT0007F
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
         }
 
         function detectarEntornoImpresion() {
@@ -668,12 +811,12 @@
             `;
         }
 
-        function renderizarQr(qrId, alumnoId) {
+        function renderizarQr(qrId, idRegistro) {
             const qrEl = document.getElementById(qrId);
-            if (!qrEl || !alumnoId) return;
+            if (!qrEl || !idRegistro) return;
             qrEl.innerHTML = "";
             const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
-            const urlVerificacion = `${baseUrl}verificar.html?id=${encodeURIComponent(alumnoId)}&tipo=alumno`;
+            const urlVerificacion = `${baseUrl}verificar.html?id=${encodeURIComponent(idRegistro)}&tipo=alumno`;
             new QRCode(qrEl, {
                 text: urlVerificacion,
                 width: 240,
@@ -684,15 +827,38 @@
             });
         }
 
-        function prepararFormatosImpresion(data, alumnoId) {
-            const anversoHtml = document.querySelector("#areaImpresion .cr80-card").outerHTML;
+        async function obtenerLoteSeisAlumnos(dataPrincipal, idPrincipal) {
+            const lote = [{ id: idPrincipal, data: dataPrincipal }];
+            try {
+                const snap = await getDocs(collection(db, "estudiantes_credenciales"));
+                snap.forEach(docItem => {
+                    if (lote.length < 6 && docItem.id !== idPrincipal) {
+                        lote.push({ id: docItem.id, data: docItem.data() });
+                    }
+                });
+            } catch (err) {
+                console.warn("No se pudo ampliar el lote desde Firestore, se repetirá el alumno actual:", err);
+            }
 
-            // 1. Formato 2 caras en hoja carta
+            while (lote.length < 6) {
+                lote.push({ id: idPrincipal, data: dataPrincipal });
+            }
+            return lote.slice(0, 6);
+        }
+
+        async function prepararFormatosImpresion(data, alumnoId) {
+            const lote6 = await obtenerLoteSeisAlumnos(data, alumnoId);
+
+            // 1. Lote de 6 credenciales a 2 caras en Hoja Carta (3x2 frente y 3x2 reverso alineado)
             const contenedorCarta = document.getElementById("hojasDosCaras");
-            const qrCartaId = "qrDosCarasAlumno";
-            const reversoCartaHtml = crearReversoHtml(data, qrCartaId);
-            const celdasFrente = [anversoHtml, "", "", "", "", ""];
-            const celdasDorso = ["", "", reversoCartaHtml, "", "", ""];
+            const celdasFrente = lote6.map(item => crearAnversoHtml(item.data));
+
+            // Orden espejo por fila de 3 columnas para voltear hoja: [2,1,0, 5,4,3]
+            const ordenDorso = [2, 1, 0, 5, 4, 3];
+            const celdasDorso = ordenDorso.map((idxOriginal, pos) => {
+                const qrId = `qrLote6_${pos}`;
+                return crearReversoHtml(lote6[idxOriginal].data, qrId);
+            });
 
             contenedorCarta.innerHTML = `
                 <div class="hoja-carta">
@@ -706,22 +872,26 @@
                     </div>
                 </div>
             `;
-            renderizarQr(qrCartaId, alumnoId);
+
+            ordenDorso.forEach((idxOriginal, pos) => {
+                renderizarQr(`qrLote6_${pos}`, lote6[idxOriginal].id);
+            });
 
             // 2. Formato Papel Fotográfico 4R (10.2 cm x 15.2 cm -> Anverso y Reverso lado a lado)
+            const anversoPrincipalHtml = crearAnversoHtml(data);
             const contenedor4R = document.getElementById("hojaFoto4R");
             const qr4RId = "qrFoto4RAlumno";
             const reverso4RHtml = crearReversoHtml(data, qr4RId);
 
             contenedor4R.innerHTML = `
                 <div class="pagina-4r">
-                    <div class="slot-4r">${anversoHtml}</div>
+                    <div class="slot-4r">${anversoPrincipalHtml}</div>
                     <div class="slot-4r">${reverso4RHtml}</div>
                 </div>
             `;
             renderizarQr(qr4RId, alumnoId);
 
-            // 3. Formato Hoja Opalina a 2 Caras (Hoja 1: Anverso | Hoja 2: Reverso alineado al voltear)
+            // 3. Formato Hoja Opalina a 2 Caras
             const contenedorOpalina = document.getElementById("hojasOpalina2Caras");
             const qrOpalinaId = "qrOpalina2CarasAlumno";
             const reversoOpalinaHtml = crearReversoHtml(data, qrOpalinaId);
@@ -729,7 +899,7 @@
             contenedorOpalina.innerHTML = `
                 <div class="hoja-opalina">
                     <div class="grid-opalina">
-                        <div class="slot-opalina">${anversoHtml}</div>
+                        <div class="slot-opalina">${anversoPrincipalHtml}</div>
                         <div class="slot-opalina"></div>
                     </div>
                 </div>
@@ -762,7 +932,7 @@
         window.imprimirDosCaras = function() {
             localStorage.setItem(STORAGE_MODO_KEY, "dos-caras");
             resaltarBotonGuardado("dos-caras");
-            actualizarGuiaImpresion("Hoja Carta a 2 caras: imprime frente y dorso a escala 100% sin ajustar al área.");
+            actualizarGuiaImpresion("Lote de 6 credenciales a 2 caras: imprime frente y reverso a Escala 100%.");
             configurarReglaPagina("size: letter portrait; margin: 0;");
             document.body.className = "modo-dos-caras";
             window.print();
@@ -839,19 +1009,11 @@
                     // APLICAR COLORES DINÁMICOS SEGÚN EL SEMESTRE
                     const headerEl = document.getElementById('cardHeader');
                     const footerEl = document.getElementById('cardFooter');
+                    const colorSemestre = obtenerColoresSemestre(semestreNum);
+                    headerEl.style.backgroundColor = colorSemestre;
+                    footerEl.style.backgroundColor = colorSemestre;
 
-                    if (semestreNum === 1 || semestreNum === 2) {
-                        headerEl.style.backgroundColor = "#64748b";
-                        footerEl.style.backgroundColor = "#64748b";
-                    } else if (semestreNum === 3 || semestreNum === 4) {
-                        headerEl.style.backgroundColor = "#1e3a8a";
-                        footerEl.style.backgroundColor = "#1e3a8a";
-                    } else {
-                        headerEl.style.backgroundColor = "#4a0e1e";
-                        footerEl.style.backgroundColor = "#4a0e1e";
-                    }
-
-                    prepararFormatosImpresion(data, alumnoId);
+                    await prepararFormatosImpresion(data, alumnoId);
 
                 } else {
                     alert("Estudiante no encontrado en Firebase.");
