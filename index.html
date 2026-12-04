@@ -841,6 +841,9 @@
                 if (nuevaVigencia === "Reposición emitida") {
                     payload.tipoEmision = "Reposición";
                     payload.esReposicion = true;
+                } else {
+                    payload.tipoEmision = "Original";
+                    payload.esReposicion = false;
                 }
                 await updateDoc(doc(db, "estudiantes_credenciales", id), payload);
                 const idx = padronCompleto.findIndex(a => a.id === id);
