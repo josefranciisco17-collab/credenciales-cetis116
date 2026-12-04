@@ -56,7 +56,12 @@
             border: 1px solid #c59b4d;
         }
 
-        /* Contenedor de hojas para impresión a 2 caras */
+        .btn-activo {
+            outline: 2px solid #fbbf24;
+            outline-offset: 1px;
+        }
+
+        /* Contenedor de hojas para impresión a 2 caras y 4R */
         #hojasDosCaras,
         #hojaFoto4R {
             display: none;
@@ -386,15 +391,24 @@
         </div>
     </div>
 
-    <!-- Botones de Impresión -->
-    <div class="no-print" style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px; align-items: center; width: 54mm;">
-        <button type="button" onclick="window.imprimirSimple()" class="btn-gold" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; border: none; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+    <!-- Panel Inteligente y Botones de Impresión -->
+    <div class="no-print" style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center; width: 64mm; max-width: 100%;">
+        <div id="infoImpresionInteligente" style="width: 100%; background: #0f172a; color: #e2e8f0; border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 8px 10px; font-size: 10px; line-height: 1.35;">
+            <div style="font-weight: 900; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
+                ⚡ Modo Inteligente: <span id="etiquetaDispositivo">Detectando...</span>
+            </div>
+            <div id="textoGuiaImpresion" style="color: #cbd5e1; margin-top: 2px;">
+                Escala 100% y fondos activos para cualquier impresora.
+            </div>
+        </div>
+
+        <button id="btnSimple" type="button" onclick="window.imprimirSimple()" class="btn-gold" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; border: none; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
             🖨️ Imprimir Anverso Vertical
         </button>
-        <button type="button" onclick="window.imprimirDosCaras()" class="btn-dos-caras" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+        <button id="btnDosCaras" type="button" onclick="window.imprimirDosCaras()" class="btn-dos-caras" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
             🖨️ Imprimir Credencial a 2 Caras
         </button>
-        <button type="button" onclick="window.imprimirPapelFotografico()" class="btn-foto-4r" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+        <button id="btnFoto4R" type="button" onclick="window.imprimirPapelFotografico()" class="btn-foto-4r" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
             📸 Imprimir Papel Fotográfico 4R
         </button>
     </div>
@@ -405,9 +419,11 @@
     <!-- Hoja para Imprimir en Papel Fotográfico 4R (10.2 cm x 15.2 cm) -->
     <div id="hojaFoto4R"></div>
 
-    <!-- Script de Conexión Firestore y Asignación de Colores por Semestre -->
+    <!-- Script de Conexión Firestore, Asignación de Colores por Semestre e Impresión Inteligente -->
     <script type="module">
         import { db, doc, getDoc } from "./firebase-config.js";
+
+        const STORAGE_MODO_KEY = "cetis116_ultimo_modo_impresion";
 
         function escaparHtml(texto) {
             return String(texto || "")
@@ -416,6 +432,50 @@
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#39;");
+        }
+
+        function detectarEntornoImpresion() {
+            const ua = navigator.userAgent || "";
+            const esMovil = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || window.innerWidth < 768;
+            const sistema = /Android/i.test(ua)
+                ? "Android"
+                : /iPhone|iPad|iPod/i.test(ua)
+                    ? "iOS"
+                    : /Mac/i.test(ua)
+                        ? "macOS"
+                        : /Win/i.test(ua)
+                            ? "Windows"
+                            : "Equipo";
+
+            const tipoEquipo = esMovil ? "Móvil" : "Escritorio";
+            const etiqueta = document.getElementById("etiquetaDispositivo");
+            if (etiqueta) {
+                etiqueta.innerText = `${tipoEquipo} (${sistema}) • Universal`;
+            }
+
+            const modoGuardado = localStorage.getItem(STORAGE_MODO_KEY) || "simple";
+            resaltarBotonGuardado(modoGuardado);
+        }
+
+        function resaltarBotonGuardado(modo) {
+            const mapaBotones = {
+                "simple": "btnSimple",
+                "dos-caras": "btnDosCaras",
+                "foto-4r": "btnFoto4R"
+            };
+            Object.values(mapaBotones).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove("btn-activo");
+            });
+            const activo = document.getElementById(mapaBotones[modo]);
+            if (activo) activo.classList.add("btn-activo");
+        }
+
+        function actualizarGuiaImpresion(mensaje) {
+            const guia = document.getElementById("textoGuiaImpresion");
+            if (guia && mensaje) {
+                guia.innerText = mensaje;
+            }
         }
 
         function crearReversoHtml(data, qrId) {
@@ -566,18 +626,27 @@
         }
 
         window.imprimirSimple = function() {
+            localStorage.setItem(STORAGE_MODO_KEY, "simple");
+            resaltarBotonGuardado("simple");
+            actualizarGuiaImpresion("CR-80 (54x85.6 mm): usa Escala 100% / Tamaño real y Gráficos de fondo.");
             configurarReglaPagina("size: 54mm 85.6mm; margin: 0;");
             document.body.className = "modo-simple";
             window.print();
         };
 
         window.imprimirDosCaras = function() {
+            localStorage.setItem(STORAGE_MODO_KEY, "dos-caras");
+            resaltarBotonGuardado("dos-caras");
+            actualizarGuiaImpresion("Hoja Carta a 2 caras: imprime frente y dorso a escala 100% sin ajustar al área.");
             configurarReglaPagina("size: letter portrait; margin: 0;");
             document.body.className = "modo-dos-caras";
             window.print();
         };
 
         window.imprimirPapelFotografico = function() {
+            localStorage.setItem(STORAGE_MODO_KEY, "foto-4r");
+            resaltarBotonGuardado("foto-4r");
+            actualizarGuiaImpresion("Papel 4R (10.2 x 15.2 cm): elige 4x6\"/4R Horizontal y Papel Fotográfico Brillante.");
             configurarReglaPagina("size: 152mm 102mm; margin: 0;");
             document.body.className = "modo-foto-4r";
             window.print();
@@ -589,6 +658,8 @@
         });
 
         async function cargarCredencialVertical() {
+            detectarEntornoImpresion();
+
             const params = new URLSearchParams(window.location.search);
             const alumnoId = params.get('id');
 
