@@ -74,6 +74,8 @@
                 <strong>Importante:</strong> Ingresa únicamente datos oficiales reales. Tu fotografía y firma pasarán por revisión antes de emitir tu credencial.
             </div>
 
+            <div id="avisoEstadoRegistro" class="hidden mb-4 rounded-xl p-3 text-xs font-bold border"></div>
+
             <form id="formRegistroAlumno" class="space-y-3.5">
                 <div>
                     <label class="block text-xs font-bold uppercase text-amber-300 mb-1">Nombre Completo *</label>
@@ -83,11 +85,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold uppercase text-amber-300 mb-1">No. de Control (Matrícula) *</label>
-                        <input type="text" id="matricula" required inputmode="numeric" pattern="[0-9]{10,16}" maxlength="16" placeholder="14 dígitos" class="input-inst font-mono">
+                        <input type="text" id="matricula" required inputmode="numeric" maxlength="16" placeholder="14 dígitos" class="input-inst font-mono">
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase text-amber-300 mb-1">CURP (18 caracteres) *</label>
-                        <input type="text" id="curp" required maxlength="18" pattern="[A-Za-z0-9]{18}" placeholder="18 caracteres" class="input-inst font-mono uppercase">
+                        <input type="text" id="curp" required maxlength="18" placeholder="18 caracteres" class="input-inst font-mono uppercase">
                     </div>
                 </div>
 
@@ -190,15 +192,18 @@
                 <div class="w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 flex items-center justify-center mx-auto text-2xl font-black">
                     ✓
                 </div>
-                <h2 class="text-lg font-black text-white">¡Información Enviada!</h2>
+                <h2 class="text-lg font-black text-white">¡Datos Registrados y Enviados!</h2>
                 <p class="text-xs text-slate-300 leading-relaxed">
-                    Tus datos, fotografía y firma quedaron registrados en espera de validación por Servicios Generales / Control Escolar del CETis No. 116.
+                    Tu solicitud quedó enviada a <strong>Solicitudes de Alumnos por Validar</strong> para revisión de fotografía, firma y datos oficiales en el CETis No. 116.
                 </p>
+                <button type="button" id="btnNuevoRegistro" class="mt-2 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 px-4 py-2 rounded-xl text-xs font-black uppercase cursor-pointer">
+                    Registrar otro alumno
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- Script independiente para el lienzo de firma (no depende de Firebase ni módulos) -->
+    <!-- Script independiente para el lienzo de firma -->
     <script>
         (function () {
             const canvasFirma = document.getElementById("canvasFirma");
@@ -280,11 +285,32 @@
 
     <!-- Módulo de compresión de foto, validación y envío a Firestore -->
     <script type="module">
-        import { db, collection, addDoc, getDocs, query, where, serverTimestamp } from "./firebase-config.js";
+        import { db } from "./firebase-config.js";
+        import { collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         let fotoComprimidaBase64 = "";
 
-        // 1. COMPRESIÓN AUTOMÁTICA DE FOTOGRAFÍA (320x380px JPEG 72% -> ~22 KB)
+        function mostrarAviso(texto, tipo = "error") {
+            const box = document.getElementById("avisoEstadoRegistro");
+            if (!box) {
+                alert(texto);
+                return;
+            }
+            box.classList.remove("hidden", "bg-rose-500/15", "border-rose-400", "text-rose-200", "bg-emerald-500/15", "border-emerald-400", "text-emerald-200");
+            if (tipo === "ok") {
+                box.classList.add("bg-emerald-500/15", "border-emerald-400", "text-emerald-200");
+            } else {
+                box.classList.add("bg-rose-500/15", "border-rose-400", "text-rose-200");
+            }
+            box.innerText = texto;
+            box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function ocultarAviso() {
+            const box = document.getElementById("avisoEstadoRegistro");
+            if (box) box.classList.add("hidden");
+        }
+
         function comprimirFotografia(archivo) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -320,6 +346,7 @@
         }
 
         document.getElementById("inputFoto").addEventListener("change", async (e) => {
+            ocultarAviso();
             const file = e.target.files?.[0];
             if (!file) return;
             try {
@@ -329,13 +356,25 @@
                 document.getElementById("pesoFotoInfo").innerText = `Peso optimizado: ${kb} KB (320×380 px)`;
                 document.getElementById("previewFotoBox").classList.remove("hidden");
             } catch (err) {
-                alert("No se pudo procesar la fotografía. Intenta con otra imagen.");
+                mostrarAviso("No se pudo procesar la fotografía. Intenta con otra imagen.");
             }
         });
 
-        // 2. VERIFICACIÓN ANTIDUPLICADOS Y ENVÍO A SOLICITUDES
+        document.getElementById("btnNuevoRegistro").addEventListener("click", () => {
+            ocultarAviso();
+            document.getElementById("formRegistroAlumno").reset();
+            fotoComprimidaBase64 = "";
+            document.getElementById("previewFotoBox").classList.add("hidden");
+            const c = document.getElementById("canvasFirma");
+            c.getContext("2d").clearRect(0, 0, c.width, c.height);
+            window.firmaRealizada = false;
+            document.getElementById("mensajeExito").classList.add("hidden");
+            document.getElementById("formRegistroAlumno").classList.remove("hidden");
+        });
+
         document.getElementById("formRegistroAlumno").addEventListener("submit", async (e) => {
             e.preventDefault();
+            ocultarAviso();
 
             const nombreCompleto = document.getElementById("nombreCompleto").value.trim().toUpperCase();
             const matricula = document.getElementById("matricula").value.trim();
@@ -346,12 +385,28 @@
             const tipoSangre = document.getElementById("tipoSangre").value.trim().toUpperCase();
             const turno = document.getElementById("turno").value.trim().toUpperCase();
 
+            if (!nombreCompleto || nombreCompleto.length < 3) {
+                mostrarAviso("Ingresa el nombre completo del alumno.");
+                return;
+            }
+            if (!/^[0-9]{8,16}$/.test(matricula)) {
+                mostrarAviso("La matrícula debe contener solo números (entre 8 y 16 dígitos).");
+                return;
+            }
+            if (curp.length !== 18) {
+                mostrarAviso("El CURP debe tener exactamente 18 caracteres.");
+                return;
+            }
+            if (!especialidad) {
+                mostrarAviso("Selecciona una especialidad.");
+                return;
+            }
             if (!fotoComprimidaBase64) {
-                alert("Por favor selecciona tu fotografía.");
+                mostrarAviso("Por favor selecciona y espera a que cargue la fotografía del alumno.");
                 return;
             }
             if (!window.firmaRealizada) {
-                alert("Por favor dibuja tu firma dentro del recuadro blanco.");
+                mostrarAviso("Por favor dibuja la firma del alumno dentro del recuadro blanco.");
                 return;
             }
 
@@ -368,14 +423,14 @@
                 ]);
 
                 if (!snapPadronMat.empty || !snapPadronCurp.empty) {
-                    alert("Esta matrícula o CURP ya se encuentra registrada en el padrón oficial de credenciales.");
+                    mostrarAviso("Esta matrícula o CURP ya se encuentra registrada en el padrón oficial de credenciales.");
                     btn.disabled = false;
                     btn.innerText = "📤 Enviar Datos para Credencial";
                     return;
                 }
 
                 if (!snapSolMat.empty || !snapSolCurp.empty) {
-                    alert("Ya existe una solicitud pendiente con esta matrícula o CURP. Espera a que sea validada.");
+                    mostrarAviso("Ya existe una solicitud pendiente con esta matrícula o CURP. Espera a que sea validada.");
                     btn.disabled = false;
                     btn.innerText = "📤 Enviar Datos para Credencial";
                     return;
@@ -398,11 +453,14 @@
                     fechaSolicitud: serverTimestamp()
                 });
 
+                btn.disabled = false;
+                btn.innerText = "📤 Enviar Datos para Credencial";
                 document.getElementById("formRegistroAlumno").classList.add("hidden");
                 document.getElementById("mensajeExito").classList.remove("hidden");
             } catch (error) {
                 console.error("Error al enviar solicitud:", error);
-                alert("Ocurrió un error al enviar tus datos. Verifica tu conexión.");
+                const codigo = error?.code || error?.message || "Error de conexión o reglas de Firestore";
+                mostrarAviso(`No se pudieron enviar los datos (${codigo}). Revisa tu conexión o las reglas de Firestore.`);
                 btn.disabled = false;
                 btn.innerText = "📤 Enviar Datos para Credencial";
             }
