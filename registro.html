@@ -3,566 +3,384 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro y Edición - Credenciales CETis No. 116</title>
-
+    <title>Registro de Credencial Estudiantil - CETis No. 116</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
-            background-color: #070b14;
-            color: #0f172a;
+            background: radial-gradient(circle at top, #1e1b2e 0%, #070b14 70%);
+            color: #f8fafc;
             font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+        }
+        .card-glass {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(197, 155, 77, 0.45);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+        }
+        .input-inst {
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-inst:focus {
+            border-color: #fbbf24;
         }
         .btn-gold {
             background: linear-gradient(135deg, #d4b26f 0%, #c59b4d 100%);
             color: #1a1205;
         }
-        .btn-gold:hover {
-            background: linear-gradient(135deg, #e0c283 0%, #d1a95b 100%);
-        }
-        .app-card-shadow {
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
-        }
-        @keyframes modalPop {
-            0% { transform: scale(0.85); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-        .modal-anim {
-            animation: modalPop 0.25s ease-out;
+        canvas#canvasFirma {
+            touch-action: none;
+            background: #ffffff;
+            border-radius: 10px;
+            border: 2px dashed #94a3b8;
+            width: 100%;
+            height: 130px;
+            display: block;
         }
     </style>
-
-    <script>
-        const sesionActiva = localStorage.getItem("cetis116_user_email");
-        const rolActivo = (localStorage.getItem("cetis116_user_rol") || "admin").toLowerCase();
-
-        if (!sesionActiva) {
-            window.location.replace("login.html");
-        }
-    </script>
 </head>
-<body class="min-h-screen flex flex-col items-center p-3 md:p-6">
+<body class="flex items-center justify-center">
 
-    <!-- ENCABEZADO -->
-    <header class="w-full max-w-4xl bg-[#4a0e1e] text-white border-b-4 border-[#c59b4d] rounded-2xl app-card-shadow p-4 mb-4 flex flex-col items-center text-center gap-2">
-        <div class="w-12 h-12 bg-white rounded-xl p-1 flex items-center justify-center shadow border border-amber-400">
-            <img src="logo116.png" alt="CETis 116" class="w-full h-full object-contain">
+    <div class="card-glass w-full max-w-lg rounded-2xl overflow-hidden">
+        <!-- Encabezado Institucional -->
+        <div style="background-color: #4a0e1e; border-bottom: 3px solid #c59b4d;" class="p-4 flex items-center justify-between gap-3">
+            <div class="w-12 h-12 bg-white rounded-xl p-1.5 border border-amber-400 flex-shrink-0">
+                <img src="logo-dgti.png" alt="DGETI" class="w-full h-full object-contain">
+            </div>
+            <div class="text-center">
+                <div class="text-[10px] font-extrabold text-amber-300 tracking-wider uppercase">SEP • SEMS • DGETI</div>
+                <h1 class="text-lg font-black text-white leading-tight">CETis No. 116</h1>
+                <p class="text-xs text-rose-200 italic">"Antonia Nava de Catalán"</p>
+            </div>
+            <div class="w-12 h-12 bg-white rounded-xl p-1.5 border border-amber-400 flex-shrink-0">
+                <img src="logo116.png" alt="CETis 116" class="w-full h-full object-contain">
+            </div>
         </div>
-        <div>
-            <p class="text-[9px] font-extrabold tracking-widest text-amber-300 uppercase">CETis 116 - Antonia Nava de Catalán • C.C.T. 12DCT0007F</p>
-            <h1 id="tituloFormulario" class="text-base md:text-lg font-black tracking-wider uppercase text-white mt-0.5">Nuevo Registro de Estudiante</h1>
-            <p id="subtituloEdicion" class="text-[10px] text-amber-200/90 font-mono mt-0.5">Completa los datos para generar su credencial PVC y QR</p>
-        </div>
-        <div class="flex items-center justify-center gap-2 pt-2 border-t border-amber-500/30 w-full flex-wrap">
-            <a href="index.html" class="bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-4 py-1.5 rounded-xl text-[10px] font-extrabold uppercase transition shadow">
-                ⬅ Volver al Padrón
-            </a>
-        </div>
-    </header>
 
-    <!-- FORMULARIO PRINCIPAL -->
-    <form id="formEstudiante" class="w-full max-w-4xl bg-white rounded-2xl app-card-shadow p-4 md:p-6 border border-slate-200 space-y-5 mb-4">
-
-        <!-- FOTO Y DATOS ACADÉMICOS -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-            <!-- Fotografía vertical -->
-            <div class="md:col-span-4 border border-slate-200 rounded-2xl p-3 bg-slate-50 flex flex-col items-center text-center gap-2">
-                <p class="text-[10px] font-black uppercase tracking-wider text-[#4a0e1e]">Fotografía Credencial</p>
-                <div class="w-28 h-36 bg-slate-200 rounded-xl border-2 border-[#c59b4d] overflow-hidden shadow flex items-center justify-center">
-                    <img id="previewFoto" src="" alt="Foto alumno" class="w-full h-full object-cover hidden">
-                    <span id="placeholderFoto" class="text-[10px] text-slate-500 font-bold px-2">Sin fotografía</span>
-                </div>
-                <label class="btn-gold font-black px-3 py-1.5 rounded-xl text-[10px] uppercase tracking-wider cursor-pointer shadow transition">
-                    📷 Seleccionar Foto
-                    <input type="file" id="inputFoto" accept="image/*" onchange="window.procesarFoto(this)" class="hidden">
-                </label>
-                <p id="infoPesoFoto" class="text-[9px] font-mono text-slate-500">Se optimiza automáticamente para PVC</p>
+        <div class="p-5">
+            <div class="bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 mb-4 text-xs text-amber-200">
+                <strong>Importante:</strong> Ingresa únicamente datos oficiales reales. Tu fotografía y firma pasarán por revisión antes de emitir tu credencial.
             </div>
 
-            <!-- Campos del alumno -->
-            <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="sm:col-span-2">
-                    <label class="block text-[10px] font-black uppercase text-slate-700 mb-1">Nombre Completo *</label>
-                    <input type="text" id="nombreCompleto" required placeholder="APELLIDO PATERNO APELLIDO MATERNO NOMBRE(S)" class="w-full bg-slate-50 border border-slate-300 focus:border-[#4a0e1e] rounded-xl px-3 py-2 text-xs font-bold uppercase text-slate-900 outline-none">
+            <form id="formRegistroAlumno" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-amber-300 mb-1">Nombre Completo *</label>
+                    <input type="text" id="nombreCompleto" required maxlength="70" placeholder="EJ. EMMANUEL JUÁREZ PEÑA" class="input-inst uppercase">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-amber-300 mb-1">No. de Control (Matrícula) *</label>
+                        <input type="text" id="matricula" required inputmode="numeric" pattern="[0-9]{10,16}" maxlength="16" placeholder="14 dígitos" class="input-inst font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-amber-300 mb-1">CURP (18 caracteres) *</label>
+                        <input type="text" id="curp" required maxlength="18" pattern="[A-Za-z0-9]{18}" placeholder="18 caracteres" class="input-inst font-mono uppercase">
+                    </div>
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-700 mb-1">Matrícula *</label>
-                    <input type="text" id="matricula" required placeholder="Ej. 24321061160065" class="w-full bg-slate-50 border border-slate-300 focus:border-[#4a0e1e] rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-700 mb-1">Especialidad *</label>
-                    <select id="especialidad" required class="w-full bg-slate-50 border border-slate-300 focus:border-[#4a0e1e] rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none">
-                        <option value="" disabled selected>Selecciona una especialidad...</option>
-                        <option value="Administracion de Recursos Humanos">Administracion de Recursos Humanos</option>
-                        <option value="E-commerce">E-commerce</option>
-                        <option value="Programación">Programación</option>
-                        <option value="Ofimatica">Ofimatica</option>
-                        <option value="Laboratorista Clinico">Laboratorista Clinico</option>
-                        <option value="Mantenimiento Automotriz">Mantenimiento Automotriz</option>
+                    <label class="block text-xs font-bold uppercase text-amber-300 mb-1">Especialidad *</label>
+                    <select id="especialidad" required class="input-inst uppercase">
+                        <option value="">Selecciona tu especialidad...</option>
+                        <option value="ADMINISTRACION DE RECURSOS HUMANOS">ADMINISTRACIÓN DE RECURSOS HUMANOS</option>
+                        <option value="CONTABILIDAD">CONTABILIDAD</option>
+                        <option value="E-COMMERCE">E-COMMERCE</option>
+                        <option value="LABORATORISTA CLINICO">LABORATORISTA CLÍNICO</option>
+                        <option value="MANTENIMIENTO AUTOMOTRIZ">MANTENIMIENTO AUTOMOTRIZ</option>
+                        <option value="OFIMATICA">OFIMÁTICA</option>
+                        <option value="PROGRAMACION">PROGRAMACIÓN</option>
+                        <option value="SOPORTE Y MANTENIMIENTO DE EQUIPO DE COMPUTO">SOPORTE Y MANTENIMIENTO DE EQUIPO DE CÓMPUTO</option>
                     </select>
                 </div>
 
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-700 mb-1">Semestre *</label>
-                    <select id="semestre" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none">
-                        <option value="1">1° Semestre</option>
-                        <option value="2">2° Semestre</option>
-                        <option value="3">3° Semestre</option>
-                        <option value="4">4° Semestre</option>
-                        <option value="5">5° Semestre</option>
-                        <option value="6">6° Semestre</option>
-                    </select>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-amber-300 mb-1">Semestre *</label>
+                        <select id="semestre" required class="input-inst">
+                            <option value="1">1°</option>
+                            <option value="2">2°</option>
+                            <option value="3">3°</option>
+                            <option value="4">4°</option>
+                            <option value="5">5°</option>
+                            <option value="6">6°</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-amber-300 mb-1">Grupo *</label>
+                        <select id="grupo" required class="input-inst">
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                            <option value="F">F</option>
+                            <option value="G">G</option>
+                            <option value="H">H</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-amber-300 mb-1">Tipo Sangre *</label>
+                        <select id="tipoSangre" required class="input-inst">
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="NO SABE">NO SABE</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-700 mb-1">Grupo *</label>
-                    <input type="text" id="grupo" required maxlength="3" placeholder="Ej. A" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono font-bold uppercase text-slate-900 outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-700 mb-1">Turno *</label>
-                    <select id="turno" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none">
+                    <label class="block text-xs font-bold uppercase text-amber-300 mb-1">Turno *</label>
+                    <select id="turno" required class="input-inst">
                         <option value="MATUTINO">MATUTINO</option>
                         <option value="VESPERTINO">VESPERTINO</option>
                     </select>
                 </div>
 
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-700 mb-1">Tipo de Sangre *</label>
-                    <select id="tipoSangre" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none">
-                        <option value="" disabled selected>Selecciona tipo de sangre...</option>
-                        <option value="O+">O+</option>
-                        <option value="O-">O-</option>
-                        <option value="A+">A+</option>
-                        <option value="A-">A-</option>
-                        <option value="B+">B+</option>
-                        <option value="B-">B-</option>
-                        <option value="AB+">AB+</option>
-                        <option value="AB-">AB-</option>
-                        <option value="NO ESPECIFICADO">NO ESPECIFICADO</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-700 mb-1">CURP (Opcional)</label>
-                    <input type="text" id="curp" maxlength="18" placeholder="CURP del estudiante" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono uppercase text-slate-900 outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-black uppercase text-slate-700 mb-1">NSS (Opcional)</label>
-                    <input type="text" id="nss" placeholder="Número de Seguro Social" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 outline-none">
-                </div>
-            </div>
-        </div>
-
-        <!-- CONTROL DE EMISIÓN, VIGENCIA Y ESTATUS -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200">
-            <div>
-                <label class="block text-[10px] font-black uppercase text-slate-700 mb-1">Tipo de Emisión</label>
-                <select id="tipoEmision" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none">
-                    <option value="Original">Original</option>
-                    <option value="Reposición">Reposición</option>
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-[10px] font-black uppercase text-slate-700 mb-1">Vigencia QR</label>
-                <select id="vigenciaCredencial" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none">
-                    <option value="Vigente">Vigente</option>
-                    <option value="Reposición emitida">Reposición emitida</option>
-                    <option value="Baja / Suspendida">Baja / Suspendida</option>
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-[10px] font-black uppercase text-slate-700 mb-1">Estatus PVC</label>
-                <select id="estatusCredencial" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none">
-                    <option value="Pendiente">Pendiente</option>
-                    <option value="En impresión PVC">En impresión PVC</option>
-                    <option value="Lista para entrega">Lista para entrega</option>
-                    <option value="Entregada">Entregada</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- CAPTURA O CARGA DE FIRMA DEL ALUMNO (PARA REVERSO) -->
-        <div class="border border-slate-300 rounded-2xl p-3.5 bg-slate-50 space-y-2.5">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div>
-                    <label class="text-xs font-black uppercase text-[#4a0e1e] block">Firma del Alumno (Reverso de Credencial)</label>
-                    <p class="text-[10px] text-slate-500">Dibuja con el dedo o mouse, o sube una imagen limpia de la firma.</p>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="window.limpiarFirmaCanvas()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase cursor-pointer transition">
-                        🧹 Limpiar trazo
-                    </button>
-                    <label class="bg-amber-500 hover:bg-amber-400 text-[#1a1205] px-3 py-1.5 rounded-xl text-[10px] font-black uppercase cursor-pointer transition shadow">
-                        🖼️ Subir imagen
-                        <input type="file" id="inputFirmaArchivo" accept="image/png,image/jpeg,image/webp" onchange="window.subirImagenFirma(this)" class="hidden">
+                <!-- Fotografía con compresión -->
+                <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3">
+                    <label class="block text-xs font-bold uppercase text-amber-300 mb-1">
+                        Fotografía del Alumno (Rostro de frente, fondo claro) *
                     </label>
+                    <input type="file" id="inputFoto" accept="image/*" required class="text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400">
+                    <div id="previewFotoBox" class="hidden mt-3 flex items-center gap-3">
+                        <img id="previewFoto" src="" alt="Vista previa" class="w-16 h-20 object-cover rounded-lg border-2 border-amber-400">
+                        <div class="text-xs text-slate-300">
+                            <div class="font-bold text-emerald-400">✔ Foto optimizada lista</div>
+                            <div id="pesoFotoInfo" class="text-[11px] text-slate-400"></div>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <div class="bg-white border-2 border-dashed border-[#c59b4d] rounded-xl overflow-hidden shadow-inner">
-                <canvas id="canvasFirmaAlumno" width="520" height="130" class="w-full h-32 touch-none block bg-white cursor-crosshair"></canvas>
-            </div>
-            <p id="estadoFirmaTexto" class="text-[10px] text-slate-500 font-mono">Sin firma trazada aún (si se deja vacía, el reverso mostrará "Firma de Conformidad").</p>
-        </div>
+                <!-- Firma Táctil -->
+                <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-bold uppercase text-amber-300">Firma del Alumno *</label>
+                        <button type="button" id="btnLimpiarFirma" class="text-[11px] bg-slate-700 hover:bg-slate-600 text-amber-200 px-2.5 py-1 rounded-md font-bold">
+                            Borrar Firma
+                        </button>
+                    </div>
+                    <canvas id="canvasFirma" width="420" height="140"></canvas>
+                    <p class="text-[11px] text-slate-400 mt-1">Dibuja tu firma dentro del recuadro blanco con tu dedo o mouse.</p>
+                </div>
 
-        <!-- BOTONES DE GUARDADO -->
-        <div class="flex flex-col sm:flex-row gap-3 justify-end pt-2">
-            <a href="index.html" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-black px-5 py-3 rounded-xl text-xs uppercase tracking-wider text-center transition">
-                Cancelar
-            </a>
-            <button type="submit" id="btnGuardarEstudiante" class="btn-gold font-black px-6 py-3 rounded-xl text-xs uppercase tracking-wider shadow-lg cursor-pointer transition">
-                💾 Guardar en el Padrón
-            </button>
-        </div>
-    </form>
+                <button type="submit" id="btnEnviarSolicitud" class="btn-gold w-full py-3 rounded-xl font-black text-sm uppercase tracking-wide shadow-lg cursor-pointer">
+                    📤 Enviar Datos para Credencial
+                </button>
+            </form>
 
-    <!-- MODAL PERSONALIZADO -->
-    <div id="customModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(7, 11, 20, 0.85); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
-        <div class="modal-anim bg-white border-2 border-[#c59b4d] rounded-2xl w-full max-w-[340px] shadow-2xl overflow-hidden text-center p-5">
-            <div class="w-10 h-10 bg-[#4a0e1e] text-amber-300 rounded-full mx-auto flex items-center justify-center text-lg font-bold border border-amber-400 mb-2">⚙️</div>
-            <h3 class="text-xs font-black uppercase tracking-wider text-[#4a0e1e] mb-1">CETis No. 116</h3>
-            <p id="modalMessage" class="text-xs font-bold text-slate-800 mb-4 whitespace-pre-line">Mensaje del sistema</p>
-            <div id="modalButtons" class="flex gap-2 justify-center">
-                <button onclick="cerrarModalPersonalizado()" class="w-full btn-gold font-black py-2.5 rounded-xl uppercase text-xs tracking-wider cursor-pointer">Aceptar</button>
+            <!-- Pantalla de Confirmación -->
+            <div id="mensajeExito" class="hidden text-center py-6 space-y-3">
+                <div class="w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 flex items-center justify-center mx-auto text-2xl font-black">
+                    ✓
+                </div>
+                <h2 class="text-lg font-black text-white">¡Información Enviada!</h2>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Tus datos, fotografía y firma quedaron registrados en espera de validación por Servicios Generales / Control Escolar del CETis No. 116.
+                </p>
             </div>
         </div>
     </div>
 
-    <footer class="w-full max-w-4xl text-center text-slate-400 text-[10px] py-3 border-t border-slate-800">
-        <p>CETis No. 116 • C.C.T. 12DCT0007F • Acapulco, Guerrero</p>
-        <p class="text-amber-400/80 mt-0.5">Plataforma Inteligente de Credencialización • By J.F.A.M</p>
-    </footer>
-
-    <!-- LÓGICA DE FIRMA, FOTO Y FIRESTORE -->
-    <script>
-        (function inicializarFirmaAlumno() {
-            const canvas = document.getElementById("canvasFirmaAlumno");
-            if (!canvas) return;
-            const ctx = canvas.getContext("2d");
-            let dibujando = false;
-            let tieneTrazo = false;
-            let imagenSubidaDataURL = "";
-
-            function configurarEstiloTrazo() {
-                ctx.strokeStyle = "#0f172a";
-                ctx.lineWidth = 2.8;
-                ctx.lineCap = "round";
-                ctx.lineJoin = "round";
-            }
-
-            configurarEstiloTrazo();
-
-            function obtenerCoordenadas(e) {
-                const rect = canvas.getBoundingClientRect();
-                const escalaX = canvas.width / rect.width;
-                const escalaY = canvas.height / rect.height;
-                const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
-                return {
-                    x: (clientX - rect.left) * escalaX,
-                    y: (clientY - rect.top) * escalaY
-                };
-            }
-
-            function iniciarTrazo(e) {
-                e.preventDefault();
-                imagenSubidaDataURL = "";
-                dibujando = true;
-                tieneTrazo = true;
-                const pos = obtenerCoordenadas(e);
-                ctx.beginPath();
-                ctx.moveTo(pos.x, pos.y);
-                document.getElementById("estadoFirmaTexto").innerText = "Firma trazada lista para guardar.";
-            }
-
-            function moverTrazo(e) {
-                if (!dibujando) return;
-                e.preventDefault();
-                const pos = obtenerCoordenadas(e);
-                ctx.lineTo(pos.x, pos.y);
-                ctx.stroke();
-            }
-
-            function terminarTrazo() {
-                if (!dibujando) return;
-                dibujando = false;
-                ctx.closePath();
-            }
-
-            canvas.addEventListener("mousedown", iniciarTrazo);
-            canvas.addEventListener("mousemove", moverTrazo);
-            window.addEventListener("mouseup", terminarTrazo);
-
-            canvas.addEventListener("touchstart", iniciarTrazo, { passive: false });
-            canvas.addEventListener("touchmove", moverTrazo, { passive: false });
-            window.addEventListener("touchend", terminarTrazo);
-
-            window.limpiarFirmaCanvas = function() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                tieneTrazo = false;
-                imagenSubidaDataURL = "";
-                const fileInput = document.getElementById("inputFirmaArchivo");
-                if (fileInput) fileInput.value = "";
-                document.getElementById("estadoFirmaTexto").innerText = "Firma limpiada.";
-            };
-
-            window.subirImagenFirma = function(input) {
-                const archivo = input.files && input.files[0];
-                if (!archivo) return;
-                const lector = new FileReader();
-                lector.onload = function(ev) {
-                    const img = new Image();
-                    img.onload = function() {
-                        ctx.clearRect(0, 0, canvas.width, canvas.height);
-                        const escala = Math.min(canvas.width / img.width, canvas.height / img.height);
-                        const w = img.width * escala;
-                        const h = img.height * escala;
-                        const x = (canvas.width - w) / 2;
-                        const y = (canvas.height - h) / 2;
-                        ctx.drawImage(img, x, y, w, h);
-                        imagenSubidaDataURL = canvas.toDataURL("image/png");
-                        tieneTrazo = true;
-                        document.getElementById("estadoFirmaTexto").innerText = "Imagen de firma cargada.";
-                    };
-                    img.src = ev.target.result;
-                };
-                lector.readAsDataURL(archivo);
-            };
-
-            window.cargarFirmaExistente = function(firmaBase64) {
-                window.limpiarFirmaCanvas();
-                if (!firmaBase64) return;
-                const img = new Image();
-                img.onload = function() {
-                    const escala = Math.min(canvas.width / img.width, canvas.height / img.height);
-                    const w = img.width * escala;
-                    const h = img.height * escala;
-                    const x = (canvas.width - w) / 2;
-                    const y = (canvas.height - h) / 2;
-                    ctx.drawImage(img, x, y, w, h);
-                    tieneTrazo = true;
-                    imagenSubidaDataURL = firmaBase64;
-                    document.getElementById("estadoFirmaTexto").innerText = "Firma cargada desde el padrón.";
-                };
-                img.src = firmaBase64;
-            };
-
-            window.obtenerFirmaBase64 = function() {
-                if (!tieneTrazo) return "";
-                return imagenSubidaDataURL || canvas.toDataURL("image/png");
-            };
-        })();
-    </script>
-
     <script type="module">
-        import { db } from "./firebase-config.js";
-        import { collection, addDoc, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { db, collection, addDoc, getDocs, query, where, serverTimestamp } from "./firebase-config.js";
 
-        const params = new URLSearchParams(window.location.search);
-        const alumnoId = params.get("id");
-        let fotoActualBase64 = "";
+        let fotoComprimidaBase64 = "";
+        let firmaRealizada = false;
 
-        window.mostrarAlerta = function(mensaje, callbackAceptar = null) {
-            document.getElementById("modalMessage").innerText = mensaje;
-            const modal = document.getElementById("customModal");
-            const btnContainer = document.getElementById("modalButtons");
-            btnContainer.innerHTML = `<button id="btnModalAceptar" class="w-full btn-gold font-black py-2.5 rounded-xl uppercase text-xs cursor-pointer">Aceptar</button>`;
-            document.getElementById("btnModalAceptar").onclick = () => {
-                modal.style.display = "none";
-                if (callbackAceptar) callbackAceptar();
-            };
-            modal.style.display = "flex";
-        };
+        // 1. COMPRESIÓN AUTOMÁTICA DE FOTOGRAFÍA (320x380px JPEG 72% -> ~22 KB)
+        function comprimirFotografia(archivo) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const targetW = 320;
+                        const targetH = 380;
+                        const canvas = document.createElement("canvas");
+                        canvas.width = targetW;
+                        canvas.height = targetH;
+                        const ctx = canvas.getContext("2d");
 
-        window.cerrarModalPersonalizado = function() {
-            document.getElementById("customModal").style.display = "none";
-        };
+                        ctx.fillStyle = "#ffffff";
+                        ctx.fillRect(0, 0, targetW, targetH);
 
-        function mostrarPrevisualizacionFoto(base64) {
-            const img = document.getElementById("previewFoto");
-            const placeholder = document.getElementById("placeholderFoto");
-            const infoPeso = document.getElementById("infoPesoFoto");
+                        const scale = Math.max(targetW / img.width, targetH / img.height);
+                        const drawW = img.width * scale;
+                        const drawH = img.height * scale;
+                        const offsetX = (targetW - drawW) / 2;
+                        const offsetY = (targetH - drawH) * 0.15;
 
-            if (base64) {
-                img.src = base64;
-                img.classList.remove("hidden");
-                placeholder.classList.add("hidden");
-                const limpio = base64.includes(",") ? base64.split(",")[1] : base64;
-                const kb = Math.max(1, Math.round(((limpio.length * 3) / 4) / 1024));
-                infoPeso.innerText = `Tamaño optimizado: ~${kb} KB`;
-            } else {
-                img.src = "";
-                img.classList.add("hidden");
-                placeholder.classList.remove("hidden");
-                infoPeso.innerText = "Se optimiza automáticamente para PVC";
-            }
-        }
-
-        // Compresión automática de foto vertical para mantener liviano Firestore e impresión PVC
-        window.procesarFoto = function(input) {
-            const archivo = input.files && input.files[0];
-            if (!archivo) return;
-
-            const lector = new FileReader();
-            lector.onload = function(ev) {
-                const img = new Image();
-                img.onload = function() {
-                    const maxAncho = 480;
-                    const maxAlto = 640;
-                    let ancho = img.width;
-                    let alto = img.height;
-
-                    const escala = Math.min(maxAncho / ancho, maxAlto / alto, 1);
-                    ancho = Math.round(ancho * escala);
-                    alto = Math.round(alto * escala);
-
-                    const canvas = document.createElement("canvas");
-                    canvas.width = ancho;
-                    canvas.height = alto;
-                    const ctx = canvas.getContext("2d");
-                    ctx.drawImage(img, 0, 0, ancho, alto);
-
-                    fotoActualBase64 = canvas.toDataURL("image/jpeg", 0.82);
-                    mostrarPrevisualizacionFoto(fotoActualBase64);
+                        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+                        const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+                        resolve(dataUrl);
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
                 };
-                img.src = ev.target.result;
-            };
-            lector.readAsDataURL(archivo);
-        };
-
-        async function cargarDatosEdicion() {
-            if (!alumnoId) return;
-
-            document.getElementById("tituloFormulario").innerText = "Editar Registro de Estudiante";
-            document.getElementById("subtituloEdicion").innerText = `Editando expediente ID: ${alumnoId}`;
-            document.getElementById("btnGuardarEstudiante").innerText = "🔄 Actualizar Registro";
-
-            try {
-                const snap = await getDoc(doc(db, "estudiantes_credenciales", alumnoId));
-                if (!snap.exists()) {
-                    mostrarAlerta("No se encontró el registro solicitado en el padrón.");
-                    return;
-                }
-
-                const data = snap.data();
-                document.getElementById("nombreCompleto").value = data.nombreCompleto || "";
-                document.getElementById("matricula").value = data.matricula || "";
-
-                const selectEsp = document.getElementById("especialidad");
-                const espGuardada = (data.especialidad || "").trim();
-                if (espGuardada) {
-                    const coincide = Array.from(selectEsp.options).find(
-                        opt => opt.value.toLowerCase() === espGuardada.toLowerCase()
-                    );
-                    if (coincide) {
-                        selectEsp.value = coincide.value;
-                    } else {
-                        const optExtra = document.createElement("option");
-                        optExtra.value = espGuardada;
-                        optExtra.textContent = espGuardada;
-                        selectEsp.appendChild(optExtra);
-                        selectEsp.value = espGuardada;
-                    }
-                }
-
-                document.getElementById("semestre").value = String(data.semestre || "1");
-                document.getElementById("grupo").value = data.grupo || "A";
-                document.getElementById("turno").value = (data.turno || "MATUTINO").toUpperCase();
-                if (data.tipoSangre) {
-                    document.getElementById("tipoSangre").value = data.tipoSangre.toUpperCase();
-                }
-                document.getElementById("curp").value = data.curp || "";
-                document.getElementById("nss").value = data.nss || "";
-                document.getElementById("tipoEmision").value = data.tipoEmision || (data.esReposicion ? "Reposición" : "Original");
-                document.getElementById("vigenciaCredencial").value = data.vigenciaCredencial || "Vigente";
-                document.getElementById("estatusCredencial").value = data.estatusCredencial || "Pendiente";
-
-                if (data.fotoBase64) {
-                    fotoActualBase64 = data.fotoBase64;
-                    mostrarPrevisualizacionFoto(fotoActualBase64);
-                }
-
-                if (data.firmaBase64 && typeof window.cargarFirmaExistente === "function") {
-                    window.cargarFirmaExistente(data.firmaBase64);
-                }
-            } catch (error) {
-                console.error("Error al cargar alumno:", error);
-                mostrarAlerta("Ocurrió un error al consultar los datos del alumno.");
-            }
+                reader.onerror = reject;
+                reader.readAsDataURL(archivo);
+            });
         }
 
-        document.getElementById("formEstudiante").addEventListener("submit", async (e) => {
-            e.preventDefault();
-
-            const especialidadSeleccionada = document.getElementById("especialidad").value.trim();
-            const turnoSeleccionado = document.getElementById("turno").value.trim().toUpperCase();
-            const sangreSeleccionada = document.getElementById("tipoSangre").value.trim().toUpperCase();
-
-            if (!especialidadSeleccionada) {
-                mostrarAlerta("Por favor selecciona una especialidad antes de guardar.");
-                return;
-            }
-
-            if (!sangreSeleccionada) {
-                mostrarAlerta("Por favor selecciona el tipo de sangre del estudiante antes de guardar.");
-                return;
-            }
-
-            const btnGuardar = document.getElementById("btnGuardarEstudiante");
-            btnGuardar.disabled = true;
-            btnGuardar.innerText = "Guardando...";
-
-            const tipoEmision = document.getElementById("tipoEmision").value;
-            const firmaBase64 = typeof window.obtenerFirmaBase64 === "function" ? window.obtenerFirmaBase64() : "";
-
-            const payload = {
-                nombreCompleto: document.getElementById("nombreCompleto").value.trim().toUpperCase(),
-                matricula: document.getElementById("matricula").value.trim().toUpperCase(),
-                especialidad: especialidadSeleccionada.toUpperCase(),
-                semestre: document.getElementById("semestre").value,
-                grupo: document.getElementById("grupo").value.trim().toUpperCase(),
-                turno: turnoSeleccionado,
-                tipoSangre: sangreSeleccionada,
-                curp: document.getElementById("curp").value.trim().toUpperCase(),
-                nss: document.getElementById("nss").value.trim(),
-                tipoEmision,
-                esReposicion: tipoEmision === "Reposición",
-                vigenciaCredencial: document.getElementById("vigenciaCredencial").value,
-                estatusCredencial: document.getElementById("estatusCredencial").value,
-                fotoBase64: fotoActualBase64,
-                firmaBase64,
-                actualizadoPor: sesionActiva,
-                actualizadoEn: new Date().toISOString()
-            };
-
+        document.getElementById("inputFoto").addEventListener("change", async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
             try {
-                if (alumnoId) {
-                    await updateDoc(doc(db, "estudiantes_credenciales", alumnoId), payload);
-                    mostrarAlerta("¡Registro actualizado correctamente en el padrón!", () => {
-                        window.location.href = "index.html";
-                    });
-                } else {
-                    payload.creadoPor = sesionActiva;
-                    payload.creadoEn = new Date().toISOString();
-                    await addDoc(collection(db, "estudiantes_credenciales"), payload);
-                    mostrarAlerta("¡Estudiante registrado correctamente en el padrón!", () => {
-                        window.location.href = "index.html";
-                    });
-                }
-            } catch (error) {
-                console.error("Error al guardar:", error);
-                mostrarAlerta("No se pudo guardar el registro en Firestore. Revisa tu conexión o permisos.");
-                btnGuardar.disabled = false;
-                btnGuardar.innerText = alumnoId ? "🔄 Actualizar Registro" : "💾 Guardar en el Padrón";
+                fotoComprimidaBase64 = await comprimirFotografia(file);
+                const kb = Math.round((fotoComprimidaBase64.length * 3) / 4 / 1024);
+                document.getElementById("previewFoto").src = fotoComprimidaBase64;
+                document.getElementById("pesoFotoInfo").innerText = `Peso optimizado: ${kb} KB (320×380 px)`;
+                document.getElementById("previewFotoBox").classList.remove("hidden");
+            } catch (err) {
+                alert("No se pudo procesar la fotografía. Intenta con otra imagen.");
             }
         });
 
-        cargarDatosEdicion();
+        // 2. LIENZO DE FIRMA TÁCTIL
+        const canvas = document.getElementById("canvasFirma");
+        const ctx = canvas.getContext("2d");
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        let dibujando = false;
+
+        function obtenerPosicion(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function iniciarTrazo(evt) {
+            dibujando = true;
+            firmaRealizada = true;
+            const pos = obtenerPosicion(evt);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        }
+
+        function moverTrazo(evt) {
+            if (!dibujando) return;
+            evt.preventDefault();
+            const pos = obtenerPosicion(evt);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        }
+
+        function terminarTrazo() {
+            dibujando = false;
+        }
+
+        canvas.addEventListener("mousedown", iniciarTrazo);
+        canvas.addEventListener("mousemove", moverTrazo);
+        window.addEventListener("mouseup", terminarTrazo);
+        canvas.addEventListener("touchstart", iniciarTrazo, { passive: false });
+        canvas.addEventListener("touchmove", moverTrazo, { passive: false });
+        canvas.addEventListener("touchend", terminarTrazo);
+
+        document.getElementById("btnLimpiarFirma").addEventListener("click", () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            firmaRealizada = false;
+        });
+
+        // 3. VERIFICACIÓN ANTIDUPLICADOS Y ENVÍO A SOLICITUDES
+        document.getElementById("formRegistroAlumno").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const nombreCompleto = document.getElementById("nombreCompleto").value.trim().toUpperCase();
+            const matricula = document.getElementById("matricula").value.trim();
+            const curp = document.getElementById("curp").value.trim().toUpperCase();
+            const especialidad = document.getElementById("especialidad").value.trim().toUpperCase();
+            const semestre = parseInt(document.getElementById("semestre").value, 10);
+            const grupo = document.getElementById("grupo").value.trim().toUpperCase();
+            const tipoSangre = document.getElementById("tipoSangre").value.trim().toUpperCase();
+            const turno = document.getElementById("turno").value.trim().toUpperCase();
+
+            if (!fotoComprimidaBase64) {
+                alert("Por favor selecciona tu fotografía.");
+                return;
+            }
+            if (!firmaRealizada) {
+                alert("Por favor dibuja tu firma dentro del recuadro blanco.");
+                return;
+            }
+
+            const btn = document.getElementById("btnEnviarSolicitud");
+            btn.disabled = true;
+            btn.innerText = "Verificando y enviando...";
+
+            try {
+                // Revisar duplicados en padrón oficial y en solicitudes pendientes
+                const [snapPadronMat, snapPadronCurp, snapSolMat, snapSolCurp] = await Promise.all([
+                    getDocs(query(collection(db, "estudiantes_credenciales"), where("matricula", "==", matricula))),
+                    getDocs(query(collection(db, "estudiantes_credenciales"), where("curp", "==", curp))),
+                    getDocs(query(collection(db, "solicitudes_credenciales"), where("matricula", "==", matricula), where("estado", "==", "pendiente"))),
+                    getDocs(query(collection(db, "solicitudes_credenciales"), where("curp", "==", curp), where("estado", "==", "pendiente")))
+                ]);
+
+                if (!snapPadronMat.empty || !snapPadronCurp.empty) {
+                    alert("Esta matrícula o CURP ya se encuentra registrada en el padrón oficial de credenciales.");
+                    btn.disabled = false;
+                    btn.innerText = "📤 Enviar Datos para Credencial";
+                    return;
+                }
+
+                if (!snapSolMat.empty || !snapSolCurp.empty) {
+                    alert("Ya existe una solicitud pendiente con esta matrícula o CURP. Espera a que sea validada.");
+                    btn.disabled = false;
+                    btn.innerText = "📤 Enviar Datos para Credencial";
+                    return;
+                }
+
+                const firmaBase64 = canvas.toDataURL("image/png");
+
+                await addDoc(collection(db, "solicitudes_credenciales"), {
+                    nombreCompleto,
+                    matricula,
+                    curp,
+                    especialidad,
+                    semestre,
+                    grupo,
+                    tipoSangre,
+                    turno,
+                    fotoBase64: fotoComprimidaBase64,
+                    firmaBase64,
+                    estado: "pendiente",
+                    fechaSolicitud: serverTimestamp()
+                });
+
+                document.getElementById("formRegistroAlumno").classList.add("hidden");
+                document.getElementById("mensajeExito").classList.remove("hidden");
+            } catch (error) {
+                console.error("Error al enviar solicitud:", error);
+                alert("Ocurrió un error al enviar tus datos. Verifica tu conexión.");
+                btn.disabled = false;
+                btn.innerText = "📤 Enviar Datos para Credencial";
+            }
+        });
     </script>
 </body>
 </html>
