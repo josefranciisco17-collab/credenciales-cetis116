@@ -735,7 +735,8 @@
                 }
             } catch (error) {
                 console.error("Error al cargar solicitudes de alumnos:", error);
-                grid.innerHTML = `<p class="text-xs text-rose-400 col-span-full">No se pudieron cargar las solicitudes pendientes.</p>`;
+                const detalle = error?.code || error?.message || "Error de conexión o permisos";
+                grid.innerHTML = `<p class="text-xs text-rose-400 col-span-full">No se pudieron cargar las solicitudes pendientes (${escaparHtml(detalle)}).</p>`;
             }
         }
 
@@ -747,7 +748,6 @@
             const curpLimpia = (sol.curp || "").trim().toUpperCase();
 
             try {
-                // Verificación antiduplicados en estudiantes_credenciales
                 const consultas = [];
                 if (matLimpia) {
                     consultas.push(getDocs(query(collection(db, "estudiantes_credenciales"), where("matricula", "==", matLimpia))));
