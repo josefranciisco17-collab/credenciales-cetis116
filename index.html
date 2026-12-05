@@ -219,16 +219,13 @@
         </div>
     </section>
 
-    <!-- PANEL DE ACCIONES, RESPALDO Y EXPORTACIÓN -->
+    <!-- PANEL DE ACCIONES Y EXPORTACIÓN -->
     <div class="w-full max-w-6xl bg-white rounded-2xl app-card-shadow p-4 mb-4 border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-3">
         <div class="text-center md:text-left">
             <h2 class="text-sm font-black text-slate-900 uppercase tracking-tight">Directorio de Estudiantes • C.C.T. 12DCT0007F</h2>
             <p class="text-[11px] text-slate-500">Semáforo: <span class="font-bold text-slate-600">Gris (1°-2°)</span> • <span class="font-bold text-blue-600">Azul (3°-4°)</span> • <span class="font-bold text-[#4a0e1e]">Guinda (5°-6°)</span> • Atajo: <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-[10px] font-mono">/</kbd> o <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-[10px] font-mono">Ctrl+K</kbd></p>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto flex-wrap justify-center">
-            <button onclick="window.respaldarJSON()" class="bg-slate-800 hover:bg-slate-900 text-amber-300 font-extrabold px-3 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
-                <span>💾</span> Respaldo JSON
-            </button>
             <button onclick="window.exportarCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold px-3.5 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
                 <span>📊</span> Exportar Excel
             </button>
@@ -1269,7 +1266,7 @@
 
             const totalBorrar = padronCompleto.length;
             mostrarAlerta(
-                `⚠️ ATENCIÓN: Vas a eliminar TODAS las ${totalBorrar} credencial(es) del padrón.\n\nSe recomienda descargar un "Respaldo JSON" antes de continuar. ¿Deseas borrar todo?`,
+                `⚠️ ATENCIÓN: Vas a eliminar TODAS las ${totalBorrar} credencial(es) del padrón. ¿Deseas borrar todo?`,
                 async () => {
                     try {
                         const snapshot = await getDocs(collection(db, "estudiantes_credenciales"));
@@ -1395,29 +1392,6 @@
                 </div>
             `;
             document.getElementById('previewModal').style.display = 'flex';
-        }
-
-        window.respaldarJSON = function() {
-            if (padronCompleto.length === 0) {
-                mostrarAlerta("No hay registros en el padrón para respaldar.");
-                return;
-            }
-            const respaldo = {
-                plantel: "CETis No. 116 - Antonia Nava de Catalán",
-                cct: "12DCT0007F",
-                generadoEn: new Date().toISOString(),
-                generadoPor: sesionActiva,
-                totalRegistros: padronCompleto.length,
-                registros: padronCompleto
-            };
-            const blob = new Blob([JSON.stringify(respaldo, null, 2)], { type: "application/json;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            const fecha = new Date().toISOString().slice(0, 10);
-            a.href = url;
-            a.download = `Respaldo_Padron_CETis116_${fecha}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
         }
 
         window.exportarCSV = function() {
