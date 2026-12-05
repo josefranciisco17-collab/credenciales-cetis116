@@ -39,12 +39,15 @@
         }
         canvas#canvasFirma {
             touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
             background: #ffffff;
             border-radius: 10px;
             border: 2px dashed #94a3b8;
             width: 100%;
-            height: 130px;
+            height: 140px;
             display: block;
+            cursor: crosshair;
         }
     </style>
 </head>
@@ -195,11 +198,91 @@
         </div>
     </div>
 
+    <!-- Script independiente para el lienzo de firma (no depende de Firebase ni módulos) -->
+    <script>
+        (function () {
+            const canvasFirma = document.getElementById("canvasFirma");
+            const ctxFirma = canvasFirma.getContext("2d");
+            const btnLimpiar = document.getElementById("btnLimpiarFirma");
+
+            let dibujando = false;
+            window.firmaRealizada = false;
+
+            function configurarEstilo() {
+                ctxFirma.strokeStyle = "#0f172a";
+                ctxFirma.lineWidth = 3;
+                ctxFirma.lineCap = "round";
+                ctxFirma.lineJoin = "round";
+            }
+
+            configurarEstilo();
+
+            function obtenerCoordenadas(evt) {
+                const rect = canvasFirma.getBoundingClientRect();
+                const origen = (evt.touches && evt.touches[0])
+                    || (evt.changedTouches && evt.changedTouches[0])
+                    || evt;
+                const scaleX = canvasFirma.width / (rect.width || 1);
+                const scaleY = canvasFirma.height / (rect.height || 1);
+                return {
+                    x: (origen.clientX - rect.left) * scaleX,
+                    y: (origen.clientY - rect.top) * scaleY
+                };
+            }
+
+            function iniciarTrazo(evt) {
+                evt.preventDefault();
+                configurarEstilo();
+                dibujando = true;
+                window.firmaRealizada = true;
+                const pos = obtenerCoordenadas(evt);
+                ctxFirma.beginPath();
+                ctxFirma.moveTo(pos.x, pos.y);
+                ctxFirma.lineTo(pos.x + 0.5, pos.y + 0.5);
+                ctxFirma.stroke();
+            }
+
+            function moverTrazo(evt) {
+                if (!dibujando) return;
+                evt.preventDefault();
+                const pos = obtenerCoordenadas(evt);
+                ctxFirma.lineTo(pos.x, pos.y);
+                ctxFirma.stroke();
+            }
+
+            function terminarTrazo() {
+                dibujando = false;
+            }
+
+            if (window.PointerEvent) {
+                canvasFirma.addEventListener("pointerdown", iniciarTrazo, { passive: false });
+                canvasFirma.addEventListener("pointermove", moverTrazo, { passive: false });
+                window.addEventListener("pointerup", terminarTrazo);
+                window.addEventListener("pointercancel", terminarTrazo);
+            } else {
+                canvasFirma.addEventListener("touchstart", iniciarTrazo, { passive: false });
+                canvasFirma.addEventListener("touchmove", moverTrazo, { passive: false });
+                window.addEventListener("touchend", terminarTrazo);
+                window.addEventListener("touchcancel", terminarTrazo);
+                canvasFirma.addEventListener("mousedown", iniciarTrazo);
+                window.addEventListener("mousemove", moverTrazo);
+                window.addEventListener("mouseup", terminarTrazo);
+            }
+
+            if (btnLimpiar) {
+                btnLimpiar.addEventListener("click", () => {
+                    ctxFirma.clearRect(0, 0, canvasFirma.width, canvasFirma.height);
+                    window.firmaRealizada = false;
+                });
+            }
+        })();
+    </script>
+
+    <!-- Módulo de compresión de foto, validación y envío a Firestore -->
     <script type="module">
         import { db, collection, addDoc, getDocs, query, where, serverTimestamp } from "./firebase-config.js";
 
         let fotoComprimidaBase64 = "";
-        let firmaRealizada = false;
 
         // 1. COMPRESIÓN AUTOMÁTICA DE FOTOGRAFÍA (320x380px JPEG 72% -> ~22 KB)
         function comprimirFotografia(archivo) {
@@ -250,61 +333,7 @@
             }
         });
 
-        // 2. LIENZO DE FIRMA TÁCTIL
-        const canvas = document.getElementById("canvasFirma");
-        const ctx = canvas.getContext("2d");
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-
-        let dibujando = false;
-
-        function obtenerPosicion(evt) {
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
-            return {
-                x: (clientX - rect.left) * scaleX,
-                y: (clientY - rect.top) * scaleY
-            };
-        }
-
-        function iniciarTrazo(evt) {
-            dibujando = true;
-            firmaRealizada = true;
-            const pos = obtenerPosicion(evt);
-            ctx.beginPath();
-            ctx.moveTo(pos.x, pos.y);
-        }
-
-        function moverTrazo(evt) {
-            if (!dibujando) return;
-            evt.preventDefault();
-            const pos = obtenerPosicion(evt);
-            ctx.lineTo(pos.x, pos.y);
-            ctx.stroke();
-        }
-
-        function terminarTrazo() {
-            dibujando = false;
-        }
-
-        canvas.addEventListener("mousedown", iniciarTrazo);
-        canvas.addEventListener("mousemove", moverTrazo);
-        window.addEventListener("mouseup", terminarTrazo);
-        canvas.addEventListener("touchstart", iniciarTrazo, { passive: false });
-        canvas.addEventListener("touchmove", moverTrazo, { passive: false });
-        canvas.addEventListener("touchend", terminarTrazo);
-
-        document.getElementById("btnLimpiarFirma").addEventListener("click", () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            firmaRealizada = false;
-        });
-
-        // 3. VERIFICACIÓN ANTIDUPLICADOS Y ENVÍO A SOLICITUDES
+        // 2. VERIFICACIÓN ANTIDUPLICADOS Y ENVÍO A SOLICITUDES
         document.getElementById("formRegistroAlumno").addEventListener("submit", async (e) => {
             e.preventDefault();
 
@@ -321,7 +350,7 @@
                 alert("Por favor selecciona tu fotografía.");
                 return;
             }
-            if (!firmaRealizada) {
+            if (!window.firmaRealizada) {
                 alert("Por favor dibuja tu firma dentro del recuadro blanco.");
                 return;
             }
@@ -331,7 +360,6 @@
             btn.innerText = "Verificando y enviando...";
 
             try {
-                // Revisar duplicados en padrón oficial y en solicitudes pendientes
                 const [snapPadronMat, snapPadronCurp, snapSolMat, snapSolCurp] = await Promise.all([
                     getDocs(query(collection(db, "estudiantes_credenciales"), where("matricula", "==", matricula))),
                     getDocs(query(collection(db, "estudiantes_credenciales"), where("curp", "==", curp))),
@@ -353,7 +381,7 @@
                     return;
                 }
 
-                const firmaBase64 = canvas.toDataURL("image/png");
+                const firmaBase64 = document.getElementById("canvasFirma").toDataURL("image/png");
 
                 await addDoc(collection(db, "solicitudes_credenciales"), {
                     nombreCompleto,
