@@ -120,16 +120,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase text-amber-300 mb-1">Grupo *</label>
-                        <select id="grupo" required class="input-inst">
-                            <option value="A">A</option>
-                            <option value="B">B</option>
-                            <option value="C">C</option>
-                            <option value="D">D</option>
-                            <option value="E">E</option>
-                            <option value="F">F</option>
-                            <option value="G">G</option>
-                            <option value="H">H</option>
-                        </select>
+                        <select id="grupo" required class="input-inst"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase text-amber-300 mb-1">Tipo Sangre *</label>
@@ -203,9 +194,59 @@
         </div>
     </div>
 
-    <!-- Script independiente para el lienzo de firma -->
+    <!-- Script independiente para grupos por semestre y lienzo de firma -->
     <script>
         (function () {
+            const selectSemestre = document.getElementById("semestre");
+            const selectGrupo = document.getElementById("grupo");
+
+            function construirLetrasHasta(letraFinal) {
+                const inicio = "A".charCodeAt(0);
+                const fin = letraFinal.charCodeAt(0);
+                const letras = [];
+                for (let code = inicio; code <= fin; code++) {
+                    const letra = String.fromCharCode(code);
+                    if (letra !== "J") {
+                        letras.push(letra);
+                    }
+                }
+                return letras;
+            }
+
+            window.actualizarGruposPorSemestre = function (grupoPreferido = "") {
+                if (!selectSemestre || !selectGrupo) return;
+                const sem = Number(selectSemestre.value || 1);
+                let letraLimite = "P";
+                if (sem === 3 || sem === 4) {
+                    letraLimite = "Q";
+                } else if (sem === 5 || sem === 6) {
+                    letraLimite = "W";
+                }
+
+                const anteriores = grupoPreferido || selectGrupo.value;
+                const gruposValidos = construirLetrasHasta(letraLimite);
+                selectGrupo.innerHTML = "";
+                gruposValidos.forEach((letra) => {
+                    const opt = document.createElement("option");
+                    opt.value = letra;
+                    opt.textContent = letra;
+                    selectGrupo.appendChild(opt);
+                });
+
+                if (gruposValidos.includes(anteriores)) {
+                    selectGrupo.value = anteriores;
+                } else {
+                    selectGrupo.value = gruposValidos[0] || "A";
+                }
+            };
+
+            if (selectSemestre) {
+                selectSemestre.addEventListener("change", () => {
+                    window.actualizarGruposPorSemestre();
+                });
+            }
+            window.actualizarGruposPorSemestre();
+
             const canvasFirma = document.getElementById("canvasFirma");
             const ctxFirma = canvasFirma.getContext("2d");
             const btnLimpiar = document.getElementById("btnLimpiarFirma");
@@ -363,6 +404,7 @@
         document.getElementById("btnNuevoRegistro").addEventListener("click", () => {
             ocultarAviso();
             document.getElementById("formRegistroAlumno").reset();
+            window.actualizarGruposPorSemestre();
             fotoComprimidaBase64 = "";
             document.getElementById("previewFotoBox").classList.add("hidden");
             const c = document.getElementById("canvasFirma");
