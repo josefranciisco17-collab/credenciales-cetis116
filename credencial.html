@@ -6,6 +6,7 @@
     <title>Credencial Oficial - CETis No. 116</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -37,11 +38,93 @@
             border-radius: 2.5mm;
             box-shadow: 0 12px 30px rgba(0,0,0,0.6);
             border: 0.3mm solid #c59b4d;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .cr80-card img {
+            pointer-events: none;
+            -webkit-user-drag: none;
+        }
+
+        /* Capa anti-edición IA / micro-trama */
+        .capa-seguridad-virtual {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .trama-diagonal {
+            position: absolute;
+            inset: -40%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5mm;
+            transform: rotate(-24deg);
+            align-content: center;
+            opacity: 0.085;
+        }
+
+        .trama-item {
+            font-family: monospace;
+            font-size: 4.3pt;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .sello-borde-virtual {
+            position: absolute;
+            bottom: 5.1mm;
+            right: 1.4mm;
+            z-index: 5;
+            background: rgba(15, 23, 42, 0.82);
+            color: #fcd34d;
+            border: 0.2mm solid #c59b4d;
+            border-radius: 0.8mm;
+            padding: 0.15mm 1mm;
+            font-family: monospace;
+            font-size: 3.6pt;
+            font-weight: 800;
+            letter-spacing: 0.25px;
+            pointer-events: none;
+        }
+
+        .reloj-vivo-virtual {
+            display: none;
+            position: absolute;
+            top: 14.1mm;
+            right: 2.2mm;
+            z-index: 6;
+            background: rgba(15, 23, 42, 0.86);
+            color: #fef08a;
+            border: 0.2mm solid rgba(251, 191, 36, 0.7);
+            border-radius: 0.8mm;
+            padding: 0.15mm 1mm;
+            font-family: monospace;
+            font-size: 3.8pt;
+            font-weight: 800;
+            pointer-events: none;
+        }
+
+        body.modo-virtual-activo .reloj-vivo-virtual {
+            display: block;
         }
 
         .btn-gold {
             background: linear-gradient(135deg, #d4b26f 0%, #c59b4d 100%);
             color: #1a1205;
+        }
+
+        .btn-virtual-png {
+            background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+            color: #ecfdf5;
+            border: 1px solid #34d399;
         }
 
         .btn-dos-caras {
@@ -70,7 +153,8 @@
         /* Contenedores de impresión múltiple */
         #hojasDosCaras,
         #hojaFoto4R,
-        #hojasOpalina2Caras {
+        #hojasOpalina2Caras,
+        #bufferReversoVirtual {
             display: none;
         }
 
@@ -323,18 +407,21 @@
 <body class="modo-simple">
 
     <!-- Barra de Navegación -->
-    <div class="no-print" style="width: 54mm; display: flex; justify-content: space-between; margin-bottom: 12px;">
+    <div class="no-print" style="width: 54mm; display: flex; justify-content: space-between; gap: 6px; margin-bottom: 12px;">
         <a href="index.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
             ⬅ Padrón
         </a>
+        <button id="btnToggleVistaVirtual" type="button" onclick="window.alternarVistaVirtual()" style="font-size: 10px; background: #064e3b; color: #a7f3d0; border: 1px solid rgba(52,211,153,0.45); padding: 6px 8px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+            📱 Virtual
+        </button>
         <a id="linkReverso" href="reverso.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
-            Ver Reverso ➡
+            Reverso ➡
         </a>
     </div>
 
-    <!-- ÁREA DE IMPRESIÓN -->
+    <!-- ÁREA DE IMPRESIÓN / CREDENCIAL VIRTUAL -->
     <div id="areaImpresion">
-        <div class="cr80-card">
+        <div id="tarjetaPrincipal" class="cr80-card">
 
             <!-- 1. DISEÑO DE FONDO REAL (SVG + MARCA DE AGUA) -->
             <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
@@ -461,10 +548,20 @@
                 </div>
 
             </div>
+
+            <!-- 3. CAPA ANTI-EDICIÓN IA / MARCA DE AGUA DIGITAL -->
+            <div class="capa-seguridad-virtual" aria-hidden="true">
+                <div id="tramaSeguridadFrente" class="trama-diagonal"></div>
+                <div id="relojVivoFrente" class="reloj-vivo-virtual">00:00:00</div>
+                <div id="selloSeguridadFrente" class="sello-borde-virtual">116 • VIRTUAL</div>
+            </div>
         </div>
     </div>
 
-    <!-- Panel Inteligente y Botones de Impresión -->
+    <!-- Buffer oculto para generar reverso PNG si se desea -->
+    <div id="bufferReversoVirtual"></div>
+
+    <!-- Panel Inteligente y Botones de Impresión + PNG Virtual -->
     <div class="no-print" style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center; width: 66mm; max-width: 100%;">
         <div id="infoImpresionInteligente" style="width: 100%; background: #0f172a; color: #e2e8f0; border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 8px 10px; font-size: 10px; line-height: 1.35;">
             <div style="font-weight: 900; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
@@ -474,6 +571,14 @@
                 Lote de hasta 6 credenciales seleccionadas sin repetir (3x2 por hoja).
             </div>
         </div>
+
+        <button id="btnDescargarPngFrente" type="button" onclick="window.descargarCredencialPng('frente')" class="btn-virtual-png" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+            📥 Descargar Credencial Virtual PNG (Frente)
+        </button>
+
+        <button id="btnDescargarPngAmbos" type="button" onclick="window.descargarCredencialPng('ambos')" style="width: 100%; font-weight: 900; padding: 9px 12px; border-radius: 12px; background: #134e4a; color: #ccfbf1; border: 1px solid #2dd4bf; cursor: pointer; font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px; box-shadow: 0 8px 16px rgba(0,0,0,0.35);">
+            🪪 Descargar PNG Frente + Reverso
+        </button>
 
         <button id="btnSimple" type="button" onclick="window.imprimirSimple()" class="btn-gold" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; border: none; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
             🖨️ Imprimir Anverso Vertical
@@ -511,6 +616,61 @@
         const STORAGE_MODO_KEY = "cetis116_ultimo_modo_impresion";
         const STORAGE_OPALINA_KEY = "cetis116_medida_opalina";
         const STORAGE_LOTE_SELECCIONADOS_KEY = "cetis116_lote_seleccionados_ids";
+
+        let alumnoActualData = null;
+        let alumnoActualId = "";
+
+        document.addEventListener("contextmenu", (e) => {
+            if (e.target.closest("#areaImpresion")) {
+                e.preventDefault();
+            }
+        });
+
+        function actualizarRelojVirtual() {
+            const el = document.getElementById("relojVivoFrente");
+            if (!el) return;
+            const ahora = new Date();
+            el.textContent = ahora.toLocaleTimeString("es-MX", { hour12: false });
+        }
+
+        setInterval(actualizarRelojVirtual, 1000);
+        actualizarRelojVirtual();
+
+        window.alternarVistaVirtual = function() {
+            document.body.classList.toggle("modo-virtual-activo");
+            const activa = document.body.classList.contains("modo-virtual-activo");
+            actualizarGuiaImpresion(
+                activa
+                    ? "Modo Virtual activo: muestra reloj en vivo y micro-trama; descarga el PNG con sello de emisión."
+                    : "Lote de hasta 6 credenciales seleccionadas sin repetir (3x2 por hoja)."
+            );
+        };
+
+        function generarCodigoSeguridad(id, matricula) {
+            const base = `${id || "0"}|${matricula || "0"}|12DCT0007F`;
+            let hash = 2166136261;
+            for (let i = 0; i < base.length; i++) {
+                hash ^= base.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return (hash >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 6);
+        }
+
+        function poblarCapaSeguridad(matricula, id) {
+            const tramaEl = document.getElementById("tramaSeguridadFrente");
+            const selloEl = document.getElementById("selloSeguridadFrente");
+            const codigo = generarCodigoSeguridad(id, matricula);
+            const etiqueta = `${matricula || "CETIS116"} • 12DCT0007F • ${codigo}`;
+
+            if (tramaEl) {
+                tramaEl.innerHTML = Array.from({ length: 24 }, () =>
+                    `<div class="trama-item">${escaparHtml(etiqueta)}</div>`
+                ).join("");
+            }
+            if (selloEl) {
+                selloEl.textContent = `116 • ${codigo}`;
+            }
+        }
 
         function escaparHtml(texto) {
             return String(texto || "")
@@ -897,8 +1057,8 @@
             return lote.length > 0 ? lote : [{ id: idPrincipal, data: dataPrincipal }];
         }
 
-        async function esperarImagenesListas() {
-            const imgs = Array.from(document.querySelectorAll("img"));
+        async function esperarImagenesListas(rootEl = document) {
+            const imgs = Array.from(rootEl.querySelectorAll("img"));
             await Promise.all(imgs.map(img => {
                 if (!img.src || img.complete) return Promise.resolve();
                 return new Promise(resolve => {
@@ -907,6 +1067,113 @@
                 });
             }));
         }
+
+        function estamparMetadatosPng(canvas, data, id, ladoTexto) {
+            const ahora = new Date();
+            const fechaStr = ahora.toLocaleDateString("es-MX");
+            const horaStr = ahora.toLocaleTimeString("es-MX", { hour12: false });
+            const codigo = generarCodigoSeguridad(id, data?.matricula);
+            const pieExtra = `CETIS 116 • ${ladoTexto} • ${fechaStr} ${horaStr} • FOLIO:${codigo}`;
+
+            const out = document.createElement("canvas");
+            const margenInferior = 26;
+            out.width = canvas.width;
+            out.height = canvas.height + margenInferior;
+
+            const ctx = out.getContext("2d");
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(0, 0, out.width, out.height);
+            ctx.drawImage(canvas, 0, 0);
+
+            ctx.fillStyle = "#fcd34d";
+            ctx.font = "bold 11px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(pieExtra, out.width / 2, canvas.height + margenInferior / 2);
+
+            return out;
+        }
+
+        window.descargarCredencialPng = async function(modoDescarga = "frente") {
+            if (!alumnoActualData || !alumnoActualId) {
+                actualizarGuiaImpresion("Espera a que cargue la credencial del alumno antes de descargar PNG.");
+                return;
+            }
+
+            if (typeof html2canvas !== "function") {
+                actualizarGuiaImpresion("No se cargó la librería de exportación PNG. Revisa tu conexión.");
+                return;
+            }
+
+            const btnFrente = document.getElementById("btnDescargarPngFrente");
+            const btnAmbos = document.getElementById("btnDescargarPngAmbos");
+            if (btnFrente) btnFrente.disabled = true;
+            if (btnAmbos) btnAmbos.disabled = true;
+
+            try {
+                actualizarGuiaImpresion("Generando PNG protegido con sello y micro-trama...");
+                poblarCapaSeguridad(alumnoActualData.matricula, alumnoActualId);
+                await esperarImagenesListas(document.getElementById("tarjetaPrincipal"));
+
+                const canvasFrenteRaw = await html2canvas(document.getElementById("tarjetaPrincipal"), {
+                    scale: 3,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: "#fcfaf5"
+                });
+                const canvasFrente = estamparMetadatosPng(canvasFrenteRaw, alumnoActualData, alumnoActualId, "FRENTE");
+
+                let canvasFinal = canvasFrente;
+
+                if (modoDescarga === "ambos") {
+                    const buffer = document.getElementById("bufferReversoVirtual");
+                    buffer.style.display = "block";
+                    buffer.style.position = "fixed";
+                    buffer.style.left = "-9999px";
+                    buffer.innerHTML = crearReversoHtml(alumnoActualData, "qrBufferVirtualPng");
+                    renderizarQr("qrBufferVirtualPng", alumnoActualId);
+                    await esperarImagenesListas(buffer);
+
+                    const tarjetaReverso = buffer.querySelector(".cr80-card");
+                    const canvasReversoRaw = await html2canvas(tarjetaReverso, {
+                        scale: 3,
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: "#fcfaf5"
+                    });
+                    const canvasReverso = estamparMetadatosPng(canvasReversoRaw, alumnoActualData, alumnoActualId, "REVERSO");
+
+                    const combinada = document.createElement("canvas");
+                    const separador = 16;
+                    combinada.width = canvasFrente.width + separador + canvasReverso.width;
+                    combinada.height = Math.max(canvasFrente.height, canvasReverso.height);
+                    const cctx = combinada.getContext("2d");
+                    cctx.fillStyle = "#070b14";
+                    cctx.fillRect(0, 0, combinada.width, combinada.height);
+                    cctx.drawImage(canvasFrente, 0, 0);
+                    cctx.drawImage(canvasReverso, canvasFrente.width + separador, 0);
+
+                    buffer.innerHTML = "";
+                    buffer.style.display = "none";
+                    canvasFinal = combinada;
+                }
+
+                const matriculaLimpia = String(alumnoActualData.matricula || alumnoActualId).replace(/[^a-zA-Z0-9_-]/g, "");
+                const sufijo = modoDescarga === "ambos" ? "2caras" : "virtual";
+                const enlace = document.createElement("a");
+                enlace.download = `credencial_cetis116_${matriculaLimpia}_${sufijo}.png`;
+                enlace.href = canvasFinal.toDataURL("image/png");
+                enlace.click();
+
+                actualizarGuiaImpresion(`PNG descargado (${sufijo}) con folio y trama anti-alteración.`);
+            } catch (err) {
+                console.error("Error al generar PNG:", err);
+                actualizarGuiaImpresion("No se pudo generar el PNG. Verifica que las imágenes del plantel permitan lectura en canvas.");
+            } finally {
+                if (btnFrente) btnFrente.disabled = false;
+                if (btnAmbos) btnAmbos.disabled = false;
+            }
+        };
 
         async function prepararFormatosImpresion(data, alumnoId) {
             const loteUnico = await obtenerLoteSeisAlumnos(data, alumnoId);
@@ -1053,6 +1320,7 @@
                 return;
             }
 
+            alumnoActualId = alumnoId;
             document.getElementById('linkReverso').href = `reverso.html?id=${alumnoId}`;
 
             try {
@@ -1061,6 +1329,8 @@
 
                 if (docSnap.exists()) {
                     const data = docSnap.data();
+                    alumnoActualData = data;
+
                     document.getElementById('cardNombre').innerText = data.nombreCompleto || '';
                     document.getElementById('cardEspecialidad').innerText = data.especialidad || '';
 
@@ -1084,6 +1354,7 @@
                     headerEl.style.backgroundColor = colorSemestre;
                     footerEl.style.backgroundColor = colorSemestre;
 
+                    poblarCapaSeguridad(data.matricula, alumnoId);
                     await prepararFormatosImpresion(data, alumnoId);
                 } else {
                     alert("Estudiante no encontrado en Firebase.");
