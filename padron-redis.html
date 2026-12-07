@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Padrón REDI - CETis No. 116</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+    <!-- ENCABEZADO -->
+    <header class="bg-gradient-to-r from-[#4a0e1e] via-[#5c1226] to-[#3b0a17] border-b-2 border-[#c59b4d] shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <img src="logo116.png" alt="CETis 116" class="w-11 h-11 rounded-lg bg-white p-1 border border-[#c59b4d] object-contain">
+                <div>
+                    <div class="text-xs font-extrabold tracking-wider text-amber-300 uppercase">SEP • SEMS • DGETI</div>
+                    <h1 class="text-lg sm:text-xl font-black text-white tracking-tight">
+                        Padrón REDI — CETis No. 116
+                    </h1>
+                    <p class="text-xs text-rose-200 italic">"Antonia Nava de Catalán" • Validación de Matrículas Inscritas</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="index.html" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-bold transition">
+                    ⬅ Credenciales
+                </a>
+                <button id="btnExportarExcel" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow transition">
+                    📊 Exportar (.xlsx)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+        <!-- MÉTRICAS -->
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                <div class="text-[11px] font-bold uppercase text-slate-400">Total Registrados</div>
+                <div id="statTotal" class="text-2xl font-black text-amber-400 mt-1">0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                <div class="text-[11px] font-bold uppercase text-slate-400">Inscritos / Vigentes</div>
+                <div id="statVigentes" class="text-2xl font-black text-emerald-400 mt-1">0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                <div class="text-[11px] font-bold uppercase text-slate-400">Matutino / Vespertino</div>
+                <div id="statTurnos" class="text-lg font-black text-sky-300 mt-1">0 / 0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                <div class="text-[11px] font-bold uppercase text-slate-400">Especialidades</div>
+                <div id="statEspecialidades" class="text-2xl font-black text-rose-300 mt-1">0</div>
+            </div>
+        </section>
+
+        <!-- IMPORTAR REDI + ALTA/EDICIÓN INDIVIDUAL -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- IMPORTACIÓN MASIVA -->
+            <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 shadow-lg flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <h2 class="text-base font-black text-amber-300 uppercase tracking-wide">
+                            📥 Importar Listado REDI (Excel / CSV)
+                        </h2>
+                        <button id="btnDescargarPlantilla" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 font-semibold">
+                            Descargar Plantilla
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Selecciona el archivo REDI (<code class="text-amber-300">.xlsx</code>, <code class="text-amber-300">.xls</code> o <code class="text-amber-300">.csv</code>). Se detectan automáticamente No. de Control, Nombre, CURP, Especialidad, Semestre, Grupo, Turno y Estatus.
+                    </p>
+
+                    <label class="mt-4 flex flex-col items-center justify-center border-2 border-dashed border-amber-500/40 hover:border-amber-400 rounded-xl p-5 bg-slate-950/60 cursor-pointer transition">
+                        <span class="text-2xl mb-1">📂</span>
+                        <span class="text-xs font-bold text-amber-200">Elegir archivo REDI</span>
+                        <span id="nombreArchivoSel" class="text-[11px] text-slate-400 mt-1">Ningún archivo seleccionado</span>
+                        <input id="inputArchivoRedi" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+                    </label>
+                </div>
+
+                <div id="panelPreviewImport" class="hidden space-y-3 bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-300">Matrículas válidas detectadas:</span>
+                        <span id="contadorDetectados" class="font-black text-emerald-400 text-sm">0</span>
+                    </div>
+                    <div id="muestraPreview" class="text-[11px] text-slate-400 max-h-24 overflow-y-auto space-y-1 font-mono"></div>
+                    <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                        <div id="barraProgresoImport" class="bg-amber-400 h-2 transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                    <button id="btnConfirmarImportacion" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs uppercase tracking-wide shadow">
+                        🚀 Sincronizar con Firebase
+                    </button>
+                </div>
+            </div>
+
+            <!-- ALTA / EDICIÓN INDIVIDUAL -->
+            <form id="formMatriculaIndividual" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-black text-white uppercase tracking-wide">
+                        ✍️ Alta / Edición Individual
+                    </h2>
+                    <button id="btnLimpiarForm" type="button" class="text-[11px] text-slate-400 hover:text-white underline">
+                        Limpiar
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">No. de Control *</label>
+                        <input id="inpMatricula" type="text" required maxlength="18" placeholder="24312061160658" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-amber-300 focus:border-amber-400 outline-none uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">CURP *</label>
+                        <input id="inpCurp" type="text" required maxlength="18" placeholder="ROJM091113MGRBLYA0" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white focus:border-amber-400 outline-none uppercase">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Nombre Completo *</label>
+                    <input id="inpNombre" type="text" required placeholder="MAYTE ALEXANDRA ROBLES JULIAN" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-amber-400 outline-none uppercase">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Especialidad *</label>
+                        <input id="inpEspecialidad" type="text" list="listaEspecialidadesCetis" required placeholder="LABORATORISTA CLINICO" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-amber-400 outline-none uppercase">
+                        <datalist id="listaEspecialidadesCetis">
+                            <option value="LABORATORISTA CLINICO">
+                            <option value="PROGRAMACION">
+                            <option value="CONTABILIDAD">
+                            <option value="ADMINISTRACION DE RECURSOS HUMANOS">
+                            <option value="ELECTRONICA">
+                            <option value="ELECTRICIDAD">
+                            <option value="SOPORTE Y MANTENIMIENTO DE EQUIPO DE COMPUTO">
+                            <option value="CONSTRUCCION">
+                        </datalist>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Sem.</label>
+                            <select id="inpSemestre" class="w-full px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none">
+                                <option value="1">1°</option>
+                                <option value="2">2°</option>
+                                <option value="3">3°</option>
+                                <option value="4">4°</option>
+                                <option value="5">5°</option>
+                                <option value="6">6°</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Grupo</label>
+                            <input id="inpGrupo" type="text" maxlength="2" value="A" class="w-full px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-center font-bold text-white uppercase outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Turno</label>
+                            <select id="inpTurno" class="w-full px-1.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+                                <option value="MATUTINO">MAT</option>
+                                <option value="VESPERTINO">VESP</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Generación</label>
+                        <input id="inpGeneracion" type="text" placeholder="2024 - 2027" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Estatus REDI</label>
+                        <select id="inpEstatus" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+                            <option value="INSCRITO">INSCRITO</option>
+                            <option value="REINSCRITO">REINSCRITO</option>
+                            <option value="BAJA TEMPORAL">BAJA TEMPORAL</option>
+                            <option value="BAJA DEFINITIVA">BAJA DEFINITIVA</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-[#4a0e1e] hover:bg-[#641429] border border-[#c59b4d] text-amber-300 font-black text-xs uppercase tracking-wider shadow transition">
+                    💾 Guardar en Padrón REDI
+                </button>
+            </form>
+        </section>
+
+        <!-- BUSCADOR Y TABLA -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex-1">
+                    <input id="buscadorRedi" type="text" placeholder="🔍 Buscar por No. Control, Nombre, CURP o Especialidad..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-amber-400 outline-none">
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <select id="filtroSemestre" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 outline-none">
+                        <option value="">Todos los semestres</option>
+                        <option value="1">1° Semestre</option>
+                        <option value="2">2° Semestre</option>
+                        <option value="3">3° Semestre</option>
+                        <option value="4">4° Semestre</option>
+                        <option value="5">5° Semestre</option>
+                        <option value="6">6° Semestre</option>
+                    </select>
+                    <select id="filtroTurno" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 outline-none">
+                        <option value="">Todos los turnos</option>
+                        <option value="MATUTINO">Matutino</option>
+                        <option value="VESPERTINO">Vespertino</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-950 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
+                            <th class="py-3 px-3">No. Control</th>
+                            <th class="py-3 px-3">Nombre Completo</th>
+                            <th class="py-3 px-3">CURP</th>
+                            <th class="py-3 px-3">Especialidad</th>
+                            <th class="py-3 px-3 text-center">Sem / Gpo</th>
+                            <th class="py-3 px-3 text-center">Turno / Estatus</th>
+                            <th class="py-3 px-3 text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaMatriculasBody" class="divide-y divide-slate-800/80 text-xs">
+                        <tr>
+                            <td colspan="7" class="py-8 text-center text-slate-400">Cargando padrón REDI...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div id="toastAviso" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 border border-amber-400 text-amber-200 text-xs font-bold shadow-2xl"></div>
+
+    <script type="module">
+        import {
+            db,
+            collection,
+            doc,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            writeBatch,
+            serverTimestamp
+        } from "./firebase-config.js";
+
+        const COLECCION_REDI = "padron_redi";
+        const CACHE_LOCAL_KEY = "cetis116_padron_redi_cache_v1";
+
+        let registrosRedi = [];
+        let lotePendienteImportar = [];
+
+        function mostrarToast(mensaje, esError = false) {
+            const toast = document.getElementById("toastAviso");
+            toast.textContent = mensaje;
+            toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-xs font-bold shadow-2xl border ${
+                esError
+                    ? "bg-rose-950 border-rose-500 text-rose-200"
+                    : "bg-slate-900 border-amber-400 text-amber-200"
+            }`;
+            toast.classList.remove("hidden");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 4000);
+        }
+
+        function normalizarTexto(txt) {
+            return String(txt || "")
+                .trim()
+                .toUpperCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+        }
+
+        function escaparHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function guardarCacheLocal(lista) {
+            try {
+                localStorage.setItem(CACHE_LOCAL_KEY, JSON.stringify({
+                    ts: Date.now(),
+                    items: lista
+                }));
+            } catch (_) {}
+        }
+
+        function leerCacheLocal() {
+            try {
+                const raw = localStorage.getItem(CACHE_LOCAL_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed?.items) ? parsed.items : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function refrescarVista() {
+            registrosRedi.sort((a, b) => (a.nombreCompleto || "").localeCompare(b.nombreCompleto || ""));
+            actualizarEstadisticas();
+            renderizarTabla();
+        }
+
+        // Carga rápida inicial desde caché local antes de que responda Firestore
+        const cacheInicial = leerCacheLocal();
+        if (cacheInicial.length > 0) {
+            registrosRedi = cacheInicial;
+            refrescarVista();
+        }
+
+        onSnapshot(collection(db, COLECCION_REDI), (snapshot) => {
+            registrosRedi = snapshot.docs.map(d => {
+                const raw = d.data();
+                const { actualizadoEn, ...limpio } = raw;
+                return { id: d.id, ...limpio };
+            });
+            guardarCacheLocal(registrosRedi);
+            refrescarVista();
+        }, (err) => {
+            console.error("Error leyendo padron_redi:", err);
+            mostrarToast("No se pudo sincronizar con Firestore.", true);
+        });
+
+        function esEstatusVigente(estatus) {
+            const st = normalizarTexto(estatus || "INSCRITO");
+            return st.includes("INSCRIT") || st.includes("REINSCRIT") || st === "ACTIVO";
+        }
+
+        function actualizarEstadisticas() {
+            document.getElementById("statTotal").textContent = registrosRedi.length;
+            document.getElementById("statVigentes").textContent =
+                registrosRedi.filter(r => esEstatusVigente(r.estatus)).length;
+
+            const matCount = registrosRedi.filter(r => normalizarTexto(r.turno).includes("MAT")).length;
+            const vespCount = registrosRedi.filter(r => normalizarTexto(r.turno).includes("VESP")).length;
+            document.getElementById("statTurnos").textContent = `${matCount} / ${vespCount}`;
+
+            const especialidadesUnicas = new Set(
+                registrosRedi.map(r => (r.especialidad || "").trim().toUpperCase()).filter(Boolean)
+            );
+            document.getElementById("statEspecialidades").textContent = especialidadesUnicas.size;
+        }
+
+        function renderizarTabla() {
+            const tbody = document.getElementById("tablaMatriculasBody");
+            const q = normalizarTexto(document.getElementById("buscadorRedi").value);
+            const semFiltro = document.getElementById("filtroSemestre").value;
+            const turnoFiltro = document.getElementById("filtroTurno").value;
+
+            const filtrados = registrosRedi.filter(r => {
+                if (semFiltro && String(r.semestre) !== semFiltro) return false;
+                if (turnoFiltro && !normalizarTexto(r.turno).includes(turnoFiltro)) return false;
+                if (!q) return true;
+                const bloque = normalizarTexto(`${r.matricula} ${r.nombreCompleto} ${r.curp} ${r.especialidad}`);
+                return bloque.includes(q);
+            });
+
+            if (filtrados.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-8 text-center text-slate-400">
+                            No se encontraron registros con los filtros seleccionados.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtrados.slice(0, 250).map(r => {
+                const mat = escaparHtml(r.matricula || r.id);
+                const nom = escaparHtml(r.nombreCompleto);
+                const curp = escaparHtml(r.curp);
+                const esp = escaparHtml(r.especialidad);
+                const semGpo = `${escaparHtml(r.semestre || "-")}° "${escaparHtml(r.grupo || "-")}"`;
+                const turno = escaparHtml(r.turno || "-");
+                const estatus = escaparHtml(r.estatus || "INSCRITO");
+                const vigente = esEstatusVigente(r.estatus);
+
+                return `
+                    <tr class="hover:bg-slate-800/50 transition">
+                        <td class="py-2.5 px-3 font-mono font-bold text-amber-300 whitespace-nowrap">${mat}</td>
+                        <td class="py-2.5 px-3 font-bold text-white">${nom}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">${curp}</td>
+                        <td class="py-2.5 px-3 text-slate-200">${esp}</td>
+                        <td class="py-2.5 px-3 text-center font-mono font-bold text-sky-300 whitespace-nowrap">${semGpo}</td>
+                        <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                            <span class="text-[11px] font-bold text-slate-300">${turno}</span>
+                            <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-black ${
+                                vigente ? "bg-emerald-950 text-emerald-300 border border-emerald-700/50" : "bg-rose-950 text-rose-300 border border-rose-700/50"
+                            }">${estatus}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                            ${vigente ? `
+                                <a href="index.html?matricula=${encodeURIComponent(r.matricula || r.id)}" class="inline-block px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px]">
+                                    🪪 Credencial
+                                </a>
+                            ` : `
+                                <span class="inline-block px-2 py-1 rounded-lg bg-slate-800 text-slate-500 font-bold text-[10px]">
+                                    Bloqueado
+                                </span>
+                            `}
+                            <button type="button" onclick="window.cargarParaEditar('${mat}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[11px]">
+                                ✏️
+                            </button>
+                            <button type="button" onclick="window.eliminarMatricula('${mat}')" class="px-2 py-1 rounded-lg bg-rose-950 hover:bg-rose-800 text-rose-300 font-bold text-[11px]">
+                                🗑️
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        document.getElementById("buscadorRedi").addEventListener("input", renderizarTabla);
+        document.getElementById("filtroSemestre").addEventListener("change", renderizarTabla);
+        document.getElementById("filtroTurno").addEventListener("change", renderizarTabla);
+
+        document.getElementById("formMatriculaIndividual").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const matricula = document.getElementById("inpMatricula").value.trim().toUpperCase();
+            if (!matricula) return;
+
+            const payload = {
+                matricula,
+                nombreCompleto: document.getElementById("inpNombre").value.trim().toUpperCase(),
+                curp: document.getElementById("inpCurp").value.trim().toUpperCase(),
+                especialidad: document.getElementById("inpEspecialidad").value.trim().toUpperCase(),
+                semestre: parseInt(document.getElementById("inpSemestre").value, 10) || 1,
+                grupo: document.getElementById("inpGrupo").value.trim().toUpperCase() || "A",
+                turno: document.getElementById("inpTurno").value.trim().toUpperCase(),
+                generacion: document.getElementById("inpGeneracion").value.trim().toUpperCase(),
+                estatus: document.getElementById("inpEstatus").value.trim().toUpperCase(),
+                actualizadoEn: serverTimestamp()
+            };
+
+            try {
+                await setDoc(doc(db, COLECCION_REDI, matricula), payload, { merge: true });
+                mostrarToast(`Matrícula ${matricula} guardada en REDI.`);
+                e.target.reset();
+            } catch (err) {
+                console.error(err);
+                mostrarToast("No se pudo guardar la matrícula.", true);
+            }
+        });
+
+        document.getElementById("btnLimpiarForm").addEventListener("click", () => {
+            document.getElementById("formMatriculaIndividual").reset();
+        });
+
+        window.cargarParaEditar = function(matricula) {
+            const reg = registrosRedi.find(r => (r.matricula || r.id) === matricula);
+            if (!reg) return;
+            document.getElementById("inpMatricula").value = reg.matricula || reg.id;
+            document.getElementById("inpNombre").value = reg.nombreCompleto || "";
+            document.getElementById("inpCurp").value = reg.curp || "";
+            document.getElementById("inpEspecialidad").value = reg.especialidad || "";
+            document.getElementById("inpSemestre").value = String(reg.semestre || 1);
+            document.getElementById("inpGrupo").value = reg.grupo || "A";
+            document.getElementById("inpTurno").value = normalizarTexto(reg.turno).includes("VESP") ? "VESPERTINO" : "MATUTINO";
+            document.getElementById("inpGeneracion").value = reg.generacion || "";
+            document.getElementById("inpEstatus").value = reg.estatus || "INSCRITO";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        window.eliminarMatricula = async function(matricula) {
+            if (!confirm(`¿Eliminar la matrícula ${matricula} del padrón REDI?`)) return;
+            try {
+                await deleteDoc(doc(db, COLECCION_REDI, matricula));
+                mostrarToast(`Matrícula ${matricula} eliminada.`);
+            } catch (err) {
+                console.error(err);
+                mostrarToast("Error al eliminar la matrícula.", true);
+            }
+        };
+
+        function mapearFilaRedi(filaObj) {
+            const entradas = Object.entries(filaObj);
+            const buscarCol = (palabrasClave) => {
+                for (const [k, v] of entradas) {
+                    const kn = normalizarTexto(k);
+                    if (palabrasClave.some(p => kn.includes(p))) {
+                        return String(v ?? "").trim();
+                    }
+                }
+                return "";
+            };
+
+            const matricula = buscarCol(["CONTROL", "MATRICULA", "NO_CONTROL", "NOCONTROL"]).replace(/\s+/g, "").toUpperCase();
+            if (!matricula || matricula.length < 6) return null;
+
+            let nombreCompleto = buscarCol(["NOMBRE COMPLETO", "ALUMNO", "ESTUDIANTE"]).toUpperCase();
+            if (!nombreCompleto) {
+                const paterno = buscarCol(["PATERNO", "PRIMER APELLIDO"]);
+                const materno = buscarCol(["MATERNO", "SEGUNDO APELLIDO"]);
+                const nombres = buscarCol(["NOMBRE"]);
+                nombreCompleto = `${nombres} ${paterno} ${materno}`.replace(/\s+/g, " ").trim().toUpperCase();
+            }
+
+            const curp = buscarCol(["CURP"]).replace(/\s+/g, "").toUpperCase();
+            const especialidad = buscarCol(["ESPECIALIDAD", "CARRERA", "BACHILLERATO"]).toUpperCase();
+            const semRaw = buscarCol(["SEMESTRE", "GRADO", "PERIODO"]);
+            const semestre = parseInt(semRaw.replace(/\D/g, ""), 10) || 1;
+            const grupo = buscarCol(["GRUPO"]).replace(/[^A-Z0-9]/gi, "").toUpperCase() || "A";
+            const turnoRaw = normalizarTexto(buscarCol(["TURNO"]));
+            const turno = turnoRaw.includes("VESP") ? "VESPERTINO" : "MATUTINO";
+            const generacion = buscarCol(["GENERACION"]).toUpperCase();
+            const estatus = buscarCol(["ESTATUS", "SITUACION"]).toUpperCase() || "INSCRITO";
+
+            return {
+                matricula,
+                nombreCompleto,
+                curp,
+                especialidad,
+                semestre,
+                grupo,
+                turno,
+                generacion,
+                estatus
+            };
+        }
+
+        document.getElementById("inputArchivoRedi").addEventListener("change", async (e) => {
+            const archivo = e.target.files?.[0];
+            if (!archivo) return;
+            document.getElementById("nombreArchivoSel").textContent = archivo.name;
+
+            try {
+                const buffer = await archivo.arrayBuffer();
+                const workbook = XLSX.read(buffer, { type: "array" });
+                const primeraHoja = workbook.Sheets[workbook.SheetNames[0]];
+                const filasJson = XLSX.utils.sheet_to_json(primeraHoja, { defval: "" });
+
+                lotePendienteImportar = filasJson
+                    .map(mapearFilaRedi)
+                    .filter(item => item && item.matricula && item.nombreCompleto);
+
+                const panel = document.getElementById("panelPreviewImport");
+                panel.classList.remove("hidden");
+                document.getElementById("contadorDetectados").textContent = lotePendienteImportar.length;
+                document.getElementById("muestraPreview").innerHTML = lotePendienteImportar
+                    .slice(0, 6)
+                    .map(x => `<div>• ${escaparHtml(x.matricula)} — ${escaparHtml(x.nombreCompleto)} (${x.semestre}° "${x.grupo}")</div>`)
+                    .join("");
+            } catch (err) {
+                console.error("Error leyendo archivo REDI:", err);
+                mostrarToast("No se pudo leer el archivo REDI.", true);
+            }
+        });
+
+        document.getElementById("btnConfirmarImportacion").addEventListener("click", async () => {
+            if (lotePendienteImportar.length === 0) return;
+
+            const btn = document.getElementById("btnConfirmarImportacion");
+            const barra = document.getElementById("barraProgresoImport");
+            btn.disabled = true;
+
+            try {
+                const tamLote = 400;
+                const total = lotePendienteImportar.length;
+
+                for (let i = 0; i < total; i += tamLote) {
+                    const bloque = lotePendienteImportar.slice(i, i + tamLote);
+                    const batch = writeBatch(db);
+
+                    bloque.forEach(alumno => {
+                        const ref = doc(db, COLECCION_REDI, alumno.matricula);
+                        batch.set(ref, {
+                            ...alumno,
+                            actualizadoEn: serverTimestamp()
+                        }, { merge: true });
+                    });
+
+                    await batch.commit();
+                    const pct = Math.min(100, Math.round(((i + bloque.length) / total) * 100));
+                    barra.style.width = `${pct}%`;
+                }
+
+                mostrarToast(`Se sincronizaron ${total} matrículas en REDI.`);
+                lotePendienteImportar = [];
+            } catch (err) {
+                console.error("Error en importación masiva:", err);
+                mostrarToast("Error al subir el lote a Firebase.", true);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById("btnDescargarPlantilla").addEventListener("click", () => {
+            const ejemplo = [
+                {
+                    "NO_CONTROL": "24312061160658",
+                    "NOMBRE COMPLETO": "MAYTE ALEXANDRA ROBLES JULIAN",
+                    "CURP": "ROJM091113MGRBLYA0",
+                    "ESPECIALIDAD": "LABORATORISTA CLINICO",
+                    "SEMESTRE": 5,
+                    "GRUPO": "N",
+                    "TURNO": "VESPERTINO",
+                    "GENERACION": "2024 - 2027",
+                    "ESTATUS": "INSCRITO"
+                }
+            ];
+            const ws = XLSX.utils.json_to_sheet(ejemplo);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "REDI_CETIS116");
+            XLSX.writeFile(wb, "Plantilla_REDI_CETis116.xlsx");
+        });
+
+        document.getElementById("btnExportarExcel").addEventListener("click", () => {
+            if (registrosRedi.length === 0) {
+                mostrarToast("No hay registros para exportar.", true);
+                return;
+            }
+            const datosExport = registrosRedi.map(r => ({
+                "NO_CONTROL": r.matricula || r.id,
+                "NOMBRE COMPLETO": r.nombreCompleto || "",
+                "CURP": r.curp || "",
+                "ESPECIALIDAD": r.especialidad || "",
+                "SEMESTRE": r.semestre || "",
+                "GRUPO": r.grupo || "",
+                "TURNO": r.turno || "",
+                "GENERACION": r.generacion || "",
+                "ESTATUS": r.estatus || ""
+            }));
+            const ws = XLSX.utils.json_to_sheet(datosExport);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Padron_REDI");
+            XLSX.writeFile(wb, "Padron_REDI_CETis116.xlsx");
+        });
+    </script>
+</body>
+</html>
