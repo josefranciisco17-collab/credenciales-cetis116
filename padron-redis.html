@@ -76,12 +76,12 @@
                         Selecciona el archivo REDI (<code class="text-amber-300">.xlsx</code>, <code class="text-amber-300">.xls</code>, <code class="text-amber-300">.csv</code>, <code class="text-amber-300">.pdf</code> o <code class="text-amber-300">.zip</code> con PDFs adentro). Se detectan automáticamente No. de Control, Nombre, CURP, Especialidad, Semestre, Grupo, Turno y Estatus.
                     </p>
 
-                    <label class="mt-4 flex flex-col items-center justify-center border-2 border-dashed border-amber-500/40 hover:border-amber-400 rounded-xl p-5 bg-slate-950/60 cursor-pointer transition">
+                    <button id="btnElegirArchivoRedi" type="button" class="mt-4 w-full flex flex-col items-center justify-center border-2 border-dashed border-amber-500/40 hover:border-amber-400 rounded-xl p-5 bg-slate-950/60 cursor-pointer transition">
                         <span class="text-2xl mb-1">📂</span>
                         <span class="text-xs font-bold text-amber-200">Elegir archivo REDI (Excel, CSV, PDF o ZIP)</span>
                         <span id="nombreArchivoSel" class="text-[11px] text-slate-400 mt-1">Ningún archivo seleccionado</span>
-                        <input id="inputArchivoRedi" type="file" accept="*/*" class="hidden">
-                    </label>
+                    </button>
+                    <input id="inputArchivoRedi" type="file" accept="*/*" class="hidden">
 
                     <!-- BARRA DE ESTADO DE CARGA / 100% / ERROR -->
                     <div id="contenedorBarraEstado" class="hidden mt-3 bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
@@ -678,9 +678,20 @@
                 .join("");
         }
 
-        document.getElementById("inputArchivoRedi").addEventListener("change", async (e) => {
+        const inputArchivoRedi = document.getElementById("inputArchivoRedi");
+        const btnElegirArchivoRedi = document.getElementById("btnElegirArchivoRedi");
+
+        btnElegirArchivoRedi.addEventListener("click", () => {
+            inputArchivoRedi.value = "";
+            inputArchivoRedi.click();
+        });
+
+        inputArchivoRedi.addEventListener("change", async (e) => {
             const archivo = e.target.files?.[0];
-            if (!archivo) return;
+            if (!archivo) {
+                actualizarBarraEstado(100, "Error: No se recibió ningún archivo desde el selector.", "error");
+                return;
+            }
             document.getElementById("nombreArchivoSel").textContent = archivo.name;
             document.getElementById("panelPreviewImport").classList.add("hidden");
             actualizarBarraEstado(10, `Leyendo archivo ${archivo.name}...`, "cargando");
