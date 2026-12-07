@@ -217,6 +217,15 @@
             </button>
         </div>
 
+        <!-- VALIDACIÓN DIRECTA DE MATRÍCULA CONTRA PADRÓN REDI -->
+        <div class="mb-3 bg-slate-800/80 border border-slate-700 rounded-xl p-2.5 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+            <input id="inpValidarRediPanel" type="text" maxlength="18" placeholder="Verificar matrícula en Padrón REDI..." class="flex-1 bg-slate-900 border border-slate-600 focus:border-amber-400 rounded-lg px-3 py-1.5 text-xs font-mono text-white uppercase outline-none">
+            <button id="btnValidarRediPanel" type="button" class="bg-amber-500 hover:bg-amber-400 text-[#1a1205] font-black text-[10px] px-3.5 py-2 rounded-lg uppercase tracking-wider cursor-pointer transition">
+                🔍 Validar Matrícula
+            </button>
+        </div>
+        <div id="resultadoValidacionRediPanel" class="hidden mb-3 rounded-xl px-3 py-2 text-[11px] font-bold border"></div>
+
         <div id="listaSolicitudesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             <p class="text-xs text-slate-400 italic col-span-full">Cargando solicitudes pendientes...</p>
         </div>
@@ -235,10 +244,10 @@
             <button type="button" onclick="window.exportarCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold px-3.5 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
                 <span>📊</span> Exportar Excel
             </button>
-            <button id="btnBorrarTodosPadron" type="button" onclick="window.eliminarTodosRegistros()" class="bg-rose-700 hover:bg-rose-800 text-white font-extrabold px-3 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+            <button id="btnBorrarTodosPadron" type="button" onclick="window.eliminarTodosRegistros()" class="bg-rose-700 hover:bg-rose-800 text-white font-extrabold px-3.5 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
                 <span>🗑️</span> Borrar Todos
             </button>
-            <a id="btnNuevoRegistro" href="registro.html" onclick="window.iniciarNuevoRegistroValidado(event)" class="btn-gold font-extrabold px-4 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
+            <a id="btnNuevoRegistro" href="registro.html" class="btn-gold font-extrabold px-4 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
                 <span>➕</span> Nuevo Registro
             </a>
         </div>
@@ -267,7 +276,7 @@
                 </select>
             </div>
             <div class="md:col-span-1">
-                <select id="filtroVigencia" onchange="window.aplicarFiltros()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none">
+                <select id="filtroVigencia" onchange="window.aplicarFiltros()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-xs font-bold text-slate-700 outline-none">
                     <option value="">Vigencia</option>
                     <option value="Vigente">Vigente</option>
                     <option value="Reposición emitida">Reposición</option>
@@ -582,25 +591,29 @@
             return !esEstatusVigenteRedi(reg.estatus);
         }
 
-        window.iniciarNuevoRegistroValidado = function(event) {
-            if (event) event.preventDefault();
-            const matInput = prompt("Ingresa el número de control del alumno a validar en REDI (o déjalo vacío para abrir el formulario):");
-            if (matInput === null) return;
-            const matLimpia = normalizarMat(matInput);
-            if (!matLimpia) {
-                window.location.href = "registro.html";
-                return;
-            }
-            consultarEstadoRedi(matLimpia).then((res) => {
-                if (!res.inscrito) {
-                    mostrarAlerta(`⛔ Acceso denegado:\n${res.motivo}\n\nSolo se pueden generar credenciales para alumnos inscritos en el plantel.`);
+        const btnValidarPanel = document.getElementById("btnValidarRediPanel");
+        const inpValidarPanel = document.getElementById("inpValidarRediPanel");
+        const resValidarPanel = document.getElementById("resultadoValidacionRediPanel");
+
+        if (btnValidarPanel && inpValidarPanel && resValidarPanel) {
+            btnValidarPanel.addEventListener("click", async () => {
+                const mat = normalizarMat(inpValidarPanel.value);
+                resValidarPanel.className = "mb-3 rounded-xl px-3 py-2 text-[11px] font-bold border bg-amber-500/15 border-amber-400/50 text-amber-200";
+                resValidarPanel.textContent = `Consultando ${mat || "matrícula"} en Padrón REDI...`;
+                resValidarPanel.classList.remove("hidden");
+
+                const estado = await consultarEstadoRedi(mat);
+                if (!estado.inscrito) {
+                    resValidarPanel.className = "mb-3 rounded-xl px-3 py-2 text-[11px] font-bold border bg-rose-500/20 border-rose-400/60 text-rose-200";
+                    resValidarPanel.textContent = `⛔ ${estado.motivo}`;
                     return;
                 }
-                window.location.href = `registro.html?matricula=${encodeURIComponent(matLimpia)}`;
-            }).catch(() => {
-                window.location.href = `registro.html?matricula=${encodeURIComponent(matLimpia)}`;
+
+                const r = estado.registro || {};
+                resValidarPanel.className = "mb-3 rounded-xl px-3 py-2 text-[11px] font-bold border bg-emerald-500/20 border-emerald-400/60 text-emerald-200";
+                resValidarPanel.textContent = `✔ Inscrito/Vigente (${r.estatus || "INSCRITO"}): ${r.nombreCompleto || mat} • ${r.especialidad || ""} • ${r.semestre || ""}° "${r.grupo || ""}"`;
             });
-        };
+        }
 
         document.addEventListener("keydown", (e) => {
             const tag = document.activeElement?.tagName?.toLowerCase();
