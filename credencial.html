@@ -459,7 +459,7 @@
                 <div style="padding: 1mm 2.2mm 0 2.2mm;">
 
                     <div style="text-align: center; margin-bottom: 0.5mm;">
-                        <span style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.4pt; font-weight: 800; padding: 0.45mm 2.6mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.35px; line-height: 1.25; vertical-align: middle;">
+                        <span id="badgeAcreditado" style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.4pt; font-weight: 800; padding: 0.45mm 2.6mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.35px; line-height: 1.25; vertical-align: middle;">
                             ESTUDIANTE ACREDITADO
                         </span>
                     </div>
@@ -1043,7 +1043,7 @@
             const pieExtra = `CETIS 116 • ${ladoTexto} • ${fechaStr} • FOLIO:${codigo}`;
 
             const out = document.createElement("canvas");
-            const margenInferior = 30;
+            const margenInferior = 34;
             out.width = canvas.width;
             out.height = canvas.height + margenInferior;
 
@@ -1053,12 +1053,52 @@
             ctx.drawImage(canvas, 0, 0);
 
             ctx.fillStyle = "#fcd34d";
-            ctx.font = "bold 9.5px monospace";
+            ctx.font = "bold 13px monospace";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(pieExtra, out.width / 2, canvas.height + margenInferior / 2);
 
             return out;
+        }
+
+        function crearClonFijoPng(origenEl) {
+            const host = document.createElement("div");
+            host.style.position = "fixed";
+            host.style.left = "-10000px";
+            host.style.top = "0";
+            host.style.width = "612px";
+            host.style.height = "969px";
+            host.style.overflow = "hidden";
+            host.style.pointerEvents = "none";
+            host.style.zIndex = "-1";
+
+            const clon = origenEl.cloneNode(true);
+            clon.style.width = "612px";
+            clon.style.height = "969px";
+            clon.style.borderRadius = "18px";
+            clon.style.boxShadow = "none";
+
+            const badge = clon.querySelector("#badgeAcreditado, span");
+            if (badge) {
+                badge.style.fontSize = "13px";
+                badge.style.lineHeight = "1.3";
+                badge.style.padding = "4px 12px";
+            }
+
+            const espEl = clon.querySelector("#cardEspecialidad");
+            if (espEl) {
+                espEl.style.fontSize = "14.5px";
+                espEl.style.lineHeight = "1.25";
+            }
+
+            const tramaGrid = clon.querySelector(".trama-diagonal");
+            if (tramaGrid) {
+                tramaGrid.style.opacity = "0.02";
+            }
+
+            host.appendChild(clon);
+            document.body.appendChild(host);
+            return { host, clon };
         }
 
         window.descargarCredencialPng = async function(modoDescarga = "frente") {
@@ -1080,13 +1120,22 @@
             const teniaModoVirtual = document.body.classList.contains("modo-virtual-activo");
             document.body.classList.remove("modo-virtual-activo");
 
+            let clonFrenteObj = null;
+            let clonReversoObj = null;
+            const buffer = document.getElementById("bufferReversoVirtual");
+
             try {
-                actualizarGuiaImpresion("Generando PNG protegido con sello y micro-trama...");
+                actualizarGuiaImpresion("Generando PNG alineado con sello y micro-trama...");
                 poblarCapaSeguridad(alumnoActualData.matricula, alumnoActualId);
                 await esperarImagenesListas(document.getElementById("tarjetaPrincipal"));
 
-                const canvasFrenteRaw = await html2canvas(document.getElementById("tarjetaPrincipal"), {
-                    scale: 3,
+                clonFrenteObj = crearClonFijoPng(document.getElementById("tarjetaPrincipal"));
+                await esperarImagenesListas(clonFrenteObj.host);
+
+                const canvasFrenteRaw = await html2canvas(clonFrenteObj.clon, {
+                    scale: 1,
+                    width: 612,
+                    height: 969,
                     useCORS: true,
                     allowTaint: true,
                     backgroundColor: "#fcfaf5"
@@ -1096,17 +1145,21 @@
                 let canvasFinal = canvasFrente;
 
                 if (modoDescarga === "ambos") {
-                    const buffer = document.getElementById("bufferReversoVirtual");
                     buffer.style.display = "block";
                     buffer.style.position = "fixed";
-                    buffer.style.left = "-9999px";
+                    buffer.style.left = "-10000px";
                     buffer.innerHTML = crearReversoHtml(alumnoActualData, "qrBufferVirtualPng");
                     renderizarQr("qrBufferVirtualPng", alumnoActualId);
                     await esperarImagenesListas(buffer);
 
                     const tarjetaReverso = buffer.querySelector(".cr80-card");
-                    const canvasReversoRaw = await html2canvas(tarjetaReverso, {
-                        scale: 3,
+                    clonReversoObj = crearClonFijoPng(tarjetaReverso);
+                    await esperarImagenesListas(clonReversoObj.host);
+
+                    const canvasReversoRaw = await html2canvas(clonReversoObj.clon, {
+                        scale: 1,
+                        width: 612,
+                        height: 969,
                         useCORS: true,
                         allowTaint: true,
                         backgroundColor: "#fcfaf5"
@@ -1114,7 +1167,7 @@
                     const canvasReverso = estamparMetadatosPng(canvasReversoRaw, alumnoActualData, alumnoActualId, "REVERSO");
 
                     const combinada = document.createElement("canvas");
-                    const separador = 16;
+                    const separador = 18;
                     combinada.width = canvasFrente.width + separador + canvasReverso.width;
                     combinada.height = Math.max(canvasFrente.height, canvasReverso.height);
                     const cctx = combinada.getContext("2d");
@@ -1123,8 +1176,6 @@
                     cctx.drawImage(canvasFrente, 0, 0);
                     cctx.drawImage(canvasReverso, canvasFrente.width + separador, 0);
 
-                    buffer.innerHTML = "";
-                    buffer.style.display = "none";
                     canvasFinal = combinada;
                 }
 
@@ -1140,6 +1191,16 @@
                 console.error("Error al generar PNG:", err);
                 actualizarGuiaImpresion("No se pudo generar el PNG. Verifica que las imágenes del plantel permitan lectura en canvas.");
             } finally {
+                if (clonFrenteObj && clonFrenteObj.host.parentNode) {
+                    clonFrenteObj.host.parentNode.removeChild(clonFrenteObj.host);
+                }
+                if (clonReversoObj && clonReversoObj.host.parentNode) {
+                    clonReversoObj.host.parentNode.removeChild(clonReversoObj.host);
+                }
+                if (buffer) {
+                    buffer.innerHTML = "";
+                    buffer.style.display = "none";
+                }
                 if (teniaModoVirtual) {
                     document.body.classList.add("modo-virtual-activo");
                 }
