@@ -79,7 +79,7 @@
 
         <div class="p-5">
             <div class="bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 mb-4 text-xs text-amber-200 space-y-1">
-                <div><strong>Importante:</strong> Ingresa únicamente datos oficiales reales. Tu fotografía, CURP, matrícula y firma serán revisados antes de emitir tu credencial.</div>
+                <div><strong>Importante:</strong> Solo alumnos inscritos en el <strong>Padrón REDI</strong> del CETis No. 116 pueden tramitar credencial. Tu fotografía, CURP, matrícula y firma serán revisadas antes de emitirla.</div>
                 <div id="avisoCooldownDispositivo" class="hidden text-[11px] font-bold text-rose-300 pt-1"></div>
             </div>
 
@@ -97,7 +97,8 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold uppercase text-amber-300 mb-1">No. de Control (Matrícula) *</label>
-                        <input type="text" id="matricula" inputmode="numeric" maxlength="16" placeholder="8 a 16 dígitos" class="input-inst font-mono">
+                        <input type="text" id="matricula" inputmode="numeric" maxlength="18" placeholder="8 a 18 dígitos" class="input-inst font-mono">
+                        <p id="estadoRediMatricula" class="text-[10px] text-slate-400 mt-1 font-semibold"></p>
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase text-amber-300 mb-1">CURP (18 caracteres) *</label>
@@ -384,7 +385,7 @@
             form.addEventListener("submit", function (e) {
                 e.preventDefault();
                 if (!window.__firebaseRegistroListo) {
-                    window.mostrarAvisoRegistro("No se pudo conectar con firebase-config.js en esta carpeta. Verifica que firebase-config.js exista junto a index.html.");
+                    window.mostrarAvisoRegistro("No se pudo conectar con firebase-config.js en esta carpeta. Verifica que firebase-config.js exista junto a registro.html.");
                 }
             });
 
@@ -492,18 +493,164 @@
         })();
     </script>
 
-    <!-- Módulo de compresión de foto, validación y envío a Firestore -->
+    <!-- Módulo de validación REDI, compresión de foto y envío a Firestore -->
     <script type="module">
         import { db } from "./firebase-config.js";
-        import { collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { collection, addDoc, getDocs, getDoc, doc, updateDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         window.__firebaseRegistroListo = true;
         let fotoComprimidaBase64 = "";
+        let idEdicionExistente = null;
 
         function ocultarAviso() {
             const box = document.getElementById("avisoEstadoRegistro");
             if (box) box.classList.add("hidden");
         }
+
+        function esEstatusVigenteRedi(estatus) {
+            const st = String(estatus || "INSCRITO").trim().toUpperCase();
+            return st.includes("INSCRIT") || st.includes("REINSCRIT") || st === "ACTIVO";
+        }
+
+        async function verificarYAutocompletarRedi(matriculaRaw, autocompletar = true) {
+            const mat = String(matriculaRaw || "").trim().toUpperCase();
+            const estadoEl = document.getElementById("estadoRediMatricula");
+
+            if (!mat) {
+                if (estadoEl) estadoEl.innerText = "";
+                return { valido: false, motivo: "Ingresa tu número de control." };
+            }
+
+            try {
+                const snap = await getDoc(doc(db, "padron_redi", mat));
+                if (!snap.exists()) {
+                    if (estadoEl) {
+                        estadoEl.className = "text-[10px] text-rose-400 mt-1 font-bold";
+                        estadoEl.innerText = `✖ Matrícula ${mat} no encontrada en Padrón REDI`;
+                    }
+                    return {
+                        valido: false,
+                        motivo: `La matrícula "${mat}" no está dada de alta en el Padrón REDI del CETis No. 116.`
+                    };
+                }
+
+                const reg = snap.data();
+                if (!esEstatusVigenteRedi(reg.estatus)) {
+                    if (estadoEl) {
+                        estadoEl.className = "text-[10px] text-amber-400 mt-1 font-bold";
+                        estadoEl.innerText = `⚠ Estatus en REDI: ${reg.estatus || "NO INSCRITO"}`;
+                    }
+                    return {
+                        valido: false,
+                        motivo: `La matrícula "${mat}" figura como "${reg.estatus || "NO INSCRITO"}" en REDI y no puede generar credencial.`
+                    };
+                }
+
+                if (estadoEl) {
+                    estadoEl.className = "text-[10px] text-emerald-400 mt-1 font-bold";
+                    estadoEl.innerText = `✔ Inscrito en REDI (${reg.estatus || "INSCRITO"})`;
+                }
+
+                if (autocompletar) {
+                    if (reg.nombreCompleto && !document.getElementById("nombreCompleto").value.trim()) {
+                        document.getElementById("nombreCompleto").value = String(reg.nombreCompleto).toUpperCase();
+                    }
+                    if (reg.curp && !document.getElementById("curp").value.trim()) {
+                        const inputCurp = document.getElementById("curp");
+                        inputCurp.value = String(reg.curp).toUpperCase();
+                        inputCurp.dispatchEvent(new Event("input"));
+                    }
+                    if (reg.especialidad) {
+                        const selEsp = document.getElementById("especialidad");
+                        const espNorm = String(reg.especialidad).toUpperCase();
+                        const match = [...selEsp.options].find(o => o.value.toUpperCase() === espNorm);
+                        if (match) selEsp.value = match.value;
+                    }
+                    if (reg.semestre) {
+                        document.getElementById("semestre").value = String(reg.semestre);
+                        window.actualizarGruposPorSemestre(reg.grupo ? String(reg.grupo).toUpperCase() : "");
+                    } else if (reg.grupo) {
+                        window.actualizarGruposPorSemestre(String(reg.grupo).toUpperCase());
+                    }
+                    if (reg.turno) {
+                        const turnoNorm = String(reg.turno).toUpperCase().includes("VESP") ? "VESPERTINO" : "MATUTINO";
+                        document.getElementById("turno").value = turnoNorm;
+                    }
+                }
+
+                return { valido: true, registro: reg };
+            } catch (err) {
+                console.error("Error consultando padron_redi:", err);
+                return { valido: false, motivo: "No se pudo verificar la matrícula en el Padrón REDI." };
+            }
+        }
+
+        const inputMatricula = document.getElementById("matricula");
+        inputMatricula.addEventListener("blur", () => {
+            verificarYAutocompletarRedi(inputMatricula.value, true);
+        });
+
+        async function cargarParametrosUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const matParam = params.get("matricula");
+            const idParam = params.get("id");
+
+            if (matParam) {
+                inputMatricula.value = String(matParam).trim().toUpperCase();
+                await verificarYAutocompletarRedi(inputMatricula.value, true);
+            }
+
+            if (idParam) {
+                try {
+                    const docSnap = await getDoc(doc(db, "estudiantes_credenciales", idParam));
+                    if (docSnap.exists()) {
+                        idEdicionExistente = docSnap.id;
+                        const data = docSnap.data();
+                        document.getElementById("nombreCompleto").value = data.nombreCompleto || "";
+                        inputMatricula.value = data.matricula || "";
+                        const inputCurp = document.getElementById("curp");
+                        inputCurp.value = data.curp || "";
+                        inputCurp.dispatchEvent(new Event("input"));
+
+                        if (data.especialidad) {
+                            const selEsp = document.getElementById("especialidad");
+                            const match = [...selEsp.options].find(o => o.value.toUpperCase() === String(data.especialidad).toUpperCase());
+                            if (match) selEsp.value = match.value;
+                        }
+                        if (data.semestre) document.getElementById("semestre").value = String(data.semestre);
+                        window.actualizarGruposPorSemestre(data.grupo || "");
+                        if (data.tipoSangre) document.getElementById("tipoSangre").value = data.tipoSangre;
+                        if (data.turno) document.getElementById("turno").value = data.turno;
+
+                        if (data.fotoBase64) {
+                            fotoComprimidaBase64 = data.fotoBase64;
+                            const kb = Math.round((fotoComprimidaBase64.length * 3) / 4 / 1024);
+                            document.getElementById("previewFoto").src = fotoComprimidaBase64;
+                            document.getElementById("pesoFotoInfo").innerText = `Foto cargada (${kb} KB)`;
+                            document.getElementById("previewFotoBox").classList.remove("hidden");
+                        }
+                        if (data.firmaBase64) {
+                            const imgFirma = new Image();
+                            imgFirma.onload = () => {
+                                const canvas = document.getElementById("canvasFirma");
+                                const ctx = canvas.getContext("2d");
+                                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                                ctx.drawImage(imgFirma, 0, 0, canvas.width, canvas.height);
+                                window.firmaRealizada = true;
+                            };
+                            imgFirma.src = data.firmaBase64;
+                        }
+                        if (inputMatricula.value) {
+                            await verificarYAutocompletarRedi(inputMatricula.value, false);
+                        }
+                    }
+                } catch (err) {
+                    console.warn("No se pudo cargar registro para edición:", err);
+                }
+            }
+        }
+
+        cargarParametrosUrl();
 
         function comprimirFotografia(archivo) {
             return new Promise((resolve, reject) => {
@@ -570,10 +717,12 @@
 
         document.getElementById("btnNuevoRegistro").addEventListener("click", () => {
             ocultarAviso();
+            idEdicionExistente = null;
             document.getElementById("formRegistroAlumno").reset();
             window.actualizarGruposPorSemestre();
             fotoComprimidaBase64 = "";
             document.getElementById("infoCurpFecha").innerText = "";
+            document.getElementById("estadoRediMatricula").innerText = "";
             document.getElementById("previewFotoBox").classList.add("hidden");
             window.resetearEstadoFirma();
             document.getElementById("mensajeExito").classList.add("hidden");
@@ -597,7 +746,7 @@
             }
 
             const nombreCompleto = document.getElementById("nombreCompleto").value.trim().toUpperCase().replace(/\s+/g, " ");
-            const matricula = document.getElementById("matricula").value.trim();
+            const matricula = document.getElementById("matricula").value.trim().toUpperCase();
             const curp = document.getElementById("curp").value.trim().toUpperCase();
             const especialidad = document.getElementById("especialidad").value.trim().toUpperCase();
             const semestre = parseInt(document.getElementById("semestre").value, 10);
@@ -611,8 +760,8 @@
                 window.mostrarAvisoRegistro(errorNombre);
                 return;
             }
-            if (!/^[0-9]{8,16}$/.test(matricula) || /(.)\1{7,}/.test(matricula)) {
-                window.mostrarAvisoRegistro("La matrícula debe contener entre 8 y 16 dígitos reales sin repeticiones artificiales.");
+            if (!/^[0-9]{8,18}$/.test(matricula) || /(.)\1{7,}/.test(matricula)) {
+                window.mostrarAvisoRegistro("La matrícula debe contener entre 8 y 18 dígitos reales sin repeticiones artificiales.");
                 return;
             }
             const analisisCurp = window.validarYAnalizarCurp(curp);
@@ -639,25 +788,13 @@
 
             const btn = document.getElementById("btnEnviarSolicitud");
             btn.disabled = true;
-            btn.innerText = "Verificando y enviando...";
+            btn.innerText = "Verificando REDI y enviando...";
 
             try {
-                const [snapPadronMat, snapPadronCurp, snapSolMat, snapSolCurp] = await Promise.all([
-                    getDocs(query(collection(db, "estudiantes_credenciales"), where("matricula", "==", matricula))),
-                    getDocs(query(collection(db, "estudiantes_credenciales"), where("curp", "==", curp))),
-                    getDocs(query(collection(db, "solicitudes_credenciales"), where("matricula", "==", matricula), where("estado", "==", "pendiente"))),
-                    getDocs(query(collection(db, "solicitudes_credenciales"), where("curp", "==", curp), where("estado", "==", "pendiente")))
-                ]);
-
-                if (!snapPadronMat.empty || !snapPadronCurp.empty) {
-                    window.mostrarAvisoRegistro("Esta matrícula o CURP ya se encuentra registrada en el padrón oficial de credenciales.");
-                    btn.disabled = false;
-                    btn.innerText = "📤 Enviar Datos para Credencial";
-                    return;
-                }
-
-                if (!snapSolMat.empty || !snapSolCurp.empty) {
-                    window.mostrarAvisoRegistro("Ya existe una solicitud pendiente con esta matrícula o CURP. Espera a que sea validada.");
+                // Candado principal: comprobar que el alumno esté dado de alta e inscrito en REDI
+                const validacionRedi = await verificarYAutocompletarRedi(matricula, false);
+                if (!validacionRedi.valido) {
+                    window.mostrarAvisoRegistro(`⛔ Registro bloqueado: ${validacionRedi.motivo}`);
                     btn.disabled = false;
                     btn.innerText = "📤 Enviar Datos para Credencial";
                     return;
@@ -665,20 +802,57 @@
 
                 const firmaBase64 = document.getElementById("canvasFirma").toDataURL("image/png");
 
-                await addDoc(collection(db, "solicitudes_credenciales"), {
-                    nombreCompleto,
-                    matricula,
-                    curp,
-                    especialidad,
-                    semestre,
-                    grupo,
-                    tipoSangre,
-                    turno,
-                    fotoBase64: fotoComprimidaBase64,
-                    firmaBase64,
-                    estado: "pendiente",
-                    fechaSolicitud: serverTimestamp()
-                });
+                if (idEdicionExistente) {
+                    await updateDoc(doc(db, "estudiantes_credenciales", idEdicionExistente), {
+                        nombreCompleto,
+                        matricula,
+                        curp,
+                        especialidad,
+                        semestre,
+                        grupo,
+                        tipoSangre,
+                        turno,
+                        fotoBase64: fotoComprimidaBase64,
+                        firmaBase64,
+                        ultimaActualizacion: new Date().toISOString()
+                    });
+                } else {
+                    const [snapPadronMat, snapPadronCurp, snapSolMat, snapSolCurp] = await Promise.all([
+                        getDocs(query(collection(db, "estudiantes_credenciales"), where("matricula", "==", matricula))),
+                        getDocs(query(collection(db, "estudiantes_credenciales"), where("curp", "==", curp))),
+                        getDocs(query(collection(db, "solicitudes_credenciales"), where("matricula", "==", matricula), where("estado", "==", "pendiente"))),
+                        getDocs(query(collection(db, "solicitudes_credenciales"), where("curp", "==", curp), where("estado", "==", "pendiente")))
+                    ]);
+
+                    if (!snapPadronMat.empty || !snapPadronCurp.empty) {
+                        window.mostrarAvisoRegistro("Esta matrícula o CURP ya se encuentra registrada en el padrón oficial de credenciales.");
+                        btn.disabled = false;
+                        btn.innerText = "📤 Enviar Datos para Credencial";
+                        return;
+                    }
+
+                    if (!snapSolMat.empty || !snapSolCurp.empty) {
+                        window.mostrarAvisoRegistro("Ya existe una solicitud pendiente con esta matrícula o CURP. Espera a que sea validada.");
+                        btn.disabled = false;
+                        btn.innerText = "📤 Enviar Datos para Credencial";
+                        return;
+                    }
+
+                    await addDoc(collection(db, "solicitudes_credenciales"), {
+                        nombreCompleto,
+                        matricula,
+                        curp,
+                        especialidad,
+                        semestre,
+                        grupo,
+                        tipoSangre,
+                        turno,
+                        fotoBase64: fotoComprimidaBase64,
+                        firmaBase64,
+                        estado: "pendiente",
+                        fechaSolicitud: serverTimestamp()
+                    });
+                }
 
                 window.marcarEnvioExitosoDispositivo();
                 btn.disabled = false;
