@@ -209,7 +209,7 @@
                     <span>📥</span> Solicitudes de Alumnos por Validar (<span id="contadorSolicitudes" class="font-mono">0</span>)
                 </h2>
                 <p class="text-[11px] text-slate-400 mt-0.5">
-                    El sistema comprueba en <strong>Padrón REDI</strong> que el alumno esté inscrito y vigente antes de cargar su credencial.
+                    El sistema comprueba en <strong>Padrón REDI</strong> (<span id="contadorRediInfo" class="font-mono text-emerald-400">0</span> registros) que el alumno esté inscrito y vigente antes de cargar su credencial.
                 </p>
             </div>
             <button type="button" onclick="window.cargarSolicitudesPendientes(true)" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase transition cursor-pointer self-start sm:self-auto">
@@ -229,6 +229,9 @@
             <p class="text-[11px] text-slate-500">Semáforo: <span class="font-bold text-slate-600">Gris (1°-2°)</span> • <span class="font-bold text-blue-600">Azul (3°-4°)</span> • <span class="font-bold text-[#4a0e1e]">Guinda (5°-6°)</span> • Atajo: <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-[10px] font-mono">/</kbd> o <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-[10px] font-mono">Ctrl+K</kbd></p>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto flex-wrap justify-center">
+            <button type="button" onclick="window.importarDesdePadronRedi()" class="bg-sky-700 hover:bg-sky-800 text-white font-extrabold px-3.5 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>📥</span> Importar de REDI
+            </button>
             <button onclick="window.exportarCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold px-3.5 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
                 <span>📊</span> Exportar Excel
             </button>
@@ -446,9 +449,77 @@
                         mapaRediPorMatricula.set(key, { id: docSnap.id, ...data });
                     }
                 });
+                const infoEl = document.getElementById("contadorRediInfo");
+                if (infoEl) infoEl.innerText = mapaRediPorMatricula.size;
             } catch (err) {
                 console.warn("No se pudo cargar padron_redi:", err);
             }
+        }
+
+        window.importarDesdePadronRedi = async function() {
+            if (!esAdmin) {
+                mostrarAlerta("Solo cuentas con rol Administrador pueden importar alumnos de REDI al directorio.");
+                return;
+            }
+            await cargarPadronRedi();
+            if (mapaRediPorMatricula.size === 0) {
+                mostrarAlerta("El Padrón REDI está vacío.");
+                return;
+            }
+
+            const matriculasExistentes = new Set(padronCompleto.map(a => normalizarMat(a.matricula)));
+            const porAgregar = [];
+
+            mapaRediPorMatricula.forEach((reg, mat) => {
+                if (esEstatusVigenteRedi(reg.estatus) && !matriculasExistentes.has(mat)) {
+                    porAgregar.push({
+                        nombreCompleto: (reg.nombreCompleto || "").trim().toUpperCase(),
+                        matricula: mat,
+                        curp: (reg.curp || "").trim().toUpperCase(),
+                        especialidad: (reg.especialidad || "").trim().toUpperCase(),
+                        semestre: parseInt(reg.semestre, 10) || 1,
+                        grupo: (reg.grupo || "A").trim().toUpperCase(),
+                        turno: (reg.turno || "MATUTINO").trim().toUpperCase(),
+                        tipoSangre: "",
+                        fotoBase64: "",
+                        firmaBase64: "",
+                        vigenciaCredencial: "Vigente",
+                        estatusCredencial: "Pendiente",
+                        creadoPor: sesionActiva,
+                        fechaCreacion: new Date().toISOString()
+                    });
+                }
+            });
+
+            if (porAgregar.length === 0) {
+                mostrarAlerta("Todos los alumnos vigentes del Padrón REDI ya están en el directorio de credenciales.");
+                return;
+            }
+
+            mostrarAlerta(
+                `Se encontraron ${porAgregar.length} alumno(s) vigentes en REDI que aún no están en credenciales.\n\n¿Deseas importarlos ahora?`,
+                async () => {
+                    try {
+                        const tamLote = 250;
+                        for (let i = 0; i < porAgregar.length; i += tamLote) {
+                            const bloque = porAgregar.slice(i, i + tamLote);
+                            const batch = writeBatch(db);
+                            bloque.forEach(item => {
+                                const ref = doc(collection(db, "estudiantes_credenciales"));
+                                batch.set(ref, item);
+                            });
+                            await batch.commit();
+                        }
+                        mostrarAlerta(`Se importaron ${porAgregar.length} alumno(s) desde Padrón REDI.`);
+                        await window.cargarPadron(false);
+                    } catch (err) {
+                        console.error("Error importando desde REDI:", err);
+                        mostrarAlerta("No se pudieron importar los registros desde Padrón REDI.");
+                    }
+                },
+                true,
+                `Importar (${porAgregar.length})`
+            );
         }
 
         async function consultarEstadoRedi(matriculaRaw) {
@@ -841,7 +912,6 @@
             const matLimpia = normalizarMat(sol.matricula);
             const curpLimpia = (sol.curp || "").trim().toUpperCase();
 
-            // Comprobar alta e inscripción vigente en Padrón REDI antes de cargar a la plataforma
             if (mapaRediPorMatricula.size > 0) {
                 const validacionRedi = await consultarEstadoRedi(matLimpia);
                 if (!validacionRedi.inscrito) {
@@ -1120,7 +1190,7 @@
             }
 
             if (padronFiltrado.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400 italic">No se encontraron estudiantes con los filtros seleccionados.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400 italic">No se encontraron estudiantes con los filtros seleccionados (${padronCompleto.length} en credenciales • ${mapaRediPorMatricula.size} en REDI).</td></tr>`;
                 actualizarBarraLote();
                 return;
             }
@@ -1572,7 +1642,7 @@
                 ultimaSyncBadge.innerText = `(Sync: ${hora})`;
 
                 if (notificar) {
-                    mostrarAlerta(`Padrón sincronizado correctamente (${padronCompleto.length} registros).`);
+                    mostrarAlerta(`Padrón sincronizado correctamente (${padronCompleto.length} en credenciales • ${mapaRediPorMatricula.size} en REDI).`);
                 }
             } catch (error) {
                 console.error("Error al cargar el padrón:", error);
