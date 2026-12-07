@@ -65,35 +65,17 @@
             gap: 5mm;
             transform: rotate(-24deg);
             align-content: center;
-            opacity: 0.045;
+            opacity: 0.04;
         }
 
         .trama-item {
             font-family: monospace;
-            font-size: 3.8pt;
+            font-size: 3.7pt;
             font-weight: 900;
             color: #0f172a;
             letter-spacing: 0.35px;
             white-space: nowrap;
             text-align: center;
-        }
-
-        .sello-borde-virtual {
-            position: absolute;
-            bottom: 5.2mm;
-            left: 2.2mm;
-            right: auto;
-            z-index: 5;
-            background: rgba(15, 23, 42, 0.82);
-            color: #fcd34d;
-            border: 0.2mm solid #c59b4d;
-            border-radius: 0.8mm;
-            padding: 0.15mm 1mm;
-            font-family: monospace;
-            font-size: 3.6pt;
-            font-weight: 800;
-            letter-spacing: 0.25px;
-            pointer-events: none;
         }
 
         .reloj-vivo-virtual {
@@ -106,10 +88,11 @@
             color: #fef08a;
             border: 0.2mm solid rgba(251, 191, 36, 0.7);
             border-radius: 0.8mm;
-            padding: 0.15mm 1mm;
+            padding: 0.2mm 1mm;
             font-family: monospace;
             font-size: 3.8pt;
             font-weight: 800;
+            line-height: 1;
             pointer-events: none;
         }
 
@@ -459,9 +442,9 @@
                                 </div>
                             </td>
                             <td style="vertical-align: middle; text-align: center; padding: 0 1mm;">
-                                <div style="font-size: 5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.1;">SEP • SEMS • DGETI</div>
-                                <div style="font-size: 8.5pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.15; margin-top: 0.3mm;">CETis No. 116</div>
-                                <div style="font-size: 5pt; color: #fecdd3; font-style: italic; line-height: 1.1;">"Antonia Nava de Catalán"</div>
+                                <div style="font-size: 5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.15;">SEP • SEMS • DGETI</div>
+                                <div style="font-size: 8.5pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.15; margin-top: 0.25mm;">CETis No. 116</div>
+                                <div style="font-size: 5pt; color: #fecdd3; font-style: italic; line-height: 1.15;">"Antonia Nava de Catalán"</div>
                             </td>
                             <td style="width: 9mm; vertical-align: middle; text-align: right;">
                                 <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
@@ -473,53 +456,58 @@
                 </div>
 
                 <!-- CUERPO DE DATOS DEL ALUMNO -->
-                <div style="padding: 0.85mm 2.2mm 0 2.2mm;">
+                <div style="padding: 1mm 2.2mm 0 2.2mm;">
 
-                    <div style="text-align: center; margin-bottom: 0.4mm;">
-                        <span style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.7pt; font-weight: 800; padding: 0.2mm 2.5mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px;">
+                    <div style="text-align: center; margin-bottom: 0.45mm;">
+                        <span style="display: inline-flex; align-items: center; justify-content: center; height: 3.1mm; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.6pt; font-weight: 800; padding: 0 2.6mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px; line-height: 1;">
                             ESTUDIANTE ACREDITADO
                         </span>
                     </div>
 
-                    <div id="cardNombre" style="text-align: center; font-size: 6.8pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.08; min-height: 5.2mm; max-height: 7.2mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; overflow: hidden; margin-bottom: 0.65mm;">
+                    <div id="cardNombre" style="text-align: center; font-size: 6.8pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.12; min-height: 5.2mm; max-height: 7.2mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; overflow: hidden; margin-bottom: 0.65mm;">
                         CARGANDO...
                     </div>
 
-                    <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.45mm 1.4mm; text-align: center; margin-bottom: 0.7mm;">
-                        <div style="font-size: 4.1pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.05;">
-                            ESPECIALIDAD
-                        </div>
-                        <div id="cardEspecialidad" style="font-size: 5.7pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; line-height: 1.08; margin-top: 0.1mm;">
-                            -
-                        </div>
-                    </div>
+                    <!-- CAJA ESPECIALIDAD CENTRADA PARA CANVAS E IMPRESIÓN -->
+                    <table style="width: 100%; height: 6.4mm; background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; border-collapse: separate; border-spacing: 0; margin-bottom: 0.75mm;">
+                        <tr>
+                            <td style="vertical-align: middle; text-align: center; padding: 0.55mm 1.4mm;">
+                                <div style="font-size: 4pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.1;">
+                                    ESPECIALIDAD
+                                </div>
+                                <div id="cardEspecialidad" style="font-size: 5.4pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm;">
+                                    -
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
 
                     <div style="background-color: rgba(255, 255, 255, 0.88); border: 0.3mm solid #94a3b8; border-radius: 1.5mm; padding: 0.7mm 1.4mm;">
                         <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                             <tr>
                                 <td style="width: 58%; padding-bottom: 0.5mm; vertical-align: top;">
-                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">NO. CONTROL:</div>
-                                    <div id="cardMatricula" style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.1; margin-top: 0.1mm;">-</div>
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">NO. CONTROL:</div>
+                                    <div id="cardMatricula" style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.1mm;">-</div>
                                 </td>
                                 <td style="width: 42%; padding-bottom: 0.5mm; vertical-align: top; text-align: right;">
-                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">SEMESTRE / GRUPO:</div>
-                                    <div id="cardSemestreGrupo" style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.1; margin-top: 0.1mm;">-</div>
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">SEMESTRE / GRUPO:</div>
+                                    <div id="cardSemestreGrupo" style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.1mm;">-</div>
                                 </td>
                             </tr>
                             <tr>
                                 <td colspan="2" style="padding: 0.45mm 0; border-top: 0.2mm solid #e2e8f0; border-bottom: 0.2mm solid #e2e8f0; vertical-align: middle;">
-                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">CURP:</div>
-                                    <div id="cardCurp" style="font-size: 5.9pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.12; margin-top: 0.1mm; word-break: break-all;">-</div>
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">CURP:</div>
+                                    <div id="cardCurp" style="font-size: 5.9pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.15; margin-top: 0.1mm; word-break: break-all;">-</div>
                                 </td>
                             </tr>
                             <tr>
                                 <td style="width: 45%; padding-top: 0.45mm; vertical-align: bottom;">
-                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
-                                    <div id="cardTurno" style="font-size: 5.7pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; margin-top: 0.1mm;">-</div>
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">TURNO:</div>
+                                    <div id="cardTurno" style="font-size: 5.7pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; margin-top: 0.1mm;">-</div>
                                 </td>
                                 <td style="width: 55%; padding-top: 0.45mm; vertical-align: bottom; text-align: right;">
-                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TIPO DE SANGRE:</div>
-                                    <div id="cardSangre" style="font-size: 5.6pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.1; margin-top: 0.1mm; white-space: nowrap;">-</div>
+                                    <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">TIPO DE SANGRE:</div>
+                                    <div id="cardSangre" style="font-size: 5.6pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.15; margin-top: 0.1mm; white-space: nowrap;">-</div>
                                 </td>
                             </tr>
                         </table>
@@ -528,24 +516,20 @@
                 </div>
 
                 <!-- FOTOGRAFÍA CENTRADA ENTRE RECUADRO Y PIE -->
-                <div style="position: absolute; bottom: 6.8mm; left: 0; width: 54mm; display: flex; justify-content: center; align-items: center;">
-                    <div style="width: 15.8mm; height: 18.2mm; background-color: #e2e8f0; border: 0.6mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.5mm; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
+                <div style="position: absolute; bottom: 7.2mm; left: 0; width: 54mm; display: flex; justify-content: center; align-items: center;">
+                    <div style="width: 15.8mm; height: 18mm; background-color: #e2e8f0; border: 0.6mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.5mm; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
                         <img id="cardFoto" src="" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">
                     </div>
                 </div>
 
                 <!-- PIE DE CREDENCIAL FIJO AL FONDO -->
-                <div id="cardFooter" style="position: absolute; bottom: 0; left: 0; width: 54mm; height: 4.8mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm; transition: background-color 0.3s ease;">
-                    <table style="width: 100%; height: 100%; border-collapse: collapse;">
-                        <tr>
-                            <td style="text-align: left; vertical-align: middle; font-size: 5pt; color: #f1f5f9; font-weight: 700;">
-                                VIGENCIA: <span style="color: #fcd34d; font-weight: 900;">2026 - 2027</span>
-                            </td>
-                            <td style="text-align: right; vertical-align: middle; font-size: 5pt; color: #e2e8f0; font-family: monospace; font-weight: 700;">
-                                C.C.T. 12DCT0007F
-                            </td>
-                        </tr>
-                    </table>
+                <div id="cardFooter" style="position: absolute; bottom: 0; left: 0; width: 54mm; height: 5.5mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm; display: flex; align-items: center; justify-content: space-between; transition: background-color 0.3s ease;">
+                    <span style="font-size: 4.8pt; color: #f1f5f9; font-weight: 700; line-height: 1; white-space: nowrap;">
+                        VIGENCIA: <strong style="color: #fcd34d; font-weight: 900;">2026 - 2027</strong>
+                    </span>
+                    <span style="font-size: 4.8pt; color: #e2e8f0; font-family: monospace; font-weight: 700; line-height: 1; white-space: nowrap;">
+                        C.C.T. 12DCT0007F
+                    </span>
                 </div>
 
             </div>
@@ -554,7 +538,6 @@
             <div class="capa-seguridad-virtual" aria-hidden="true">
                 <div id="tramaSeguridadFrente" class="trama-diagonal"></div>
                 <div id="relojVivoFrente" class="reloj-vivo-virtual">00:00:00</div>
-                <div id="selloSeguridadFrente" class="sello-borde-virtual">116 • VIRTUAL</div>
             </div>
         </div>
     </div>
@@ -659,7 +642,6 @@
 
         function poblarCapaSeguridad(matricula, id) {
             const tramaEl = document.getElementById("tramaSeguridadFrente");
-            const selloEl = document.getElementById("selloSeguridadFrente");
             const codigo = generarCodigoSeguridad(id, matricula);
             const etiqueta = `${matricula || "CETIS116"} • 12DCT0007F • ${codigo}`;
 
@@ -667,9 +649,6 @@
                 tramaEl.innerHTML = Array.from({ length: 24 }, () =>
                     `<div class="trama-item">${escaparHtml(etiqueta)}</div>`
                 ).join("");
-            }
-            if (selloEl) {
-                selloEl.textContent = `116 • ${codigo}`;
             }
         }
 
@@ -745,9 +724,9 @@
                                         </div>
                                     </td>
                                     <td style="vertical-align: middle; text-align: center; padding: 0 1mm;">
-                                        <div style="font-size: 5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.1;">SEP • SEMS • DGETI</div>
-                                        <div style="font-size: 8.5pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.15; margin-top: 0.3mm;">CETis No. 116</div>
-                                        <div style="font-size: 5pt; color: #fecdd3; font-style: italic; line-height: 1.1;">"Antonia Nava de Catalán"</div>
+                                        <div style="font-size: 5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.15;">SEP • SEMS • DGETI</div>
+                                        <div style="font-size: 8.5pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.15; margin-top: 0.25mm;">CETis No. 116</div>
+                                        <div style="font-size: 5pt; color: #fecdd3; font-style: italic; line-height: 1.15;">"Antonia Nava de Catalán"</div>
                                     </td>
                                     <td style="width: 9mm; vertical-align: middle; text-align: right;">
                                         <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
@@ -758,75 +737,75 @@
                             </table>
                         </div>
 
-                        <div style="padding: 0.85mm 2.2mm 0 2.2mm;">
-                            <div style="text-align: center; margin-bottom: 0.4mm;">
-                                <span style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.7pt; font-weight: 800; padding: 0.2mm 2.5mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px;">
+                        <div style="padding: 1mm 2.2mm 0 2.2mm;">
+                            <div style="text-align: center; margin-bottom: 0.45mm;">
+                                <span style="display: inline-flex; align-items: center; justify-content: center; height: 3.1mm; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.6pt; font-weight: 800; padding: 0 2.6mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.4px; line-height: 1;">
                                     ESTUDIANTE ACREDITADO
                                 </span>
                             </div>
 
-                            <div style="text-align: center; font-size: 6.8pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.08; min-height: 5.2mm; max-height: 7.2mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; overflow: hidden; margin-bottom: 0.65mm;">
+                            <div style="text-align: center; font-size: 6.8pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.12; min-height: 5.2mm; max-height: 7.2mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; overflow: hidden; margin-bottom: 0.65mm;">
                                 ${nombre}
                             </div>
 
-                            <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.45mm 1.4mm; text-align: center; margin-bottom: 0.7mm;">
-                                <div style="font-size: 4.1pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.05;">
-                                    ESPECIALIDAD
-                                </div>
-                                <div style="font-size: 5.7pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; line-height: 1.08; margin-top: 0.1mm;">
-                                    ${especialidad}
-                                </div>
-                            </div>
+                            <table style="width: 100%; height: 6.4mm; background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; border-collapse: separate; border-spacing: 0; margin-bottom: 0.75mm;">
+                                <tr>
+                                    <td style="vertical-align: middle; text-align: center; padding: 0.55mm 1.4mm;">
+                                        <div style="font-size: 4pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.1;">
+                                            ESPECIALIDAD
+                                        </div>
+                                        <div style="font-size: 5.4pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; line-height: 1.15; margin-top: 0.2mm;">
+                                            ${especialidad}
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
 
                             <div style="background-color: rgba(255, 255, 255, 0.88); border: 0.3mm solid #94a3b8; border-radius: 1.5mm; padding: 0.7mm 1.4mm;">
                                 <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                                     <tr>
                                         <td style="width: 58%; padding-bottom: 0.5mm; vertical-align: top;">
-                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">NO. CONTROL:</div>
-                                            <div style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.1; margin-top: 0.1mm;">${matricula}</div>
+                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">NO. CONTROL:</div>
+                                            <div style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.1mm;">${matricula}</div>
                                         </td>
                                         <td style="width: 42%; padding-bottom: 0.5mm; vertical-align: top; text-align: right;">
-                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">SEMESTRE / GRUPO:</div>
-                                            <div style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.1; margin-top: 0.1mm;">${semestreGrupo}</div>
+                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">SEMESTRE / GRUPO:</div>
+                                            <div style="font-size: 6.2pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15; margin-top: 0.1mm;">${semestreGrupo}</div>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td colspan="2" style="padding: 0.45mm 0; border-top: 0.2mm solid #e2e8f0; border-bottom: 0.2mm solid #e2e8f0; vertical-align: middle;">
-                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">CURP:</div>
-                                            <div style="font-size: 5.9pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.12; margin-top: 0.1mm; word-break: break-all;">${curp}</div>
+                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">CURP:</div>
+                                            <div style="font-size: 5.9pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.15; margin-top: 0.1mm; word-break: break-all;">${curp}</div>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="width: 45%; padding-top: 0.45mm; vertical-align: bottom;">
-                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TURNO:</div>
-                                            <div style="font-size: 5.7pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; margin-top: 0.1mm;">${turno}</div>
+                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">TURNO:</div>
+                                            <div style="font-size: 5.7pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; margin-top: 0.1mm;">${turno}</div>
                                         </td>
                                         <td style="width: 55%; padding-top: 0.45mm; vertical-align: bottom; text-align: right;">
-                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1;">TIPO DE SANGRE:</div>
-                                            <div style="font-size: 5.6pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.1; margin-top: 0.1mm; white-space: nowrap;">${sangre}</div>
+                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">TIPO DE SANGRE:</div>
+                                            <div style="font-size: 5.6pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.15; margin-top: 0.1mm; white-space: nowrap;">${sangre}</div>
                                         </td>
                                     </tr>
                                 </table>
                             </div>
                         </div>
 
-                        <div style="position: absolute; bottom: 6.8mm; left: 0; width: 54mm; display: flex; justify-content: center; align-items: center;">
-                            <div style="width: 15.8mm; height: 18.2mm; background-color: #e2e8f0; border: 0.6mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.5mm; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
+                        <div style="position: absolute; bottom: 7.2mm; left: 0; width: 54mm; display: flex; justify-content: center; align-items: center;">
+                            <div style="width: 15.8mm; height: 18mm; background-color: #e2e8f0; border: 0.6mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.5mm; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
                                 ${fotoSrc ? `<img src="${fotoSrc}" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">` : ""}
                             </div>
                         </div>
 
-                        <div style="position: absolute; bottom: 0; left: 0; width: 54mm; height: 4.8mm; background-color: ${colorInstitucional}; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm;">
-                            <table style="width: 100%; height: 100%; border-collapse: collapse;">
-                                <tr>
-                                    <td style="text-align: left; vertical-align: middle; font-size: 5pt; color: #f1f5f9; font-weight: 700;">
-                                        VIGENCIA: <span style="color: #fcd34d; font-weight: 900;">2026 - 2027</span>
-                                    </td>
-                                    <td style="text-align: right; vertical-align: middle; font-size: 5pt; color: #e2e8f0; font-family: monospace; font-weight: 700;">
-                                        C.C.T. 12DCT0007F
-                                    </td>
-                                </tr>
-                            </table>
+                        <div style="position: absolute; bottom: 0; left: 0; width: 54mm; height: 5.5mm; background-color: ${colorInstitucional}; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm; display: flex; align-items: center; justify-content: space-between;">
+                            <span style="font-size: 4.8pt; color: #f1f5f9; font-weight: 700; line-height: 1; white-space: nowrap;">
+                                VIGENCIA: <strong style="color: #fcd34d; font-weight: 900;">2026 - 2027</strong>
+                            </span>
+                            <span style="font-size: 4.8pt; color: #e2e8f0; font-family: monospace; font-weight: 700; line-height: 1; white-space: nowrap;">
+                                C.C.T. 12DCT0007F
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -987,17 +966,13 @@
                             </table>
                         </div>
 
-                        <div style="width: 54mm; height: 4.8mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm;">
-                            <table style="width: 100%; height: 100%; border-collapse: collapse;">
-                                <tr>
-                                    <td style="text-align: left; vertical-align: middle; font-size: 4.8pt; color: #ffffff; font-weight: 800; letter-spacing: 0.2px;">
-                                        SISTEMA ESCOLARIZADO
-                                    </td>
-                                    <td style="text-align: right; vertical-align: middle; font-size: 4.8pt; color: #fcd34d; font-weight: 900;">
-                                        SEP 2026
-                                    </td>
-                                </tr>
-                            </table>
+                        <div style="width: 54mm; height: 5.5mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm; display: flex; align-items: center; justify-content: space-between;">
+                            <span style="font-size: 4.8pt; color: #ffffff; font-weight: 800; letter-spacing: 0.2px; line-height: 1; white-space: nowrap;">
+                                SISTEMA ESCOLARIZADO
+                            </span>
+                            <span style="font-size: 4.8pt; color: #fcd34d; font-weight: 900; line-height: 1; white-space: nowrap;">
+                                SEP 2026
+                            </span>
                         </div>
                     </div>
                 </div>
