@@ -253,7 +253,7 @@
                     "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
             }
 
-            const CACHE_LOCAL_KEY = "cetis116_padron_redi_cache_v1";
+            const CACHE_LOCAL_KEY = "cetis116_padron_redi_cache_v2";
             const PROJECT_ID = "credencialescetis116";
             const REST_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/padron_redi`;
 
@@ -382,7 +382,7 @@
                     if (semFiltro && String(r.semestre) !== semFiltro) return false;
                     if (turnoFiltro && !window.normalizarTexto(r.turno).includes(turnoFiltro)) return false;
                     if (!q) return true;
-                    const bloque = window.normalizarTexto(`${r.matricula} ${r.nombreCompleto} ${r.curp} ${r.especialidad}`);
+                    const bloque = window.normalizarTexto(`${r.matricula} ${r.nombreCompleto} ${r.curp} ${r.especialidad} ${r.semestre}${r.grupo}`);
                     return bloque.includes(q);
                 });
 
@@ -396,11 +396,11 @@
                     return;
                 }
 
-                tbody.innerHTML = filtrados.slice(0, 250).map(r => {
+                tbody.innerHTML = filtrados.slice(0, 350).map(r => {
                     const mat = window.escaparHtml(r.matricula || r.id);
                     const nom = window.escaparHtml(r.nombreCompleto);
                     const curp = window.escaparHtml(r.curp);
-                    const esp = window.escaparHtml(r.especialidad);
+                    const esp = window.escaparHtml(r.especialidad || "-");
                     const semGpo = `${window.escaparHtml(r.semestre || "-")}° "${window.escaparHtml(r.grupo || "-")}"`;
                     const turno = window.escaparHtml(r.turno || "-");
                     const estatus = window.escaparHtml(r.estatus || "INSCRITO");
@@ -465,16 +465,28 @@
                 };
             }
 
+            // Paginación completa con nextPageToken para traer todos los registros (>300)
             async function cargarPadronDesdeRest() {
                 try {
-                    const res = await fetch(`${REST_BASE}?pageSize=1000`);
-                    if (!res.ok) return;
-                    const data = await res.json();
-                    const docs = Array.isArray(data.documents) ? data.documents : [];
-                    window.registrosRedi = docs.map(parsearDocumentoFirestore);
+                    const todos = [];
+                    let pageToken = "";
+
+                    do {
+                        const url = `${REST_BASE}?pageSize=1000${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`;
+                        const res = await fetch(url);
+                        if (!res.ok) break;
+                        const data = await res.json();
+                        const docs = Array.isArray(data.documents) ? data.documents : [];
+                        todos.push(...docs.map(parsearDocumentoFirestore));
+                        pageToken = data.nextPageToken || "";
+                    } while (pageToken);
+
+                    window.registrosRedi = todos;
                     window.guardarCacheLocal(window.registrosRedi);
                     window.refrescarVista();
-                } catch (_) {}
+                } catch (err) {
+                    console.error("Error cargando padrón paginado:", err);
+                }
             }
 
             async function guardarAlumnoRest(alumno) {
@@ -632,7 +644,59 @@
                 };
             }
 
-            function parsearLineaRediPdf(lineaRaw) {
+            // Detecta metadatos de encabezado del PDF y del nombre del archivo (ej. REDIS/1A.pdf)
+            function detectarMetadatosPdf(renglones, nombreArchivo = "") {
+                const meta = {
+                    semestre: null,
+                    grupo: null,
+                    turno: null,
+                    especialidad: ""
+                };
+
+                const matchNombre = String(nombreArchivo).match(/(?:^|[\\/])([1-6])\s*([A-Z])\.pdf$/i);
+                if (matchNombre) {
+                    meta.semestre = parseInt(matchNombre[1], 10);
+                    meta.grupo = matchNombre[2].toUpperCase();
+                }
+
+                const bloqueEncabezado = window.normalizarTexto(renglones.slice(0, 18).join(" | "));
+
+                if (bloqueEncabezado.includes("VESPERTINO")) {
+                    meta.turno = "VESPERTINO";
+                } else if (bloqueEncabezado.includes("MATUTINO")) {
+                    meta.turno = "MATUTINO";
+                }
+
+                const matchSemGpo = bloqueEncabezado.match(/(?:GRUPO|SEMESTRE)[^A-Z0-9]{0,8}([1-6])\s*°?\s*[-/]?\s*([A-Z])\b/);
+                if (matchSemGpo) {
+                    meta.semestre = meta.semestre || parseInt(matchSemGpo[1], 10);
+                    meta.grupo = meta.grupo || matchSemGpo[2].toUpperCase();
+                }
+
+                const catalogoEspecialidades = [
+                    "LABORATORISTA CLINICO",
+                    "ADMINISTRACION DE RECURSOS HUMANOS",
+                    "SOPORTE Y MANTENIMIENTO DE EQUIPO DE COMPUTO",
+                    "PROGRAMACION",
+                    "CONTABILIDAD",
+                    "ELECTRONICA",
+                    "ELECTRICIDAD",
+                    "CONSTRUCCION",
+                    "MECATRONICA",
+                    "OFIMATICA"
+                ];
+
+                for (const esp of catalogoEspecialidades) {
+                    if (bloqueEncabezado.includes(esp)) {
+                        meta.especialidad = esp;
+                        break;
+                    }
+                }
+
+                return meta;
+            }
+
+            function parsearLineaRediPdf(lineaRaw, metaPdf = {}) {
                 const linea = String(lineaRaw || "").replace(/\s+/g, " ").trim();
                 if (!linea) return null;
 
@@ -648,11 +712,11 @@
                     resto = resto.replace(matchCurp[0], " ").replace(/\s+/g, " ").trim();
                 }
 
-                let semestre = 1;
-                let grupo = "A";
-                const matchSemGpo = resto.match(/\b([1-6])\s*°?\s*[-/]?\s*([A-IW])\b/i);
-                if (matchSemGpo) {
-                    semestre = parseInt(matchSemGpo[1], 10) || 1;
+                let semestre = metaPdf.semestre || 1;
+                let grupo = metaPdf.grupo || "A";
+                const matchSemGpo = resto.match(/\b([1-6])\s*°?\s*[-/]?\s*([A-Z])\b/i);
+                if (matchSemGpo && !metaPdf.grupo) {
+                    semestre = parseInt(matchSemGpo[1], 10) || semestre;
                     grupo = matchSemGpo[2].toUpperCase();
                     resto = resto.replace(matchSemGpo[0], " ").replace(/\s+/g, " ").trim();
                 }
@@ -660,9 +724,16 @@
                 const estatusMatch = window.normalizarTexto(resto).match(/\b(BAJA DEFINITIVA|BAJA TEMPORAL|REINSCRITO|INSCRITO|BAJA)\b/);
                 const estatus = estatusMatch ? estatusMatch[1] : "INSCRITO";
 
-                const turno = window.normalizarTexto(resto).includes("VESP") ? "VESPERTINO" : "MATUTINO";
+                let turno = metaPdf.turno || "MATUTINO";
+                if (window.normalizarTexto(resto).includes("VESP")) turno = "VESPERTINO";
+                else if (window.normalizarTexto(resto).includes("MAT")) turno = "MATUTINO";
+
+                // Limpia número de lista inicial (1..60) y columnas de sexo/edad al final (ej. "M 15", "H 16")
                 const nombreCompleto = resto
+                    .replace(/^\d{1,3}\s+/, "")
                     .replace(/\b(MATUTINO|VESPERTINO|INSCRITO|REINSCRITO|BAJA TEMPORAL|BAJA DEFINITIVA|BAJA)\b/gi, "")
+                    .replace(/\b[HM]\s+\d{1,2}\b/gi, "")
+                    .replace(/\b\d{1,2}\s+[HM]\b/gi, "")
                     .replace(/\s+/g, " ")
                     .trim()
                     .toUpperCase();
@@ -673,7 +744,7 @@
                     matricula,
                     nombreCompleto,
                     curp,
-                    especialidad: "",
+                    especialidad: metaPdf.especialidad || "",
                     semestre,
                     grupo,
                     turno,
@@ -682,13 +753,14 @@
                 };
             }
 
-            async function extraerRegistrosDesdePdf(archivo, alAvanzarPagina = null) {
+            async function extraerRegistrosDesdePdf(archivo, alAvanzarPagina = null, nombreArchivo = "") {
                 if (!window.pdfjsLib) {
                     throw new Error("No cargó la librería PDF.js.");
                 }
                 const buffer = await archivo.arrayBuffer();
                 const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
                 const encontrados = [];
+                let metaPdf = {};
 
                 for (let p = 1; p <= pdf.numPages; p++) {
                     const pagina = await pdf.getPage(p);
@@ -706,8 +778,12 @@
                         .sort((a, b) => b[0] - a[0])
                         .map(([, partes]) => partes.sort((a, b) => a.x - b.x).map(x => x.str).join(" "));
 
+                    if (p === 1) {
+                        metaPdf = detectarMetadatosPdf(renglonesOrdenados, nombreArchivo || archivo.name || "");
+                    }
+
                     for (const linea of renglonesOrdenados) {
-                        const reg = parsearLineaRediPdf(linea);
+                        const reg = parsearLineaRediPdf(linea, metaPdf);
                         if (reg) encontrados.push(reg);
                     }
 
@@ -726,7 +802,7 @@
                 document.getElementById("contadorDetectados").textContent = lista.length;
                 document.getElementById("muestraPreview").innerHTML = lista
                     .slice(0, 6)
-                    .map(x => `<div>• ${window.escaparHtml(x.matricula)} — ${window.escaparHtml(x.nombreCompleto)} (${x.semestre}° "${window.escaparHtml(x.grupo)}")</div>`)
+                    .map(x => `<div>• ${window.escaparHtml(x.matricula)} — ${window.escaparHtml(x.nombreCompleto)} (${x.semestre}° "${window.escaparHtml(x.grupo)}"${x.especialidad ? ` • ${window.escaparHtml(x.especialidad)}` : ""})</div>`)
                     .join("");
             }
 
@@ -758,7 +834,8 @@
                         }
                         window.actualizarBarraEstado(25, "Descomprimiendo archivo ZIP...", "cargando");
                         const zip = await window.JSZip.loadAsync(await archivo.arrayBuffer());
-                        const entradasValidas = Object.entries(zip.files).filter(([, entrada]) => !entrada.dir);
+                        const entradasValidas = Object.entries(zip.files)
+                            .filter(([nombre, entrada]) => !entrada.dir && !nombre.includes("__MACOSX"));
                         const acumulados = [];
 
                         for (let i = 0; i < entradasValidas.length; i++) {
@@ -770,7 +847,7 @@
                             if (lower.endsWith(".pdf")) {
                                 const bytes = await entrada.async("uint8array");
                                 const blobPdf = new Blob([bytes], { type: "application/pdf" });
-                                const extraidos = await extraerRegistrosDesdePdf(blobPdf);
+                                const extraidos = await extraerRegistrosDesdePdf(blobPdf, null, nombreEntrada);
                                 acumulados.push(...extraidos);
                             } else if (lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".csv")) {
                                 const buf = await entrada.async("arraybuffer");
@@ -794,7 +871,7 @@
                         const extraidos = await extraerRegistrosDesdePdf(archivo, (pag, totalPags) => {
                             const pct = 15 + Math.round((pag / Math.max(1, totalPags)) * 75);
                             window.actualizarBarraEstado(pct, `Escaneando PDF página ${pag} de ${totalPags}...`, "cargando");
-                        });
+                        }, archivo.name);
                         if (extraidos.length === 0) {
                             throw new Error("El PDF no tiene texto seleccionable o no se detectaron matrículas.");
                         }
