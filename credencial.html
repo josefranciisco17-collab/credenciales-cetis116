@@ -65,23 +65,24 @@
             gap: 5mm;
             transform: rotate(-24deg);
             align-content: center;
-            opacity: 0.085;
+            opacity: 0.045;
         }
 
         .trama-item {
             font-family: monospace;
-            font-size: 4.3pt;
+            font-size: 3.8pt;
             font-weight: 900;
             color: #0f172a;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.35px;
             white-space: nowrap;
             text-align: center;
         }
 
         .sello-borde-virtual {
             position: absolute;
-            bottom: 5.1mm;
-            right: 1.4mm;
+            bottom: 5.2mm;
+            left: 2.2mm;
+            right: auto;
             z-index: 5;
             background: rgba(15, 23, 42, 0.82);
             color: #fcd34d;
@@ -1071,12 +1072,11 @@
         function estamparMetadatosPng(canvas, data, id, ladoTexto) {
             const ahora = new Date();
             const fechaStr = ahora.toLocaleDateString("es-MX");
-            const horaStr = ahora.toLocaleTimeString("es-MX", { hour12: false });
             const codigo = generarCodigoSeguridad(id, data?.matricula);
-            const pieExtra = `CETIS 116 • ${ladoTexto} • ${fechaStr} ${horaStr} • FOLIO:${codigo}`;
+            const pieExtra = `CETIS 116 • ${ladoTexto} • ${fechaStr} • FOLIO:${codigo}`;
 
             const out = document.createElement("canvas");
-            const margenInferior = 26;
+            const margenInferior = 30;
             out.width = canvas.width;
             out.height = canvas.height + margenInferior;
 
@@ -1086,7 +1086,7 @@
             ctx.drawImage(canvas, 0, 0);
 
             ctx.fillStyle = "#fcd34d";
-            ctx.font = "bold 11px monospace";
+            ctx.font = "bold 9.5px monospace";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(pieExtra, out.width / 2, canvas.height + margenInferior / 2);
@@ -1109,6 +1109,9 @@
             const btnAmbos = document.getElementById("btnDescargarPngAmbos");
             if (btnFrente) btnFrente.disabled = true;
             if (btnAmbos) btnAmbos.disabled = true;
+
+            const teniaModoVirtual = document.body.classList.contains("modo-virtual-activo");
+            document.body.classList.remove("modo-virtual-activo");
 
             try {
                 actualizarGuiaImpresion("Generando PNG protegido con sello y micro-trama...");
@@ -1170,6 +1173,9 @@
                 console.error("Error al generar PNG:", err);
                 actualizarGuiaImpresion("No se pudo generar el PNG. Verifica que las imágenes del plantel permitan lectura en canvas.");
             } finally {
+                if (teniaModoVirtual) {
+                    document.body.classList.add("modo-virtual-activo");
+                }
                 if (btnFrente) btnFrente.disabled = false;
                 if (btnAmbos) btnAmbos.disabled = false;
             }
