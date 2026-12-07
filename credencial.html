@@ -1043,7 +1043,7 @@
             const pieExtra = `CETIS 116 • ${ladoTexto} • ${fechaStr} • FOLIO:${codigo}`;
 
             const out = document.createElement("canvas");
-            const margenInferior = 34;
+            const margenInferior = 36;
             out.width = canvas.width;
             out.height = canvas.height + margenInferior;
 
@@ -1052,53 +1052,14 @@
             ctx.fillRect(0, 0, out.width, out.height);
             ctx.drawImage(canvas, 0, 0);
 
+            const tamFuente = Math.max(11, Math.min(16, Math.round(out.width / 46)));
             ctx.fillStyle = "#fcd34d";
-            ctx.font = "bold 13px monospace";
+            ctx.font = `bold ${tamFuente}px monospace`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(pieExtra, out.width / 2, canvas.height + margenInferior / 2);
 
             return out;
-        }
-
-        function crearClonFijoPng(origenEl) {
-            const host = document.createElement("div");
-            host.style.position = "fixed";
-            host.style.left = "-10000px";
-            host.style.top = "0";
-            host.style.width = "612px";
-            host.style.height = "969px";
-            host.style.overflow = "hidden";
-            host.style.pointerEvents = "none";
-            host.style.zIndex = "-1";
-
-            const clon = origenEl.cloneNode(true);
-            clon.style.width = "612px";
-            clon.style.height = "969px";
-            clon.style.borderRadius = "18px";
-            clon.style.boxShadow = "none";
-
-            const badge = clon.querySelector("#badgeAcreditado, span");
-            if (badge) {
-                badge.style.fontSize = "13px";
-                badge.style.lineHeight = "1.3";
-                badge.style.padding = "4px 12px";
-            }
-
-            const espEl = clon.querySelector("#cardEspecialidad");
-            if (espEl) {
-                espEl.style.fontSize = "14.5px";
-                espEl.style.lineHeight = "1.25";
-            }
-
-            const tramaGrid = clon.querySelector(".trama-diagonal");
-            if (tramaGrid) {
-                tramaGrid.style.opacity = "0.02";
-            }
-
-            host.appendChild(clon);
-            document.body.appendChild(host);
-            return { host, clon };
         }
 
         window.descargarCredencialPng = async function(modoDescarga = "frente") {
@@ -1120,22 +1081,16 @@
             const teniaModoVirtual = document.body.classList.contains("modo-virtual-activo");
             document.body.classList.remove("modo-virtual-activo");
 
-            let clonFrenteObj = null;
-            let clonReversoObj = null;
             const buffer = document.getElementById("bufferReversoVirtual");
 
             try {
-                actualizarGuiaImpresion("Generando PNG alineado con sello y micro-trama...");
+                actualizarGuiaImpresion("Generando PNG con sello y micro-trama...");
                 poblarCapaSeguridad(alumnoActualData.matricula, alumnoActualId);
                 await esperarImagenesListas(document.getElementById("tarjetaPrincipal"));
 
-                clonFrenteObj = crearClonFijoPng(document.getElementById("tarjetaPrincipal"));
-                await esperarImagenesListas(clonFrenteObj.host);
-
-                const canvasFrenteRaw = await html2canvas(clonFrenteObj.clon, {
-                    scale: 1,
-                    width: 612,
-                    height: 969,
+                // Captura directa del elemento en pantalla para conservar proporciones exactas
+                const canvasFrenteRaw = await html2canvas(document.getElementById("tarjetaPrincipal"), {
+                    scale: 3,
                     useCORS: true,
                     allowTaint: true,
                     backgroundColor: "#fcfaf5"
@@ -1147,19 +1102,14 @@
                 if (modoDescarga === "ambos") {
                     buffer.style.display = "block";
                     buffer.style.position = "fixed";
-                    buffer.style.left = "-10000px";
+                    buffer.style.left = "-9999px";
                     buffer.innerHTML = crearReversoHtml(alumnoActualData, "qrBufferVirtualPng");
                     renderizarQr("qrBufferVirtualPng", alumnoActualId);
                     await esperarImagenesListas(buffer);
 
                     const tarjetaReverso = buffer.querySelector(".cr80-card");
-                    clonReversoObj = crearClonFijoPng(tarjetaReverso);
-                    await esperarImagenesListas(clonReversoObj.host);
-
-                    const canvasReversoRaw = await html2canvas(clonReversoObj.clon, {
-                        scale: 1,
-                        width: 612,
-                        height: 969,
+                    const canvasReversoRaw = await html2canvas(tarjetaReverso, {
+                        scale: 3,
                         useCORS: true,
                         allowTaint: true,
                         backgroundColor: "#fcfaf5"
@@ -1191,12 +1141,6 @@
                 console.error("Error al generar PNG:", err);
                 actualizarGuiaImpresion("No se pudo generar el PNG. Verifica que las imágenes del plantel permitan lectura en canvas.");
             } finally {
-                if (clonFrenteObj && clonFrenteObj.host.parentNode) {
-                    clonFrenteObj.host.parentNode.removeChild(clonFrenteObj.host);
-                }
-                if (clonReversoObj && clonReversoObj.host.parentNode) {
-                    clonReversoObj.host.parentNode.removeChild(clonReversoObj.host);
-                }
                 if (buffer) {
                     buffer.innerHTML = "";
                     buffer.style.display = "none";
