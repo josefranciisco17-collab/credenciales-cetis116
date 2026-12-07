@@ -126,6 +126,9 @@
             <p id="userEmailDisplay" class="text-[10px] text-amber-200/90 font-mono tracking-wide mt-0.5">Sesión Activa</p>
         </div>
         <div class="flex items-center justify-center gap-2 pt-2 border-t border-amber-500/30 w-full flex-wrap">
+            <a href="padron-redis.html" class="bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-400/50 px-4 py-1.5 rounded-xl text-[10px] font-black uppercase transition shadow cursor-pointer flex items-center gap-1.5">
+                <span>🗂️</span> Padrón REDI
+            </a>
             <a href="registro_personal.html" class="bg-amber-500 hover:bg-amber-400 text-[#1a1205] px-4 py-1.5 rounded-xl text-[10px] font-black uppercase transition shadow cursor-pointer flex items-center gap-1.5">
                 <span>👔</span> Credencial Docente
             </a>
@@ -206,7 +209,7 @@
                     <span>📥</span> Solicitudes de Alumnos por Validar (<span id="contadorSolicitudes" class="font-mono">0</span>)
                 </h2>
                 <p class="text-[11px] text-slate-400 mt-0.5">
-                    Verifica fotografía, firma y datos oficiales para evitar bromas o duplicados antes de cargar a la plataforma.
+                    El sistema comprueba en <strong>Padrón REDI</strong> que el alumno esté inscrito y vigente antes de cargar su credencial.
                 </p>
             </div>
             <button type="button" onclick="window.cargarSolicitudesPendientes(true)" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase transition cursor-pointer self-start sm:self-auto">
@@ -232,9 +235,9 @@
             <button id="btnBorrarTodosPadron" onclick="window.eliminarTodosRegistros()" class="bg-rose-700 hover:bg-rose-800 text-white font-extrabold px-3 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
                 <span>🗑️</span> Borrar Todos
             </button>
-            <a href="registro.html" class="btn-gold font-extrabold px-4 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+            <button type="button" onclick="window.iniciarNuevoRegistroValidado()" class="btn-gold font-extrabold px-4 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
                 <span>➕</span> Nuevo Registro
-            </a>
+            </button>
         </div>
     </div>
 
@@ -277,6 +280,7 @@
                     <option value="Entregada">Entregada</option>
                     <option value="REPOSICION">🔁 Solo reposiciones</option>
                     <option value="DUPLICADOS">🚨 Matrículas duplicadas</option>
+                    <option value="FUERA_REDI">🚫 Fuera de REDI / Baja</option>
                     <option value="SIN_FOTO">📷 Sin foto</option>
                     <option value="FOTO_PESADA">⚖️ Foto pesada (&gt;250KB)</option>
                     <option value="INCOMPLETOS">⚠️ Datos incompletos</option>
@@ -400,11 +404,12 @@
     <!-- SCRIPT DE CONEXIÓN A FIRESTORE Y LÓGICA COMPLETA -->
     <script type="module">
         import { db } from "./firebase-config.js";
-        import { collection, getDocs, deleteDoc, doc, updateDoc, writeBatch, addDoc, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { collection, getDocs, getDoc, deleteDoc, doc, updateDoc, writeBatch, addDoc, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         let padronCompleto = [];
         let padronFiltrado = [];
         let solicitudesPendientes = [];
+        let mapaRediPorMatricula = new Map();
         let seleccionados = new Set();
         let matriculasDuplicadasSet = new Set();
         const esAdmin = tienePermisoAdmin;
@@ -419,6 +424,91 @@
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#39;");
+        }
+
+        function normalizarMat(mat) {
+            return String(mat || "").trim().toUpperCase();
+        }
+
+        function esEstatusVigenteRedi(estatus) {
+            const st = String(estatus || "INSCRITO").trim().toUpperCase();
+            return st.includes("INSCRIT") || st.includes("REINSCRIT") || st === "ACTIVO";
+        }
+
+        async function cargarPadronRedi() {
+            try {
+                const snap = await getDocs(collection(db, "padron_redi"));
+                mapaRediPorMatricula.clear();
+                snap.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const key = normalizarMat(data.matricula || docSnap.id);
+                    if (key) {
+                        mapaRediPorMatricula.set(key, { id: docSnap.id, ...data });
+                    }
+                });
+            } catch (err) {
+                console.warn("No se pudo cargar padron_redi:", err);
+            }
+        }
+
+        async function consultarEstadoRedi(matriculaRaw) {
+            const mat = normalizarMat(matriculaRaw);
+            if (!mat) {
+                return { inscrito: false, motivo: "La matrícula está vacía." };
+            }
+
+            let reg = mapaRediPorMatricula.get(mat);
+            if (!reg) {
+                try {
+                    const dSnap = await getDoc(doc(db, "padron_redi", mat));
+                    if (dSnap.exists()) {
+                        reg = { id: dSnap.id, ...dSnap.data() };
+                        mapaRediPorMatricula.set(mat, reg);
+                    }
+                } catch (_) {}
+            }
+
+            if (!reg) {
+                return {
+                    inscrito: false,
+                    motivo: `La matrícula "${mat}" no figura en el Padrón REDI del CETis No. 116.`
+                };
+            }
+
+            if (!esEstatusVigenteRedi(reg.estatus)) {
+                return {
+                    inscrito: false,
+                    motivo: `La matrícula "${mat}" (${reg.nombreCompleto || ""}) figura como "${reg.estatus || "BAJA"}" en REDI.`
+                };
+            }
+
+            return { inscrito: true, registro: reg };
+        }
+
+        function estaFueraDeRedi(alumno) {
+            if (mapaRediPorMatricula.size === 0) return false;
+            const mat = normalizarMat(alumno.matricula);
+            if (!mat) return true;
+            const reg = mapaRediPorMatricula.get(mat);
+            if (!reg) return true;
+            return !esEstatusVigenteRedi(reg.estatus);
+        }
+
+        window.iniciarNuevoRegistroValidado = function() {
+            const matInput = prompt("Ingresa el número de control del alumno a validar en REDI:");
+            if (matInput === null) return;
+            const matLimpia = normalizarMat(matInput);
+            if (!matLimpia) {
+                mostrarAlerta("Debes ingresar un número de control válido.");
+                return;
+            }
+            consultarEstadoRedi(matLimpia).then((res) => {
+                if (!res.inscrito) {
+                    mostrarAlerta(`⛔ Acceso denegado:\n${res.motivo}\n\nSolo se pueden generar credenciales para alumnos inscritos en el plantel.`);
+                    return;
+                }
+                window.location.href = `registro.html?matricula=${encodeURIComponent(matLimpia)}`;
+            });
         }
 
         document.addEventListener("keydown", (e) => {
@@ -486,7 +576,6 @@
             document.getElementById('colaImpresionModal').style.display = 'none';
         }
 
-        // Envía ÚNICAMENTE los alumnos seleccionados (hasta 6 distintos, sin repetir) a credencial.html
         window.imprimirLoteSeleccionadosDosCaras = function() {
             const ordenVisible = padronFiltrado.map(item => item.id).filter(id => seleccionados.has(id));
             [...seleccionados].forEach(id => {
@@ -546,7 +635,7 @@
         function calcularDuplicados() {
             const conteo = new Map();
             padronCompleto.forEach(item => {
-                const mat = (item.matricula || "").trim().toUpperCase();
+                const mat = normalizarMat(item.matricula);
                 if (!mat) return;
                 conteo.set(mat, (conteo.get(mat) || 0) + 1);
             });
@@ -556,7 +645,7 @@
         }
 
         function esMatriculaDuplicada(data) {
-            const mat = (data.matricula || "").trim().toUpperCase();
+            const mat = normalizarMat(data.matricula);
             return Boolean(mat && matriculasDuplicadasSet.has(mat));
         }
 
@@ -668,16 +757,19 @@
 
                 grid.innerHTML = "";
                 solicitudesPendientes.forEach((s) => {
-                    const matLimpia = (s.matricula || "").trim().toUpperCase();
+                    const matLimpia = normalizarMat(s.matricula);
                     const curpLimpia = (s.curp || "").trim().toUpperCase();
+                    const regRedi = mapaRediPorMatricula.size > 0 ? mapaRediPorMatricula.get(matLimpia) : null;
+                    const enRediVigente = mapaRediPorMatricula.size === 0 ? true : Boolean(regRedi && esEstatusVigenteRedi(regRedi.estatus));
+
                     const yaExisteEnPadron = padronCompleto.some(a =>
-                        (matLimpia && (a.matricula || "").trim().toUpperCase() === matLimpia) ||
+                        (matLimpia && normalizarMat(a.matricula) === matLimpia) ||
                         (curpLimpia && (a.curp || "").trim().toUpperCase() === curpLimpia)
                     );
                     const infoFoto = analizarFoto(s);
 
                     const card = document.createElement("div");
-                    card.className = "bg-slate-800/95 border border-slate-700 hover:border-amber-500/60 rounded-xl p-3 flex flex-col justify-between gap-2.5 transition";
+                    card.className = `bg-slate-800/95 border ${enRediVigente ? "border-slate-700 hover:border-amber-500/60" : "border-rose-500/70"} rounded-xl p-3 flex flex-col justify-between gap-2.5 transition`;
                     card.innerHTML = `
                         <div class="flex gap-3 items-start">
                             <img src="${escaparHtml(s.fotoBase64 || '')}" alt="Foto alumno" class="w-16 h-20 object-cover rounded-lg border-2 border-amber-400 bg-slate-700 shrink-0">
@@ -691,6 +783,11 @@
                                 </div>
                                 <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
                                     <span class="text-[9px] font-mono text-emerald-400">${escaparHtml(infoFoto.estadoTexto)}</span>
+                                    ${mapaRediPorMatricula.size > 0
+                                        ? (enRediVigente
+                                            ? `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 text-[8px] font-black px-1.5 py-0.5 rounded uppercase">En REDI</span>`
+                                            : `<span class="bg-rose-500/25 text-rose-300 border border-rose-400/60 text-[8px] font-black px-1.5 py-0.5 rounded uppercase">No en REDI</span>`)
+                                        : ''}
                                     ${yaExisteEnPadron ? `<span class="bg-amber-500/20 text-amber-300 border border-amber-400/50 text-[8px] font-black px-1.5 py-0.5 rounded uppercase">Ya en padrón</span>` : ''}
                                 </div>
                             </div>
@@ -741,8 +838,17 @@
             const sol = solicitudesPendientes.find(item => item.id === idSolicitud);
             if (!sol) return;
 
-            const matLimpia = (sol.matricula || "").trim().toUpperCase();
+            const matLimpia = normalizarMat(sol.matricula);
             const curpLimpia = (sol.curp || "").trim().toUpperCase();
+
+            // Comprobar alta e inscripción vigente en Padrón REDI antes de cargar a la plataforma
+            if (mapaRediPorMatricula.size > 0) {
+                const validacionRedi = await consultarEstadoRedi(matLimpia);
+                if (!validacionRedi.inscrito) {
+                    mostrarAlerta(`⛔ No se puede cargar a la plataforma:\n${validacionRedi.motivo}`);
+                    return;
+                }
+            }
 
             try {
                 const consultas = [];
@@ -765,7 +871,7 @@
 
                 const payloadPadron = {
                     nombreCompleto: (sol.nombreCompleto || "").trim().toUpperCase(),
-                    matricula: (sol.matricula || "").trim(),
+                    matricula: matLimpia,
                     curp: curpLimpia,
                     especialidad: (sol.especialidad || "").trim().toUpperCase(),
                     semestre: parseInt(sol.semestre, 10) || 1,
@@ -977,6 +1083,8 @@
                     coincideEst = esRegistroReposicion(item);
                 } else if (est === "DUPLICADOS") {
                     coincideEst = esMatriculaDuplicada(item);
+                } else if (est === "FUERA_REDI") {
+                    coincideEst = estaFueraDeRedi(item);
                 } else if (est === "SIN_FOTO") {
                     coincideEst = !infoFoto.tieneFoto;
                 } else if (est === "FOTO_PESADA") {
@@ -1025,6 +1133,7 @@
                 const infoFoto = analizarFoto(data);
                 const esReposicion = esRegistroReposicion(data);
                 const esDuplicado = esMatriculaDuplicada(data);
+                const fueraRedi = estaFueraDeRedi(data);
                 const estaSeleccionado = seleccionados.has(id);
                 const claseSem = obtenerClaseSemaforoSemestre(data.semestre);
 
@@ -1051,6 +1160,7 @@
                         <div class="font-bold uppercase text-slate-900 flex items-center gap-1.5 flex-wrap justify-end md:justify-start">
                             <span>${data.nombreCompleto || 'Sin Nombre'}</span>
                             ${esReposicion ? `<span class="bg-orange-100 text-orange-800 border border-orange-300 text-[8px] font-black px-1.5 py-0.5 rounded uppercase">Reposición</span>` : ''}
+                            ${fueraRedi ? `<span class="bg-rose-100 text-rose-800 border border-rose-300 text-[8px] font-black px-1.5 py-0.5 rounded uppercase">No en REDI</span>` : ''}
                         </div>
                         ${faltantes.length > 0 ? `<p class="text-[9px] font-bold text-rose-600 mt-0.5">⚠️ Falta: ${faltantes.join(', ')}</p>` : ''}
                     </td>
@@ -1359,6 +1469,7 @@
             const vigencia = obtenerVigencia(alumno);
             const cicloVigente = obtenerCicloVigentePorSemestre(alumno.semestre);
             const duplicado = esMatriculaDuplicada(alumno);
+            const fueraRedi = estaFueraDeRedi(alumno);
             const fechaEntregaFmt = alumno.fechaEntregaCredencial
                 ? new Date(alumno.fechaEntregaCredencial).toLocaleString('es-MX')
                 : null;
@@ -1383,6 +1494,7 @@
                     <p><span class="font-bold">CURP / NSS:</span> ${alumno.curp || 'N/D'} • ${alumno.nss || 'N/D'}</p>
                     <p class="break-all text-[10px] font-mono text-slate-600"><span class="font-bold text-slate-800">URL QR:</span> ${enlaceQR}</p>
                 </div>
+                ${fueraRedi ? `<div class="bg-rose-50 border border-rose-300 text-rose-700 rounded-xl p-2 text-[11px] font-bold">🚫 Esta matrícula no aparece inscrita o vigente en el Padrón REDI.</div>` : ''}
                 ${duplicado ? `<div class="bg-rose-50 border border-rose-300 text-rose-700 rounded-xl p-2 text-[11px] font-bold">🚨 Esta matrícula aparece repetida en el padrón. Revisa antes de imprimir.</div>` : ''}
                 ${infoFoto.esPesada ? `<div class="bg-amber-50 border border-amber-300 text-amber-800 rounded-xl p-2 text-[11px] font-bold">⚖️ La foto pesa ${infoFoto.pesoKB} KB (recomendado ≤ ${LIMITE_KB_FOTO} KB para mayor fluidez en impresión).</div>` : ''}
                 ${faltantes.length > 0 ? `<div class="bg-rose-50 border border-rose-300 text-rose-700 rounded-xl p-2 text-[11px] font-bold">⚠️ Campos pendientes antes de imprimir: ${faltantes.join(', ')}</div>` : ''}
@@ -1400,13 +1512,14 @@
                 return;
             }
 
-            const encabezados = ["Nombre Completo", "Matricula", "Duplicada", "Especialidad", "Semestre", "Grupo", "Vigencia QR", "Ciclo", "Estado Foto", "Estatus Credencial", "Fecha Entrega", "Entregada Por", "ID Documento"];
+            const encabezados = ["Nombre Completo", "Matricula", "Duplicada", "En REDI", "Especialidad", "Semestre", "Grupo", "Vigencia QR", "Ciclo", "Estado Foto", "Estatus Credencial", "Fecha Entrega", "Entregada Por", "ID Documento"];
             const filas = padronFiltrado.map(a => {
                 const infoFoto = analizarFoto(a);
                 return [
                     `"${(a.nombreCompleto || "").replace(/"/g, '""')}"`,
                     `"${(a.matricula || "").replace(/"/g, '""')}"`,
                     `"${esMatriculaDuplicada(a) ? "SI" : "NO"}"`,
+                    `"${estaFueraDeRedi(a) ? "NO" : "SI"}"`,
                     `"${(a.especialidad || "").replace(/"/g, '""')}"`,
                     `"${a.semestre || ""}"`,
                     `"${a.grupo || ""}"`,
@@ -1437,6 +1550,7 @@
             const ultimaSyncBadge = document.getElementById('ultimaSyncBadge');
 
             try {
+                await cargarPadronRedi();
                 const querySnapshot = await getDocs(collection(db, "estudiantes_credenciales"));
                 padronCompleto = [];
 
