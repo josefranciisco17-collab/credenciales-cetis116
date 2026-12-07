@@ -82,6 +82,17 @@
                         <span id="nombreArchivoSel" class="text-[11px] text-slate-400 mt-1">Ningún archivo seleccionado</span>
                         <input id="inputArchivoRedi" type="file" accept="*/*" class="hidden">
                     </label>
+
+                    <!-- BARRA DE ESTADO DE CARGA / 100% / ERROR -->
+                    <div id="contenedorBarraEstado" class="hidden mt-3 bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span id="textoEstadoBarra" class="font-bold text-amber-200 break-words">Cargando...</span>
+                            <span id="porcentajeBarra" class="font-mono font-black text-amber-400 shrink-0">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden">
+                            <div id="barraProgresoImport" class="bg-amber-400 h-3 transition-all duration-200" style="width: 0%"></div>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="panelPreviewImport" class="hidden space-y-3 bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
@@ -90,9 +101,6 @@
                         <span id="contadorDetectados" class="font-black text-emerald-400 text-sm">0</span>
                     </div>
                     <div id="muestraPreview" class="text-[11px] text-slate-400 max-h-24 overflow-y-auto space-y-1 font-mono"></div>
-                    <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-                        <div id="barraProgresoImport" class="bg-amber-400 h-2 transition-all duration-200" style="width: 0%"></div>
-                    </div>
                     <button id="btnConfirmarImportacion" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs uppercase tracking-wide shadow">
                         🚀 Sincronizar con Firebase
                     </button>
@@ -260,6 +268,46 @@
 
         let registrosRedi = [];
         let lotePendienteImportar = [];
+
+        function actualizarBarraEstado(pct, texto, estado = "cargando") {
+            const cont = document.getElementById("contenedorBarraEstado");
+            const barra = document.getElementById("barraProgresoImport");
+            const txt = document.getElementById("textoEstadoBarra");
+            const pctEl = document.getElementById("porcentajeBarra");
+            if (!cont || !barra || !txt || !pctEl) return;
+
+            const limpioPct = Math.max(0, Math.min(100, Math.round(pct)));
+            cont.classList.remove("hidden", "border-rose-500/70", "border-emerald-500/70", "border-slate-800");
+            barra.classList.remove("bg-amber-400", "bg-emerald-500", "bg-rose-500");
+            txt.classList.remove("text-amber-200", "text-emerald-300", "text-rose-300");
+
+            if (estado === "error") {
+                cont.classList.add("border-rose-500/70");
+                barra.classList.add("bg-rose-500");
+                txt.classList.add("text-rose-300");
+                barra.style.width = "100%";
+                pctEl.textContent = "ERROR";
+                txt.textContent = texto || "Error al procesar el archivo.";
+                return;
+            }
+
+            if (estado === "ok" || limpioPct >= 100) {
+                cont.classList.add("border-emerald-500/70");
+                barra.classList.add("bg-emerald-500");
+                txt.classList.add("text-emerald-300");
+                barra.style.width = "100%";
+                pctEl.textContent = "100%";
+                txt.textContent = texto || "100% — Todo subido correctamente";
+                return;
+            }
+
+            cont.classList.add("border-slate-800");
+            barra.classList.add("bg-amber-400");
+            txt.classList.add("text-amber-200");
+            barra.style.width = `${limpioPct}%`;
+            pctEl.textContent = `${limpioPct}%`;
+            txt.textContent = texto || `Cargando... ${limpioPct}%`;
+        }
 
         function mostrarToast(mensaje, esError = false) {
             const toast = document.getElementById("toastAviso");
@@ -582,7 +630,7 @@
             };
         }
 
-        async function extraerRegistrosDesdePdf(archivo) {
+        async function extraerRegistrosDesdePdf(archivo, alAvanzarPagina = null) {
             if (!window.pdfjsLib) {
                 throw new Error("No cargó la librería PDF.js.");
             }
@@ -610,6 +658,10 @@
                     const reg = parsearLineaRediPdf(linea);
                     if (reg) encontrados.push(reg);
                 }
+
+                if (typeof alAvanzarPagina === "function") {
+                    alAvanzarPagina(p, pdf.numPages);
+                }
             }
 
             return encontrados;
@@ -630,21 +682,27 @@
             const archivo = e.target.files?.[0];
             if (!archivo) return;
             document.getElementById("nombreArchivoSel").textContent = archivo.name;
+            document.getElementById("panelPreviewImport").classList.add("hidden");
+            actualizarBarraEstado(10, `Leyendo archivo ${archivo.name}...`, "cargando");
 
             try {
                 const nombreLower = archivo.name.toLowerCase();
                 const esZip = nombreLower.endsWith(".zip") || archivo.type.includes("zip");
                 if (esZip) {
                     if (!window.JSZip) {
-                        mostrarToast("No cargó la librería JSZip.", true);
-                        return;
+                        throw new Error("No cargó la librería JSZip.");
                     }
+                    actualizarBarraEstado(20, "Descomprimiendo archivo ZIP...", "cargando");
                     const zip = await window.JSZip.loadAsync(await archivo.arrayBuffer());
+                    const entradasValidas = Object.entries(zip.files).filter(([, entrada]) => !entrada.dir);
                     const acumulados = [];
 
-                    for (const [nombreEntrada, entrada] of Object.entries(zip.files)) {
-                        if (entrada.dir) continue;
+                    for (let i = 0; i < entradasValidas.length; i++) {
+                        const [nombreEntrada, entrada] = entradasValidas[i];
                         const lower = nombreEntrada.toLowerCase();
+                        const pctBase = 20 + Math.round(((i + 1) / Math.max(1, entradasValidas.length)) * 65);
+                        actualizarBarraEstado(pctBase, `Procesando ${nombreEntrada}...`, "cargando");
+
                         if (lower.endsWith(".pdf")) {
                             const bytes = await entrada.async("uint8array");
                             const blobPdf = new Blob([bytes], { type: "application/pdf" });
@@ -660,24 +718,28 @@
                     }
 
                     if (acumulados.length === 0) {
-                        mostrarToast("El ZIP no contenía PDFs con texto o registros detectables.", true);
-                        return;
+                        throw new Error("El ZIP no contenía PDFs con texto o registros detectables.");
                     }
+                    actualizarBarraEstado(95, `Listo: ${acumulados.length} registros listos para sincronizar.`, "cargando");
                     mostrarVistaPreviaImportacion(acumulados);
                     return;
                 }
 
                 const esPdf = nombreLower.endsWith(".pdf") || archivo.type === "application/pdf";
                 if (esPdf) {
-                    const extraidos = await extraerRegistrosDesdePdf(archivo);
+                    const extraidos = await extraerRegistrosDesdePdf(archivo, (pag, totalPags) => {
+                        const pct = 15 + Math.round((pag / Math.max(1, totalPags)) * 75);
+                        actualizarBarraEstado(pct, `Escaneando PDF página ${pag} de ${totalPags}...`, "cargando");
+                    });
                     if (extraidos.length === 0) {
-                        mostrarToast("El PDF no tiene texto seleccionable o no se detectaron matrículas.", true);
-                        return;
+                        throw new Error("El PDF no tiene texto seleccionable o no se detectaron matrículas.");
                     }
+                    actualizarBarraEstado(95, `Listo: ${extraidos.length} registros detectados.`, "cargando");
                     mostrarVistaPreviaImportacion(extraidos);
                     return;
                 }
 
+                actualizarBarraEstado(45, "Leyendo hoja de cálculo...", "cargando");
                 const buffer = await archivo.arrayBuffer();
                 const workbook = XLSX.read(buffer, { type: "array" });
                 const primeraHoja = workbook.Sheets[workbook.SheetNames[0]];
@@ -687,10 +749,17 @@
                     .map(mapearFilaRedi)
                     .filter(item => item && item.matricula && item.nombreCompleto);
 
+                if (mapeados.length === 0) {
+                    throw new Error("No se encontraron matrículas válidas en el archivo.");
+                }
+
+                actualizarBarraEstado(95, `Listo: ${mapeados.length} registros detectados.`, "cargando");
                 mostrarVistaPreviaImportacion(mapeados);
             } catch (err) {
                 console.error("Error leyendo archivo REDI:", err);
-                mostrarToast("No se pudo leer el archivo REDI.", true);
+                const msgError = err?.message || "No se pudo leer el archivo REDI.";
+                actualizarBarraEstado(100, `Error: ${msgError}`, "error");
+                mostrarToast(msgError, true);
             }
         });
 
@@ -698,8 +767,8 @@
             if (lotePendienteImportar.length === 0) return;
 
             const btn = document.getElementById("btnConfirmarImportacion");
-            const barra = document.getElementById("barraProgresoImport");
             btn.disabled = true;
+            actualizarBarraEstado(5, "Iniciando subida a Firebase...", "cargando");
 
             try {
                 const tamLote = 400;
@@ -718,15 +787,19 @@
                     });
 
                     await batch.commit();
-                    const pct = Math.min(100, Math.round(((i + bloque.length) / total) * 100));
-                    barra.style.width = `${pct}%`;
+                    const subidos = Math.min(total, i + bloque.length);
+                    const pct = Math.round((subidos / total) * 100);
+                    actualizarBarraEstado(pct, `Subiendo registros (${subidos}/${total})...`, pct >= 100 ? "ok" : "cargando");
                 }
 
+                actualizarBarraEstado(100, `100% — Subido correctamente (${total} matrículas).`, "ok");
                 mostrarToast(`Se sincronizaron ${total} matrículas en REDI.`);
                 lotePendienteImportar = [];
             } catch (err) {
                 console.error("Error en importación masiva:", err);
-                mostrarToast("Error al subir el lote a Firebase.", true);
+                const msgError = err?.code || err?.message || "Error al subir el lote a Firebase.";
+                actualizarBarraEstado(100, `Error: ${msgError}`, "error");
+                mostrarToast(`Error: ${msgError}`, true);
             } finally {
                 btn.disabled = false;
             }
