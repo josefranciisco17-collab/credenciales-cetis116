@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
 
@@ -65,21 +66,21 @@
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-2">
                         <h2 class="text-base font-black text-amber-300 uppercase tracking-wide">
-                            📥 Importar Listado REDI (Excel / CSV / PDF)
+                            📥 Importar Listado REDI (Excel / CSV / PDF / ZIP)
                         </h2>
                         <button id="btnDescargarPlantilla" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 font-semibold">
                             Descargar Plantilla
                         </button>
                     </div>
                     <p class="text-xs text-slate-300 leading-relaxed">
-                        Selecciona el archivo REDI (<code class="text-amber-300">.xlsx</code>, <code class="text-amber-300">.xls</code>, <code class="text-amber-300">.csv</code> o <code class="text-amber-300">.pdf</code>). Se detectan automáticamente No. de Control, Nombre, CURP, Especialidad, Semestre, Grupo, Turno y Estatus.
+                        Selecciona el archivo REDI (<code class="text-amber-300">.xlsx</code>, <code class="text-amber-300">.xls</code>, <code class="text-amber-300">.csv</code>, <code class="text-amber-300">.pdf</code> o <code class="text-amber-300">.zip</code> con PDFs adentro). Se detectan automáticamente No. de Control, Nombre, CURP, Especialidad, Semestre, Grupo, Turno y Estatus.
                     </p>
 
                     <label class="mt-4 flex flex-col items-center justify-center border-2 border-dashed border-amber-500/40 hover:border-amber-400 rounded-xl p-5 bg-slate-950/60 cursor-pointer transition">
                         <span class="text-2xl mb-1">📂</span>
-                        <span class="text-xs font-bold text-amber-200">Elegir archivo REDI (Excel, CSV o PDF)</span>
+                        <span class="text-xs font-bold text-amber-200">Elegir archivo REDI (Excel, CSV, PDF o ZIP)</span>
                         <span id="nombreArchivoSel" class="text-[11px] text-slate-400 mt-1">Ningún archivo seleccionado</span>
-                        <input id="inputArchivoRedi" type="file" accept=".xlsx,.xls,.csv,.pdf,application/pdf" class="hidden">
+                        <input id="inputArchivoRedi" type="file" accept="*/*" class="hidden">
                     </label>
                 </div>
 
@@ -631,7 +632,42 @@
             document.getElementById("nombreArchivoSel").textContent = archivo.name;
 
             try {
-                const esPdf = archivo.name.toLowerCase().endsWith(".pdf") || archivo.type === "application/pdf";
+                const nombreLower = archivo.name.toLowerCase();
+                const esZip = nombreLower.endsWith(".zip") || archivo.type.includes("zip");
+                if (esZip) {
+                    if (!window.JSZip) {
+                        mostrarToast("No cargó la librería JSZip.", true);
+                        return;
+                    }
+                    const zip = await window.JSZip.loadAsync(await archivo.arrayBuffer());
+                    const acumulados = [];
+
+                    for (const [nombreEntrada, entrada] of Object.entries(zip.files)) {
+                        if (entrada.dir) continue;
+                        const lower = nombreEntrada.toLowerCase();
+                        if (lower.endsWith(".pdf")) {
+                            const bytes = await entrada.async("uint8array");
+                            const blobPdf = new Blob([bytes], { type: "application/pdf" });
+                            const extraidos = await extraerRegistrosDesdePdf(blobPdf);
+                            acumulados.push(...extraidos);
+                        } else if (lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".csv")) {
+                            const buf = await entrada.async("arraybuffer");
+                            const wb = XLSX.read(buf, { type: "array" });
+                            const hoja = wb.Sheets[wb.SheetNames[0]];
+                            const filas = XLSX.utils.sheet_to_json(hoja, { defval: "" });
+                            acumulados.push(...filas.map(mapearFilaRedi).filter(x => x && x.matricula && x.nombreCompleto));
+                        }
+                    }
+
+                    if (acumulados.length === 0) {
+                        mostrarToast("El ZIP no contenía PDFs con texto o registros detectables.", true);
+                        return;
+                    }
+                    mostrarVistaPreviaImportacion(acumulados);
+                    return;
+                }
+
+                const esPdf = nombreLower.endsWith(".pdf") || archivo.type === "application/pdf";
                 if (esPdf) {
                     const extraidos = await extraerRegistrosDesdePdf(archivo);
                     if (extraidos.length === 0) {
