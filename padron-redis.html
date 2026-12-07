@@ -6,6 +6,7 @@
     <title>Padrón REDI - CETis No. 116</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
 
@@ -64,21 +65,21 @@
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-2">
                         <h2 class="text-base font-black text-amber-300 uppercase tracking-wide">
-                            📥 Importar Listado REDI (Excel / CSV)
+                            📥 Importar Listado REDI (Excel / CSV / PDF)
                         </h2>
                         <button id="btnDescargarPlantilla" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 font-semibold">
                             Descargar Plantilla
                         </button>
                     </div>
                     <p class="text-xs text-slate-300 leading-relaxed">
-                        Selecciona el archivo REDI (<code class="text-amber-300">.xlsx</code>, <code class="text-amber-300">.xls</code> o <code class="text-amber-300">.csv</code>). Se detectan automáticamente No. de Control, Nombre, CURP, Especialidad, Semestre, Grupo, Turno y Estatus.
+                        Selecciona el archivo REDI (<code class="text-amber-300">.xlsx</code>, <code class="text-amber-300">.xls</code>, <code class="text-amber-300">.csv</code> o <code class="text-amber-300">.pdf</code>). Se detectan automáticamente No. de Control, Nombre, CURP, Especialidad, Semestre, Grupo, Turno y Estatus.
                     </p>
 
                     <label class="mt-4 flex flex-col items-center justify-center border-2 border-dashed border-amber-500/40 hover:border-amber-400 rounded-xl p-5 bg-slate-950/60 cursor-pointer transition">
                         <span class="text-2xl mb-1">📂</span>
-                        <span class="text-xs font-bold text-amber-200">Elegir archivo REDI</span>
+                        <span class="text-xs font-bold text-amber-200">Elegir archivo REDI (Excel, CSV o PDF)</span>
                         <span id="nombreArchivoSel" class="text-[11px] text-slate-400 mt-1">Ningún archivo seleccionado</span>
-                        <input id="inputArchivoRedi" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+                        <input id="inputArchivoRedi" type="file" accept=".xlsx,.xls,.csv,.pdf,application/pdf" class="hidden">
                     </label>
                 </div>
 
@@ -248,6 +249,11 @@
             serverTimestamp
         } from "./firebase-config.js";
 
+        if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+                "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+
         const COLECCION_REDI = "padron_redi";
         const CACHE_LOCAL_KEY = "cetis116_padron_redi_cache_v1";
 
@@ -309,7 +315,6 @@
             renderizarTabla();
         }
 
-        // Carga rápida inicial desde caché local antes de que responda Firestore
         const cacheInicial = leerCacheLocal();
         if (cacheInicial.length > 0) {
             registrosRedi = cacheInicial;
@@ -526,28 +531,127 @@
             };
         }
 
+        function parsearLineaRediPdf(lineaRaw) {
+            const linea = String(lineaRaw || "").replace(/\s+/g, " ").trim();
+            if (!linea) return null;
+
+            const matchMat = linea.match(/(?:^|\s)(\d{8,18})(?:\s|$)/);
+            if (!matchMat) return null;
+
+            const matricula = matchMat[1].toUpperCase();
+            let resto = linea.replace(matchMat[0], " ").trim();
+
+            const matchCurp = resto.match(/\b([A-Z][AEIOUX][A-Z]{2}\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[HM][A-Z]{5}[0-9A-Z]\d)\b/i);
+            const curp = matchCurp ? matchCurp[1].toUpperCase() : "";
+            if (matchCurp) {
+                resto = resto.replace(matchCurp[0], " ").replace(/\s+/g, " ").trim();
+            }
+
+            let semestre = 1;
+            let grupo = "A";
+            const matchSemGpo = resto.match(/\b([1-6])\s*°?\s*[-/]?\s*([A-IW])\b/i);
+            if (matchSemGpo) {
+                semestre = parseInt(matchSemGpo[1], 10) || 1;
+                grupo = matchSemGpo[2].toUpperCase();
+                resto = resto.replace(matchSemGpo[0], " ").replace(/\s+/g, " ").trim();
+            }
+
+            const estatusMatch = normalizarTexto(resto).match(/\b(BAJA DEFINITIVA|BAJA TEMPORAL|REINSCRITO|INSCRITO|BAJA)\b/);
+            const estatus = estatusMatch ? estatusMatch[1] : "INSCRITO";
+
+            const turno = normalizarTexto(resto).includes("VESP") ? "VESPERTINO" : "MATUTINO";
+            const nombreCompleto = resto
+                .replace(/\b(MATUTINO|VESPERTINO|INSCRITO|REINSCRITO|BAJA TEMPORAL|BAJA DEFINITIVA|BAJA)\b/gi, "")
+                .replace(/\s+/g, " ")
+                .trim()
+                .toUpperCase();
+
+            if (!nombreCompleto || nombreCompleto.length < 4) return null;
+
+            return {
+                matricula,
+                nombreCompleto,
+                curp,
+                especialidad: "",
+                semestre,
+                grupo,
+                turno,
+                generacion: "",
+                estatus
+            };
+        }
+
+        async function extraerRegistrosDesdePdf(archivo) {
+            if (!window.pdfjsLib) {
+                throw new Error("No cargó la librería PDF.js.");
+            }
+            const buffer = await archivo.arrayBuffer();
+            const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+            const encontrados = [];
+
+            for (let p = 1; p <= pdf.numPages; p++) {
+                const pagina = await pdf.getPage(p);
+                const contenido = await pagina.getTextContent();
+
+                const renglonesMap = new Map();
+                for (const item of contenido.items) {
+                    if (!item.str || !item.str.trim()) continue;
+                    const yKey = Math.round(item.transform[5] / 4) * 4;
+                    if (!renglonesMap.has(yKey)) renglonesMap.set(yKey, []);
+                    renglonesMap.get(yKey).push({ x: item.transform[4], str: item.str.trim() });
+                }
+
+                const renglonesOrdenados = [...renglonesMap.entries()]
+                    .sort((a, b) => b[0] - a[0])
+                    .map(([, partes]) => partes.sort((a, b) => a.x - b.x).map(x => x.str).join(" "));
+
+                for (const linea of renglonesOrdenados) {
+                    const reg = parsearLineaRediPdf(linea);
+                    if (reg) encontrados.push(reg);
+                }
+            }
+
+            return encontrados;
+        }
+
+        function mostrarVistaPreviaImportacion(lista) {
+            lotePendienteImportar = lista;
+            const panel = document.getElementById("panelPreviewImport");
+            panel.classList.remove("hidden");
+            document.getElementById("contadorDetectados").textContent = lotePendienteImportar.length;
+            document.getElementById("muestraPreview").innerHTML = lotePendienteImportar
+                .slice(0, 6)
+                .map(x => `<div>• ${escaparHtml(x.matricula)} — ${escaparHtml(x.nombreCompleto)} (${x.semestre}° "${x.grupo}")</div>`)
+                .join("");
+        }
+
         document.getElementById("inputArchivoRedi").addEventListener("change", async (e) => {
             const archivo = e.target.files?.[0];
             if (!archivo) return;
             document.getElementById("nombreArchivoSel").textContent = archivo.name;
 
             try {
+                const esPdf = archivo.name.toLowerCase().endsWith(".pdf") || archivo.type === "application/pdf";
+                if (esPdf) {
+                    const extraidos = await extraerRegistrosDesdePdf(archivo);
+                    if (extraidos.length === 0) {
+                        mostrarToast("El PDF no tiene texto seleccionable o no se detectaron matrículas.", true);
+                        return;
+                    }
+                    mostrarVistaPreviaImportacion(extraidos);
+                    return;
+                }
+
                 const buffer = await archivo.arrayBuffer();
                 const workbook = XLSX.read(buffer, { type: "array" });
                 const primeraHoja = workbook.Sheets[workbook.SheetNames[0]];
                 const filasJson = XLSX.utils.sheet_to_json(primeraHoja, { defval: "" });
 
-                lotePendienteImportar = filasJson
+                const mapeados = filasJson
                     .map(mapearFilaRedi)
                     .filter(item => item && item.matricula && item.nombreCompleto);
 
-                const panel = document.getElementById("panelPreviewImport");
-                panel.classList.remove("hidden");
-                document.getElementById("contadorDetectados").textContent = lotePendienteImportar.length;
-                document.getElementById("muestraPreview").innerHTML = lotePendienteImportar
-                    .slice(0, 6)
-                    .map(x => `<div>• ${escaparHtml(x.matricula)} — ${escaparHtml(x.nombreCompleto)} (${x.semestre}° "${x.grupo}")</div>`)
-                    .join("");
+                mostrarVistaPreviaImportacion(mapeados);
             } catch (err) {
                 console.error("Error leyendo archivo REDI:", err);
                 mostrarToast("No se pudo leer el archivo REDI.", true);
