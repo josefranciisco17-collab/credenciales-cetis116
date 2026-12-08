@@ -129,6 +129,12 @@
             border: 1px solid #d4b26f;
         }
 
+        .btn-brother-foto {
+            background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 55%, #b45309 100%);
+            color: #fef08a;
+            border: 1px solid #fbbf24;
+        }
+
         .btn-activo {
             outline: 2px solid #fbbf24;
             outline-offset: 1px;
@@ -358,7 +364,8 @@
                 padding: 0 !important;
             }
 
-            body.modo-opalina-2caras {
+            body.modo-opalina-2caras,
+            body.modo-brother-opalina-220 {
                 width: var(--opalina-w, 215.9mm) !important;
                 margin: 0 !important;
                 padding: 0 !important;
@@ -368,15 +375,20 @@
 
             body.modo-opalina-2caras #areaImpresion,
             body.modo-opalina-2caras #hojasDosCaras,
-            body.modo-opalina-2caras #hojaFoto4R {
+            body.modo-opalina-2caras #hojaFoto4R,
+            body.modo-brother-opalina-220 #areaImpresion,
+            body.modo-brother-opalina-220 #hojasDosCaras,
+            body.modo-brother-opalina-220 #hojaFoto4R {
                 display: none !important;
             }
 
-            body.modo-opalina-2caras #hojasOpalina2Caras {
+            body.modo-opalina-2caras #hojasOpalina2Caras,
+            body.modo-brother-opalina-220 #hojasOpalina2Caras {
                 display: block !important;
             }
 
-            body.modo-opalina-2caras .hoja-opalina {
+            body.modo-opalina-2caras .hoja-opalina,
+            body.modo-brother-opalina-220 .hoja-opalina {
                 width: var(--opalina-w, 215.9mm) !important;
                 height: var(--opalina-h, 279.4mm) !important;
                 margin: 0 !important;
@@ -384,7 +396,8 @@
                 break-after: page;
             }
 
-            body.modo-opalina-2caras .hoja-opalina:last-child {
+            body.modo-opalina-2caras .hoja-opalina:last-child,
+            body.modo-brother-opalina-220 .hoja-opalina:last-child {
                 page-break-after: auto;
                 break-after: auto;
             }
@@ -392,6 +405,15 @@
             /* Alta saturación y contraste para compensar absorción de tinta en opalina */
             body.modo-opalina-2caras .cr80-card {
                 filter: contrast(1.18) saturate(1.32) brightness(0.96) !important;
+            }
+
+            /* Perfil fotográfico intenso y nítido para Brother MFC-T930DW en Opalina Saira 220g */
+            body.modo-brother-opalina-220 .cr80-card {
+                filter: contrast(1.24) saturate(1.42) brightness(0.95) !important;
+            }
+
+            body.modo-brother-opalina-220 .cr80-card img {
+                filter: contrast(1.08) saturate(1.14) !important;
             }
         }
     </style>
@@ -614,6 +636,10 @@
 
             <button id="btnOpalina2Caras" type="button" onclick="window.imprimirHojaOpalina2Caras()" class="btn-opalina" style="width: 100%; font-weight: 900; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 8px 16px rgba(0,0,0,0.35);">
                 📄 Imprimir 2 Credenciales Opalina (2 Caras)
+            </button>
+
+            <button id="btnBrotherOpalina220" type="button" onclick="window.imprimirBrotherOpalina220Foto()" class="btn-brother-foto" style="width: 100%; font-weight: 900; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.35px; box-shadow: 0 8px 18px rgba(0,0,0,0.45);">
+                🖨️ Brother MFC-T930DW • Opalina 220g Foto Nítido
             </button>
         </div>
     </div>
@@ -892,7 +918,7 @@
             const tipoEquipo = esMovil ? "Móvil" : "Escritorio";
             const etiqueta = document.getElementById("etiquetaDispositivo");
             if (etiqueta) {
-                etiqueta.innerText = `${tipoEquipo} (${sistema}) • Universal`;
+                etiqueta.innerText = `${tipoEquipo} (${sistema}) • Brother MFC-T930DW`;
             }
 
             const selectOpalina = document.getElementById("medidaOpalina");
@@ -925,7 +951,8 @@
                 "simple": "btnSimple",
                 "dos-caras": "btnDosCaras",
                 "foto-4r": "btnFoto4R",
-                "opalina-2caras": "btnOpalina2Caras"
+                "opalina-2caras": "btnOpalina2Caras",
+                "brother-opalina-220": "btnBrotherOpalina220"
             };
             Object.values(mapaBotones).forEach(id => {
                 const el = document.getElementById(id);
@@ -1347,6 +1374,30 @@
             }
         }
 
+        function aplicarParametrosOpalina() {
+            const selectOpalina = document.getElementById("medidaOpalina");
+            const selectGiro = document.getElementById("giroOpalina");
+            const selectDx = document.getElementById("ajusteHorizontalOpalina");
+
+            const valorSel = selectOpalina ? selectOpalina.value : "215.9mm|279.4mm|letter portrait";
+            const textoMedida = selectOpalina ? selectOpalina.options[selectOpalina.selectedIndex].text : "Carta";
+            const [anchoMm, altoMm, reglaPage] = valorSel.split("|");
+
+            const rotRev = selectGiro ? selectGiro.value : "180deg";
+            const dxRev = selectDx ? selectDx.value : "0mm";
+
+            localStorage.setItem(STORAGE_OPALINA_KEY, valorSel);
+            localStorage.setItem(STORAGE_OPALINA_GIRO_KEY, rotRev);
+            localStorage.setItem(STORAGE_OPALINA_DX_KEY, dxRev);
+
+            document.documentElement.style.setProperty("--opalina-w", anchoMm);
+            document.documentElement.style.setProperty("--opalina-h", altoMm);
+            document.documentElement.style.setProperty("--opalina-rot-rev", rotRev);
+            document.documentElement.style.setProperty("--opalina-dx", dxRev);
+
+            return { textoMedida, rotRev, dxRev, reglaPage };
+        }
+
         window.imprimirSimple = function() {
             localStorage.setItem(STORAGE_MODO_KEY, "simple");
             resaltarBotonGuardado("simple");
@@ -1375,31 +1426,26 @@
         };
 
         window.imprimirHojaOpalina2Caras = function() {
-            const selectOpalina = document.getElementById("medidaOpalina");
-            const selectGiro = document.getElementById("giroOpalina");
-            const selectDx = document.getElementById("ajusteHorizontalOpalina");
-
-            const valorSel = selectOpalina ? selectOpalina.value : "215.9mm|279.4mm|letter portrait";
-            const textoMedida = selectOpalina ? selectOpalina.options[selectOpalina.selectedIndex].text : "Carta";
-            const [anchoMm, altoMm, reglaPage] = valorSel.split("|");
-
-            const rotRev = selectGiro ? selectGiro.value : "180deg";
-            const dxRev = selectDx ? selectDx.value : "0mm";
-
+            const { textoMedida, rotRev, dxRev, reglaPage } = aplicarParametrosOpalina();
             localStorage.setItem(STORAGE_MODO_KEY, "opalina-2caras");
-            localStorage.setItem(STORAGE_OPALINA_KEY, valorSel);
-            localStorage.setItem(STORAGE_OPALINA_GIRO_KEY, rotRev);
-            localStorage.setItem(STORAGE_OPALINA_DX_KEY, dxRev);
             resaltarBotonGuardado("opalina-2caras");
-
-            document.documentElement.style.setProperty("--opalina-w", anchoMm);
-            document.documentElement.style.setProperty("--opalina-h", altoMm);
-            document.documentElement.style.setProperty("--opalina-rot-rev", rotRev);
-            document.documentElement.style.setProperty("--opalina-dx", dxRev);
 
             actualizarGuiaImpresion(`2 Credenciales Opalina (${textoMedida}, giro ${rotRev}, dx ${dxRev}): imprime a Escala 100%.`);
             configurarReglaPagina(`size: ${reglaPage}; margin: 0;`);
             document.body.className = "modo-opalina-2caras";
+            window.print();
+        };
+
+        window.imprimirBrotherOpalina220Foto = function() {
+            const { textoMedida, rotRev, dxRev, reglaPage } = aplicarParametrosOpalina();
+            localStorage.setItem(STORAGE_MODO_KEY, "brother-opalina-220");
+            resaltarBotonGuardado("brother-opalina-220");
+
+            actualizarGuiaImpresion(
+                `Brother MFC-T930DW • Opalina 220g Foto Nítido (${textoMedida}, giro ${rotRev}, dx ${dxRev}): bandeja trasera, Papel Fotográfico Mate / Grueso, Calidad Mejor, Escala 100%.`
+            );
+            configurarReglaPagina(`size: ${reglaPage}; margin: 0;`);
+            document.body.className = "modo-brother-opalina-220";
             window.print();
         };
 
