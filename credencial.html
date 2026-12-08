@@ -173,6 +173,9 @@
             position: relative;
             width: 54mm;
             height: 85.6mm;
+        }
+
+        .celda-tarjeta.con-borde {
             outline: 0.2mm dashed #cbd5e1;
         }
 
@@ -184,7 +187,7 @@
             border: none;
         }
 
-        /* HOJA OPALINA A 2 CARAS (2 CREDENCIALES POR HOJA EN AMBAS CARAS) */
+        /* HOJA OPALINA A 2 CARAS (1 A 6 CREDENCIALES POR HOJA EN AMBAS CARAS) */
         .hoja-opalina {
             width: var(--opalina-w, 215.9mm);
             height: var(--opalina-h, 279.4mm);
@@ -198,9 +201,10 @@
 
         .grid-opalina {
             display: grid;
-            grid-template-columns: repeat(2, 54mm);
-            grid-template-rows: 85.6mm;
-            gap: 8mm;
+            grid-template-columns: repeat(var(--opalina-cols, 2), 54mm);
+            gap: 6mm 8mm;
+            justify-content: center;
+            align-content: center;
         }
 
         .hoja-opalina-reverso .grid-opalina {
@@ -211,6 +215,9 @@
             width: 54mm;
             height: 85.6mm;
             position: relative;
+        }
+
+        .slot-opalina.con-borde {
             outline: 0.25mm dashed #94a3b8;
         }
 
@@ -584,7 +591,7 @@
                 ⚡ Modo Inteligente: <span id="etiquetaDispositivo">Listo</span>
             </div>
             <div id="textoGuiaImpresion" style="color: #cbd5e1; margin-top: 2px;">
-                Lote de hasta 6 credenciales seleccionadas sin repetir (3x2 por hoja).
+                Elige de 1 a 6 credenciales por hoja según los alumnos requeridos.
             </div>
         </div>
 
@@ -600,15 +607,27 @@
             🖨️ Imprimir Anverso Vertical
         </button>
         <button id="btnDosCaras" type="button" onclick="window.imprimirDosCaras()" class="btn-dos-caras" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
-            🖨️ Imprimir Lote 6 Credenciales (2 Caras)
+            🖨️ Imprimir Lote (2 Caras)
         </button>
         <button id="btnFoto4R" type="button" onclick="window.imprimirPapelFotografico()" class="btn-foto-4r" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
             📸 Imprimir Papel Fotográfico 4R
         </button>
 
         <div style="width: 100%; background: #0f172a; border: 1px solid rgba(212, 178, 111, 0.45); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px;">
+            <label for="cantidadCredenciales" style="font-size: 9px; font-weight: 800; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
+                Cantidad a Imprimir en la Hoja (1 a 6 Máx.):
+            </label>
+            <select id="cantidadCredenciales" style="width: 100%; background: #1e293b; color: #fef08a; border: 1px solid #d97706; border-radius: 8px; padding: 6px 8px; font-size: 10.5px; font-weight: 800; outline: none;">
+                <option value="1">1 credencial (1 alumno)</option>
+                <option value="2" selected>2 credenciales (2 alumnos)</option>
+                <option value="3">3 credenciales (3 alumnos)</option>
+                <option value="4">4 credenciales (4 alumnos)</option>
+                <option value="5">5 credenciales (5 alumnos)</option>
+                <option value="6">6 credenciales (6 alumnos • lote completo)</option>
+            </select>
+
             <label for="medidaOpalina" style="font-size: 9px; font-weight: 800; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
-                Medida de Hoja Opalina (2 Credenciales / 2 Caras):
+                Medida de Hoja Opalina (2 Caras):
             </label>
             <select id="medidaOpalina" style="width: 100%; background: #1e293b; color: #ffffff; border: 1px solid #475569; border-radius: 8px; padding: 6px 8px; font-size: 10px; font-weight: 700; outline: none;">
                 <option value="215.9mm|279.4mm|letter portrait" selected>Carta (21.59 x 27.94 cm)</option>
@@ -635,7 +654,7 @@
             </select>
 
             <button id="btnOpalina2Caras" type="button" onclick="window.imprimirHojaOpalina2Caras()" class="btn-opalina" style="width: 100%; font-weight: 900; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 8px 16px rgba(0,0,0,0.35);">
-                📄 Imprimir 2 Credenciales Opalina (2 Caras)
+                📄 Imprimir Opalina (2 Caras)
             </button>
 
             <button id="btnBrotherOpalina220" type="button" onclick="window.imprimirBrotherOpalina220Foto()" class="btn-brother-foto" style="width: 100%; font-weight: 900; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.35px; box-shadow: 0 8px 18px rgba(0,0,0,0.45);">
@@ -653,6 +672,7 @@
         import { doc, getDoc, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const STORAGE_MODO_KEY = "cetis116_ultimo_modo_impresion";
+        const STORAGE_CANTIDAD_KEY = "cetis116_cantidad_por_hoja";
         const STORAGE_OPALINA_KEY = "cetis116_medida_opalina";
         const STORAGE_OPALINA_GIRO_KEY = "cetis116_giro_opalina";
         const STORAGE_OPALINA_DX_KEY = "cetis116_dx_opalina";
@@ -684,9 +704,16 @@
             actualizarGuiaImpresion(
                 activa
                     ? "Modo Virtual activo: muestra reloj en vivo y micro-trama; descarga el PNG con sello de emisión."
-                    : "Lote de hasta 6 credenciales seleccionadas sin repetir (3x2 por hoja)."
+                    : "Elige de 1 a 6 credenciales por hoja según los alumnos requeridos."
             );
         };
+
+        function obtenerCantidadSeleccionada() {
+            const sel = document.getElementById("cantidadCredenciales");
+            const num = parseInt(sel ? sel.value : "2", 10);
+            if (!Number.isFinite(num) || num < 1) return 1;
+            return Math.min(6, num);
+        }
 
         function generarCodigoSeguridad(id, matricula) {
             const base = `${id || "0"}|${matricula || "0"}|12DCT0007F`;
@@ -921,6 +948,13 @@
                 etiqueta.innerText = `${tipoEquipo} (${sistema}) • Brother MFC-T930DW`;
             }
 
+            const selectCantidad = document.getElementById("cantidadCredenciales");
+            const cantGuardada = localStorage.getItem(STORAGE_CANTIDAD_KEY);
+            if (selectCantidad && cantGuardada) {
+                const existeCant = Array.from(selectCantidad.options).some(opt => opt.value === cantGuardada);
+                if (existeCant) selectCantidad.value = cantGuardada;
+            }
+
             const selectOpalina = document.getElementById("medidaOpalina");
             const medidaGuardada = localStorage.getItem(STORAGE_OPALINA_KEY);
             if (selectOpalina && medidaGuardada) {
@@ -1100,7 +1134,7 @@
             });
         }
 
-        async function obtenerLoteSeisAlumnos(dataPrincipal, idPrincipal) {
+        async function obtenerLoteHastaSeisAlumnos(dataPrincipal, idPrincipal) {
             const params = new URLSearchParams(window.location.search);
             const esModoSeleccionados = params.get("lote") === "seleccionados";
 
@@ -1135,19 +1169,19 @@
                 }
             }
 
-            if (lote.length < 2) {
+            if (lote.length < 6) {
                 try {
-                    const snapExtra = await getDocs(query(collection(db, "estudiantes_credenciales"), limit(2)));
+                    const snapExtra = await getDocs(query(collection(db, "estudiantes_credenciales"), limit(6)));
                     for (const d of snapExtra.docs) {
                         if (!lote.some(item => item.id === d.id)) {
                             lote.push({ id: d.id, data: d.data() });
                         }
-                        if (lote.length >= 2) break;
+                        if (lote.length >= 6) break;
                     }
                 } catch (_) {}
             }
 
-            if (lote.length > 0) return lote;
+            if (lote.length > 0) return lote.slice(0, 6);
             if (dataPrincipal && idPrincipal) return [{ id: idPrincipal, data: dataPrincipal }];
             return [];
         }
@@ -1280,45 +1314,55 @@
         };
 
         async function prepararFormatosImpresion(data, alumnoId) {
-            const loteUnico = await obtenerLoteSeisAlumnos(data, alumnoId);
+            const cantidadReq = obtenerCantidadSeleccionada();
+            localStorage.setItem(STORAGE_CANTIDAD_KEY, String(cantidadReq));
 
-            const celdasFrente = Array.from({ length: 6 }, (_, i) =>
-                loteUnico[i] ? crearAnversoHtml(loteUnico[i].data) : ""
-            );
+            const poolAlumnos = await obtenerLoteHastaSeisAlumnos(data, alumnoId);
+            const loteActivo = [];
+            for (let i = 0; i < cantidadReq; i++) {
+                if (poolAlumnos[i]) {
+                    loteActivo.push(poolAlumnos[i]);
+                } else {
+                    loteActivo.push({ id: alumnoId, data });
+                }
+            }
+
+            /* 1) LOTE 2 CARAS (CUADRÍCULA 3x2 CON EXACTAMENTE cantidadReq CREDENCIALES) */
+            const celdasFrente = Array.from({ length: 6 }, (_, i) => {
+                if (i >= cantidadReq || !loteActivo[i]) return `<div class="celda-tarjeta"></div>`;
+                return `<div class="celda-tarjeta con-borde">${crearAnversoHtml(loteActivo[i].data)}</div>`;
+            });
 
             const ordenDorso = [2, 1, 0, 5, 4, 3];
             const celdasDorso = ordenDorso.map((idxOriginal, pos) => {
-                if (!loteUnico[idxOriginal]) return "";
+                if (idxOriginal >= cantidadReq || !loteActivo[idxOriginal]) {
+                    return `<div class="celda-tarjeta"></div>`;
+                }
                 const qrId = `qrLote6_${pos}`;
-                return crearReversoHtml(loteUnico[idxOriginal].data, qrId);
+                return `<div class="celda-tarjeta con-borde">${crearReversoHtml(loteActivo[idxOriginal].data, qrId)}</div>`;
             });
 
             const contenedorCarta = document.getElementById("hojasDosCaras");
             contenedorCarta.innerHTML = `
                 <div class="hoja-carta">
                     <div class="grid-tarjetas">
-                        ${celdasFrente.map(html => `<div class="celda-tarjeta">${html}</div>`).join("")}
+                        ${celdasFrente.join("")}
                     </div>
                 </div>
                 <div class="hoja-carta">
                     <div class="grid-tarjetas">
-                        ${celdasDorso.map(html => `<div class="celda-tarjeta">${html}</div>`).join("")}
+                        ${celdasDorso.join("")}
                     </div>
                 </div>
             `;
 
             ordenDorso.forEach((idxOriginal, pos) => {
-                if (loteUnico[idxOriginal]) {
-                    renderizarQr(`qrLote6_${pos}`, loteUnico[idxOriginal].id);
+                if (idxOriginal < cantidadReq && loteActivo[idxOriginal]) {
+                    renderizarQr(`qrLote6_${pos}`, loteActivo[idxOriginal].id);
                 }
             });
 
-            const sinFoto = loteUnico.filter(item => !normalizarImagenSrc(item.data.fotoBase64 || item.data.foto || "")).length;
-            const avisoFoto = sinFoto > 0 ? ` (${sinFoto} sin foto en Firestore)` : "";
-            actualizarGuiaImpresion(
-                `Lote a 2 caras: ${loteUnico.length} de 6 credencial(es) seleccionada(s) sin repetir${avisoFoto}.`
-            );
-
+            /* 2) PAPEL FOTOGRÁFICO 4R */
             const anversoPrincipalHtml = crearAnversoHtml(data);
             const contenedor4R = document.getElementById("hojaFoto4R");
             const qr4RId = "qrFoto4RAlumno";
@@ -1332,37 +1376,52 @@
             `;
             renderizarQr(qr4RId, alumnoId);
 
-            /* 2 CREDENCIALES EN LA MISMA HOJA OPALINA EN AMBAS CARAS */
-            const parOpalina = [
-                loteUnico[0] || { id: alumnoId, data },
-                loteUnico[1] || loteUnico[0] || { id: alumnoId, data }
-            ];
+            /* 3) HOJA OPALINA A 2 CARAS CON EXACTAMENTE cantidadReq (1 A 6) CREDENCIALES */
+            const colsOpalina = cantidadReq === 1 ? 1 : cantidadReq <= 4 ? 2 : 3;
+            document.documentElement.style.setProperty("--opalina-cols", String(colsOpalina));
 
-            const frenteIzqHtml = crearAnversoHtml(parOpalina[0].data);
-            const frenteDerHtml = crearAnversoHtml(parOpalina[1].data);
+            const slotsFrenteOp = loteActivo.map(item =>
+                `<div class="slot-opalina con-borde">${crearAnversoHtml(item.data)}</div>`
+            );
 
-            const qrOpRevIzqId = "qrOpRevIzq";
-            const qrOpRevDerId = "qrOpRevDer";
-            const reversoOpIzqHtml = crearReversoHtml(parOpalina[1].data, qrOpRevIzqId);
-            const reversoOpDerHtml = crearReversoHtml(parOpalina[0].data, qrOpRevDerId);
+            /* Emparejamiento por fila para que al voltear el reverso coincida con cada frente */
+            const slotsReversoOp = [];
+            for (let inicio = 0; inicio < loteActivo.length; inicio += colsOpalina) {
+                const fila = loteActivo.slice(inicio, inicio + colsOpalina);
+                const filaInvertida = [...fila].reverse();
+                filaInvertida.forEach((item, offset) => {
+                    const qrId = `qrOpRev_${inicio}_${offset}`;
+                    slotsReversoOp.push(`<div class="slot-opalina con-borde">${crearReversoHtml(item.data, qrId)}</div>`);
+                });
+            }
 
             const contenedorOpalina = document.getElementById("hojasOpalina2Caras");
             contenedorOpalina.innerHTML = `
                 <div class="hoja-opalina hoja-opalina-frente">
                     <div class="grid-opalina">
-                        <div class="slot-opalina">${frenteIzqHtml}</div>
-                        <div class="slot-opalina">${frenteDerHtml}</div>
+                        ${slotsFrenteOp.join("")}
                     </div>
                 </div>
                 <div class="hoja-opalina hoja-opalina-reverso">
                     <div class="grid-opalina">
-                        <div class="slot-opalina">${reversoOpIzqHtml}</div>
-                        <div class="slot-opalina">${reversoOpDerHtml}</div>
+                        ${slotsReversoOp.join("")}
                     </div>
                 </div>
             `;
-            renderizarQr(qrOpRevIzqId, parOpalina[1].id);
-            renderizarQr(qrOpRevDerId, parOpalina[0].id);
+
+            for (let inicio = 0; inicio < loteActivo.length; inicio += colsOpalina) {
+                const fila = loteActivo.slice(inicio, inicio + colsOpalina);
+                const filaInvertida = [...fila].reverse();
+                filaInvertida.forEach((item, offset) => {
+                    renderizarQr(`qrOpRev_${inicio}_${offset}`, item.id);
+                });
+            }
+
+            const sinFoto = loteActivo.filter(item => !normalizarImagenSrc(item.data.fotoBase64 || item.data.foto || "")).length;
+            const avisoFoto = sinFoto > 0 ? ` (${sinFoto} sin foto en Firestore)` : "";
+            actualizarGuiaImpresion(
+                `Conteo activo: ${cantidadReq} credencial(es) por hoja en 2 caras${avisoFoto}.`
+            );
 
             await esperarImagenesListas();
         }
@@ -1398,6 +1457,12 @@
             return { textoMedida, rotRev, dxRev, reglaPage };
         }
 
+        document.getElementById("cantidadCredenciales")?.addEventListener("change", async () => {
+            if (alumnoActualData && alumnoActualId) {
+                await prepararFormatosImpresion(alumnoActualData, alumnoActualId);
+            }
+        });
+
         window.imprimirSimple = function() {
             localStorage.setItem(STORAGE_MODO_KEY, "simple");
             resaltarBotonGuardado("simple");
@@ -1407,10 +1472,14 @@
             window.print();
         };
 
-        window.imprimirDosCaras = function() {
+        window.imprimirDosCaras = async function() {
+            if (alumnoActualData && alumnoActualId) {
+                await prepararFormatosImpresion(alumnoActualData, alumnoActualId);
+            }
+            const cant = obtenerCantidadSeleccionada();
             localStorage.setItem(STORAGE_MODO_KEY, "dos-caras");
             resaltarBotonGuardado("dos-caras");
-            actualizarGuiaImpresion("Lote a 2 caras sin repetir: imprime frente y reverso a Escala 100%.");
+            actualizarGuiaImpresion(`Lote a 2 caras (${cant} credencial(es)): imprime frente y reverso a Escala 100%.`);
             configurarReglaPagina("size: letter portrait; margin: 0;");
             document.body.className = "modo-dos-caras";
             window.print();
@@ -1425,24 +1494,32 @@
             window.print();
         };
 
-        window.imprimirHojaOpalina2Caras = function() {
+        window.imprimirHojaOpalina2Caras = async function() {
+            if (alumnoActualData && alumnoActualId) {
+                await prepararFormatosImpresion(alumnoActualData, alumnoActualId);
+            }
+            const cant = obtenerCantidadSeleccionada();
             const { textoMedida, rotRev, dxRev, reglaPage } = aplicarParametrosOpalina();
             localStorage.setItem(STORAGE_MODO_KEY, "opalina-2caras");
             resaltarBotonGuardado("opalina-2caras");
 
-            actualizarGuiaImpresion(`2 Credenciales Opalina (${textoMedida}, giro ${rotRev}, dx ${dxRev}): imprime a Escala 100%.`);
+            actualizarGuiaImpresion(`${cant} Credencial(es) Opalina (${textoMedida}, giro ${rotRev}, dx ${dxRev}): Escala 100%.`);
             configurarReglaPagina(`size: ${reglaPage}; margin: 0;`);
             document.body.className = "modo-opalina-2caras";
             window.print();
         };
 
-        window.imprimirBrotherOpalina220Foto = function() {
+        window.imprimirBrotherOpalina220Foto = async function() {
+            if (alumnoActualData && alumnoActualId) {
+                await prepararFormatosImpresion(alumnoActualData, alumnoActualId);
+            }
+            const cant = obtenerCantidadSeleccionada();
             const { textoMedida, rotRev, dxRev, reglaPage } = aplicarParametrosOpalina();
             localStorage.setItem(STORAGE_MODO_KEY, "brother-opalina-220");
             resaltarBotonGuardado("brother-opalina-220");
 
             actualizarGuiaImpresion(
-                `Brother MFC-T930DW • Opalina 220g Foto Nítido (${textoMedida}, giro ${rotRev}, dx ${dxRev}): bandeja trasera, Papel Fotográfico Mate / Grueso, Calidad Mejor, Escala 100%.`
+                `Brother MFC-T930DW • ${cant} credencial(es) Opalina 220g Foto Nítido (${textoMedida}, giro ${rotRev}, dx ${dxRev}): bandeja trasera, Papel Fotográfico Mate / Grueso, Calidad Mejor, Escala 100%.`
             );
             configurarReglaPagina(`size: ${reglaPage}; margin: 0;`);
             document.body.className = "modo-brother-opalina-220";
