@@ -195,6 +195,7 @@
             grid-template-columns: repeat(2, 54mm);
             grid-template-rows: 85.6mm;
             gap: 8mm;
+            transform: translateX(var(--opalina-dx, 0mm));
         }
 
         .slot-opalina {
@@ -210,6 +211,11 @@
             border-radius: 0;
             box-shadow: none;
             border: none;
+        }
+
+        .hoja-opalina-reverso .slot-opalina .cr80-card {
+            transform: rotate(var(--opalina-rot-rev, 180deg));
+            transform-origin: center center;
         }
 
         /* HOJA PAPEL FOTOGRÁFICO 4R */
@@ -378,6 +384,11 @@
             body.modo-opalina-2caras .hoja-opalina:last-child {
                 page-break-after: auto;
                 break-after: auto;
+            }
+
+            /* Alta saturación y contraste para compensar absorción de tinta en opalina */
+            body.modo-opalina-2caras .cr80-card {
+                filter: contrast(1.16) saturate(1.28) brightness(0.97) !important;
             }
         }
     </style>
@@ -580,6 +591,24 @@
                 <option value="139.7mm|215.9mm|139.7mm 215.9mm">Media Carta (13.97 x 21.59 cm)</option>
                 <option value="210mm|297mm|A4 portrait">A4 (21.0 x 29.7 cm)</option>
             </select>
+
+            <label for="giroOpalina" style="font-size: 9px; font-weight: 800; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
+                Sentido de Volteo / Reverso:
+            </label>
+            <select id="giroOpalina" style="width: 100%; background: #1e293b; color: #ffffff; border: 1px solid #475569; border-radius: 8px; padding: 6px 8px; font-size: 10px; font-weight: 700; outline: none;">
+                <option value="180deg" selected>Girar reverso 180° (volteo borde largo)</option>
+                <option value="0deg">Sin girar 180° (volteo borde corto)</option>
+            </select>
+
+            <label for="ajusteHorizontalOpalina" style="font-size: 9px; font-weight: 800; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
+                Ajuste Horizontal Reverso:
+            </label>
+            <select id="ajusteHorizontalOpalina" style="width: 100%; background: #1e293b; color: #ffffff; border: 1px solid #475569; border-radius: 8px; padding: 6px 8px; font-size: 10px; font-weight: 700; outline: none;">
+                <option value="0mm" selected>Centrado exacto (0 mm)</option>
+                <option value="-3mm">Mover reverso -3 mm (izquierda)</option>
+                <option value="3mm">Mover reverso +3 mm (derecha)</option>
+            </select>
+
             <button id="btnOpalina2Caras" type="button" onclick="window.imprimirHojaOpalina2Caras()" class="btn-opalina" style="width: 100%; font-weight: 900; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 8px 16px rgba(0,0,0,0.35);">
                 📄 Imprimir Hoja Opalina (2 Caras)
             </button>
@@ -596,6 +625,8 @@
 
         const STORAGE_MODO_KEY = "cetis116_ultimo_modo_impresion";
         const STORAGE_OPALINA_KEY = "cetis116_medida_opalina";
+        const STORAGE_OPALINA_GIRO_KEY = "cetis116_giro_opalina";
+        const STORAGE_OPALINA_DX_KEY = "cetis116_dx_opalina";
         const STORAGE_LOTE_SELECCIONADOS_KEY = "cetis116_lote_seleccionados_ids";
         const STORAGE_ULTIMO_ALUMNO_KEY = "cetis116_ultimo_alumno_id";
 
@@ -866,6 +897,20 @@
             if (selectOpalina && medidaGuardada) {
                 const existe = Array.from(selectOpalina.options).some(opt => opt.value === medidaGuardada);
                 if (existe) selectOpalina.value = medidaGuardada;
+            }
+
+            const selectGiro = document.getElementById("giroOpalina");
+            const giroGuardado = localStorage.getItem(STORAGE_OPALINA_GIRO_KEY);
+            if (selectGiro && giroGuardado) {
+                const existeGiro = Array.from(selectGiro.options).some(opt => opt.value === giroGuardado);
+                if (existeGiro) selectGiro.value = giroGuardado;
+            }
+
+            const selectDx = document.getElementById("ajusteHorizontalOpalina");
+            const dxGuardado = localStorage.getItem(STORAGE_OPALINA_DX_KEY);
+            if (selectDx && dxGuardado) {
+                const existeDx = Array.from(selectDx.options).some(opt => opt.value === dxGuardado);
+                if (existeDx) selectDx.value = dxGuardado;
             }
 
             const modoGuardado = localStorage.getItem(STORAGE_MODO_KEY) || "simple";
@@ -1250,13 +1295,13 @@
             const reversoOpalinaHtml = crearReversoHtml(data, qrOpalinaId);
 
             contenedorOpalina.innerHTML = `
-                <div class="hoja-opalina">
+                <div class="hoja-opalina hoja-opalina-frente">
                     <div class="grid-opalina">
                         <div class="slot-opalina">${anversoPrincipalHtml}</div>
                         <div class="slot-opalina"></div>
                     </div>
                 </div>
-                <div class="hoja-opalina">
+                <div class="hoja-opalina hoja-opalina-reverso">
                     <div class="grid-opalina">
                         <div class="slot-opalina"></div>
                         <div class="slot-opalina">${reversoOpalinaHtml}</div>
@@ -1304,18 +1349,28 @@
 
         window.imprimirHojaOpalina2Caras = function() {
             const selectOpalina = document.getElementById("medidaOpalina");
+            const selectGiro = document.getElementById("giroOpalina");
+            const selectDx = document.getElementById("ajusteHorizontalOpalina");
+
             const valorSel = selectOpalina ? selectOpalina.value : "215.9mm|279.4mm|letter portrait";
             const textoMedida = selectOpalina ? selectOpalina.options[selectOpalina.selectedIndex].text : "Carta";
             const [anchoMm, altoMm, reglaPage] = valorSel.split("|");
 
+            const rotRev = selectGiro ? selectGiro.value : "180deg";
+            const dxRev = selectDx ? selectDx.value : "0mm";
+
             localStorage.setItem(STORAGE_MODO_KEY, "opalina-2caras");
             localStorage.setItem(STORAGE_OPALINA_KEY, valorSel);
+            localStorage.setItem(STORAGE_OPALINA_GIRO_KEY, rotRev);
+            localStorage.setItem(STORAGE_OPALINA_DX_KEY, dxRev);
             resaltarBotonGuardado("opalina-2caras");
 
             document.documentElement.style.setProperty("--opalina-w", anchoMm);
             document.documentElement.style.setProperty("--opalina-h", altoMm);
+            document.documentElement.style.setProperty("--opalina-rot-rev", rotRev);
+            document.documentElement.style.setProperty("--opalina-dx", dxRev);
 
-            actualizarGuiaImpresion(`Opalina 2 Caras (${textoMedida}): imprime ambas hojas a Escala 100% y voltea en borde corto.`);
+            actualizarGuiaImpresion(`Opalina 2 Caras (${textoMedida}, giro ${rotRev}, dx ${dxRev}): imprime a Escala 100%.`);
             configurarReglaPagina(`size: ${reglaPage}; margin: 0;`);
             document.body.className = "modo-opalina-2caras";
             window.print();
