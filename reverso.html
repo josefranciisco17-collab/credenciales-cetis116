@@ -244,37 +244,81 @@
         </button>
     </div>
 
+    <script>
+        window.pintarQrReverso = function (valorIdentificador) {
+            const qrEl = document.getElementById("qrAlumno");
+            if (!qrEl) return;
+
+            const limpioId = String(valorIdentificador || "").trim();
+            const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
+            const urlVerificacion = limpioId
+                ? `${baseUrl}verificar.html?id=${encodeURIComponent(limpioId)}&tipo=alumno`
+                : `${baseUrl}verificar.html?plantel=CETIS116`;
+
+            qrEl.innerHTML = "";
+
+            if (typeof window.QRCode === "function") {
+                try {
+                    new window.QRCode(qrEl, {
+                        text: urlVerificacion,
+                        width: 240,
+                        height: 240,
+                        colorDark: "#0f172a",
+                        colorLight: "#ffffff",
+                        correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 1
+                    });
+                    return;
+                } catch (_) {}
+            }
+
+            const imgFallback = document.createElement("img");
+            imgFallback.alt = "QR Verificación";
+            imgFallback.style.width = "100%";
+            imgFallback.style.height = "100%";
+            imgFallback.style.objectFit = "contain";
+            imgFallback.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=${encodeURIComponent(urlVerificacion)}`;
+            qrEl.appendChild(imgFallback);
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const params = new URLSearchParams(window.location.search);
+            const idInicial = params.get("id") || params.get("matricula") || "";
+            if (idInicial) {
+                const linkAnverso = document.getElementById("linkAnverso");
+                if (linkAnverso) {
+                    linkAnverso.href = `credencial.html?id=${encodeURIComponent(idInicial)}`;
+                }
+            }
+            window.pintarQrReverso(idInicial);
+        });
+    </script>
+
     <script type="module">
         import { db, doc, getDoc } from "./firebase-config.js";
 
         async function cargarReverso() {
             const params = new URLSearchParams(window.location.search);
-            const alumnoId = params.get("id");
+            const alumnoId = (params.get("id") || params.get("matricula") || "").trim();
 
-            if (!alumnoId) return;
+            if (!alumnoId) {
+                window.pintarQrReverso("");
+                return;
+            }
 
             const linkAnverso = document.getElementById("linkAnverso");
-            if (linkAnverso) linkAnverso.href = `credencial.html?id=${encodeURIComponent(alumnoId)}`;
-
-            const qrEl = document.getElementById("qrAlumno");
-            if (qrEl) {
-                qrEl.innerHTML = "";
-                const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
-                const urlVerificacion = `${baseUrl}verificar.html?id=${encodeURIComponent(alumnoId)}&tipo=alumno`;
-                new QRCode(qrEl, {
-                    text: urlVerificacion,
-                    width: 240,
-                    height: 240,
-                    colorDark: "#0f172a",
-                    colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.H
-                });
+            if (linkAnverso) {
+                linkAnverso.href = `credencial.html?id=${encodeURIComponent(alumnoId)}`;
             }
+
+            window.pintarQrReverso(alumnoId);
 
             try {
                 const docSnap = await getDoc(doc(db, "estudiantes_credenciales", alumnoId));
                 if (docSnap.exists()) {
-                    const data = docSnap.data();
+                    const data = docSnap.data() || {};
+                    const claveQr = data.matricula || data.id || alumnoId;
+                    window.pintarQrReverso(claveQr);
+
                     const firmaSrc = data.firmaBase64 || data.firmaAlumno || data.firma || "";
                     const imgFirma = document.getElementById("imgFirmaAlumno");
                     if (imgFirma && firmaSrc) {
