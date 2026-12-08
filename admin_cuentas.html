@@ -119,6 +119,8 @@
         import { db } from "./firebase-config.js";
         import { collection, getDocs, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
+        const COLECCION_CUENTAS = "usuarios_sistema";
+
         window.cambiarVista = function(vista) {
             ['Pendientes', 'Activas', 'Roles', 'Estadisticas'].forEach(v => {
                 const sec = document.getElementById(`seccion${v}`);
@@ -147,7 +149,7 @@
             if(contenedorActivas) contenedorActivas.innerHTML = `<p class="text-xs text-slate-400 italic py-4">Cargando cuentas activas...</p>`;
 
             try {
-                const querySnapshot = await getDocs(collection(db, "usuarios_sistema"));
+                const querySnapshot = await getDocs(collection(db, COLECCION_CUENTAS));
                 if(contenedorPendientes) contenedorPendientes.innerHTML = "";
                 if(contenedorActivas) contenedorActivas.innerHTML = "";
 
@@ -208,34 +210,36 @@
 
             } catch (error) {
                 console.error("Error al conectar con Firestore:", error);
-                if(contenedorPendientes) contenedorPendientes.innerHTML = `<p class="text-xs text-rose-600 font-bold py-4">Error al conectar con Firestore. Revisa tu conexión o reglas.</p>`;
-                if(contenedorActivas) contenedorActivas.innerHTML = `<p class="text-xs text-rose-600 font-bold py-4">Error de conexión.</p>`;
+                const detalle = error?.code || error?.message || "Revisa tu conexión o reglas.";
+                if(contenedorPendientes) contenedorPendientes.innerHTML = `<p class="text-xs text-rose-600 font-bold py-4">Error al conectar con Firestore (${detalle}).</p>`;
+                if(contenedorActivas) contenedorActivas.innerHTML = `<p class="text-xs text-rose-600 font-bold py-4">Error de conexión (${detalle}).</p>`;
             }
         }
 
         window.aprobarCuenta = async function(id) {
             try {
-                await updateDoc(doc(db, "usuarios_sistema", id), { aprobado: true });
+                await updateDoc(doc(db, COLECCION_CUENTAS, id), { aprobado: true });
                 alert("¡Cuenta aprobada con éxito!");
                 cargarUsuarios();
             } catch (e) {
-                alert("No se pudo aprobar la cuenta.");
+                console.error("Error al aprobar cuenta:", e);
+                alert(`No se pudo aprobar la cuenta (${e?.code || e?.message || "error"}).`);
             }
         }
 
         window.rechazarCuenta = async function(id) {
             if (confirm("¿Estás seguro de eliminar esta cuenta?")) {
                 try {
-                    await deleteDoc(doc(db, "usuarios_sistema", id));
+                    await deleteDoc(doc(db, COLECCION_CUENTAS, id));
                     alert("Cuenta eliminada.");
                     cargarUsuarios();
                 } catch (e) {
-                    alert("No se pudo completar la acción.");
+                    console.error("Error al eliminar cuenta:", e);
+                    alert(`No se pudo completar la acción (${e?.code || e?.message || "error"}).`);
                 }
             }
         }
 
-        // Cargar solicitudes al abrir el panel
         cargarUsuarios();
     </script>
 </body>
