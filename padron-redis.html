@@ -371,7 +371,7 @@
                 document.getElementById("statEspecialidades").textContent = especialidadesUnicas.size;
             };
 
-            window.renderizarTabla = function () {
+            window.renderizarTabla = function (mensajeVacio = "No se encontraron registros con los filtros seleccionados.") {
                 const tbody = document.getElementById("tablaMatriculasBody");
                 if (!tbody) return;
                 const q = window.normalizarTexto(document.getElementById("buscadorRedi").value);
@@ -390,7 +390,7 @@
                     tbody.innerHTML = `
                         <tr>
                             <td colspan="7" class="py-8 text-center text-slate-400">
-                                No se encontraron registros con los filtros seleccionados.
+                                ${window.escaparHtml(typeof mensajeVacio === "string" ? mensajeVacio : "No se encontraron registros con los filtros seleccionados.")}
                             </td>
                         </tr>`;
                     return;
@@ -441,10 +441,10 @@
                 }).join("");
             };
 
-            window.refrescarVista = function () {
+            window.refrescarVista = function (mensajeVacio) {
                 (window.registrosRedi || []).sort((a, b) => (a.nombreCompleto || "").localeCompare(b.nombreCompleto || ""));
                 window.actualizarEstadisticas();
-                window.renderizarTabla();
+                window.renderizarTabla(mensajeVacio);
             };
 
             function parsearDocumentoFirestore(docObj) {
@@ -465,29 +465,67 @@
                 };
             }
 
-            // Paginación completa con nextPageToken para traer todos los registros (>300)
             async function cargarPadronDesdeRest() {
+                const todos = [];
+                let pageToken = "";
+                let ultimoErrorRest = "";
+
+                do {
+                    const url = `${REST_BASE}?pageSize=1000${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`;
+                    const res = await fetch(url);
+                    if (!res.ok) {
+                        const errBody = await res.json().catch(() => ({}));
+                        ultimoErrorRest = errBody?.error?.message || `HTTP ${res.status}`;
+                        throw new Error(ultimoErrorRest);
+                    }
+                    const data = await res.json();
+                    const docs = Array.isArray(data.documents) ? data.documents : [];
+                    todos.push(...docs.map(parsearDocumentoFirestore));
+                    pageToken = data.nextPageToken || "";
+                } while (pageToken);
+
+                return todos;
+            }
+
+            async function cargarPadronUnificado() {
                 try {
-                    const todos = [];
-                    let pageToken = "";
-
-                    do {
-                        const url = `${REST_BASE}?pageSize=1000${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`;
-                        const res = await fetch(url);
-                        if (!res.ok) break;
-                        const data = await res.json();
-                        const docs = Array.isArray(data.documents) ? data.documents : [];
-                        todos.push(...docs.map(parsearDocumentoFirestore));
-                        pageToken = data.nextPageToken || "";
-                    } while (pageToken);
-
-                    window.registrosRedi = todos;
+                    const docsRest = await cargarPadronDesdeRest();
+                    window.registrosRedi = docsRest;
                     window.guardarCacheLocal(window.registrosRedi);
-                    window.refrescarVista();
-                } catch (err) {
-                    console.error("Error cargando padrón paginado:", err);
+                    window.refrescarVista(
+                        docsRest.length === 0
+                            ? "La colección padron_redi está vacía en Firestore. Importa tu archivo REDI o registra un alumno."
+                            : undefined
+                    );
+                    return;
+                } catch (errRest) {
+                    if (typeof window._cargarPadronSdk === "function") {
+                        try {
+                            const docsSdk = await window._cargarPadronSdk();
+                            window.registrosRedi = docsSdk;
+                            window.guardarCacheLocal(window.registrosRedi);
+                            window.refrescarVista(
+                                docsSdk.length === 0
+                                    ? "La colección padron_redi está vacía en Firestore. Importa tu archivo REDI o registra un alumno."
+                                    : undefined
+                            );
+                            return;
+                        } catch (errSdk) {
+                            console.error("Error cargando padrón por SDK:", errSdk);
+                        }
+                    }
+
+                    console.error("Error cargando padrón paginado:", errRest);
+                    const cacheRespaldo = window.leerCacheLocal();
+                    if (cacheRespaldo.length > 0 && window.registrosRedi.length === 0) {
+                        window.registrosRedi = cacheRespaldo;
+                    }
+                    window.refrescarVista(`No se pudo consultar padron_redi (${errRest?.message || "error de conexión"}).`);
+                    window.mostrarToast(`Aviso al leer REDI: ${errRest?.message || "Revisa reglas de Firestore"}`, true);
                 }
             }
+
+            window.cargarPadronUnificado = cargarPadronUnificado;
 
             async function guardarAlumnoRest(alumno) {
                 const docId = encodeURIComponent(String(alumno.matricula).trim().toUpperCase());
@@ -526,12 +564,24 @@
                 }
             }
 
+            async function guardarAlumnoSeguro(alumno) {
+                try {
+                    await guardarAlumnoRest(alumno);
+                } catch (errRest) {
+                    if (typeof window._guardarAlumnoSdk === "function") {
+                        await window._guardarAlumnoSdk(alumno);
+                    } else {
+                        throw errRest;
+                    }
+                }
+            }
+
             const cacheInicial = window.leerCacheLocal();
             if (cacheInicial.length > 0) {
                 window.registrosRedi = cacheInicial;
                 window.refrescarVista();
             }
-            cargarPadronDesdeRest();
+            cargarPadronUnificado();
 
             document.getElementById("buscadorRedi").addEventListener("input", window.renderizarTabla);
             document.getElementById("filtroSemestre").addEventListener("change", window.renderizarTabla);
@@ -559,10 +609,10 @@
                 };
 
                 try {
-                    await guardarAlumnoRest(payload);
+                    await guardarAlumnoSeguro(payload);
                     window.mostrarToast(`Matrícula ${matricula} guardada en REDI.`);
                     e.target.reset();
-                    await cargarPadronDesdeRest();
+                    await cargarPadronUnificado();
                 } catch (err) {
                     console.error(err);
                     window.mostrarToast(`Error al guardar: ${err?.message || err}`, true);
@@ -589,9 +639,15 @@
                 try {
                     const docId = encodeURIComponent(String(matricula).trim().toUpperCase());
                     const res = await fetch(`${REST_BASE}/${docId}`, { method: "DELETE" });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    if (!res.ok) {
+                        if (typeof window._eliminarMatriculaSdk === "function") {
+                            await window._eliminarMatriculaSdk(String(matricula).trim().toUpperCase());
+                        } else {
+                            throw new Error(`HTTP ${res.status}`);
+                        }
+                    }
                     window.mostrarToast(`Matrícula ${matricula} eliminada.`);
-                    await cargarPadronDesdeRest();
+                    await cargarPadronUnificado();
                 } catch (err) {
                     console.error(err);
                     window.mostrarToast(`Error al eliminar: ${err?.message || err}`, true);
@@ -644,7 +700,6 @@
                 };
             }
 
-            // Detecta metadatos de encabezado del PDF y del nombre del archivo (ej. REDIS/1A.pdf)
             function detectarMetadatosPdf(renglones, nombreArchivo = "") {
                 const meta = {
                     semestre: null,
@@ -728,7 +783,6 @@
                 if (window.normalizarTexto(resto).includes("VESP")) turno = "VESPERTINO";
                 else if (window.normalizarTexto(resto).includes("MAT")) turno = "MATUTINO";
 
-                // Limpia número de lista inicial (1..60) y columnas de sexo/edad al final (ej. "M 15", "H 16")
                 const nombreCompleto = resto
                     .replace(/^\d{1,3}\s+/, "")
                     .replace(/\b(MATUTINO|VESPERTINO|INSCRITO|REINSCRITO|BAJA TEMPORAL|BAJA DEFINITIVA|BAJA)\b/gi, "")
@@ -921,7 +975,7 @@
                         const total = lote.length;
 
                         for (const alumno of lote) {
-                            await guardarAlumnoRest(alumno);
+                            await guardarAlumnoSeguro(alumno);
                             subidos++;
                             if (subidos % 15 === 0 || subidos === total) {
                                 const pct = Math.round((subidos / total) * 100);
@@ -936,7 +990,7 @@
                         window.actualizarBarraEstado(100, `100% — Subido correctamente (${total} matrículas).`, "ok");
                         window.mostrarToast(`Se sincronizaron ${total} matrículas en REDI.`);
                         window.lotePendienteImportar = [];
-                        await cargarPadronDesdeRest();
+                        await cargarPadronUnificado();
                     } catch (err) {
                         console.error("Error en importación masiva:", err);
                         const msgError = err?.message || "Error al subir el lote a Firebase.";
@@ -991,6 +1045,43 @@
                 XLSX.writeFile(wb, "Padron_REDI_CETis116.xlsx");
             });
         })();
+    </script>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        window._cargarPadronSdk = async function () {
+            const snap = await getDocs(collection(db, "padron_redi"));
+            return snap.docs.map(d => {
+                const f = d.data() || {};
+                return {
+                    id: d.id,
+                    matricula: f.matricula || d.id,
+                    nombreCompleto: f.nombreCompleto || "",
+                    curp: f.curp || "",
+                    especialidad: f.especialidad || "",
+                    semestre: Number(f.semestre || 1) || 1,
+                    grupo: f.grupo || "A",
+                    turno: f.turno || "MATUTINO",
+                    generacion: f.generacion || "",
+                    estatus: f.estatus || "INSCRITO"
+                };
+            });
+        };
+
+        window._guardarAlumnoSdk = async function (alumno) {
+            const docId = String(alumno.matricula).trim().toUpperCase();
+            await setDoc(doc(db, "padron_redi", docId), alumno, { merge: true });
+        };
+
+        window._eliminarMatriculaSdk = async function (matricula) {
+            await deleteDoc(doc(db, "padron_redi", String(matricula).trim().toUpperCase()));
+        };
+
+        if (typeof window.cargarPadronUnificado === "function") {
+            window.cargarPadronUnificado();
+        }
     </script>
 </body>
 </html>
