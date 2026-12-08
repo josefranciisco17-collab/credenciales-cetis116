@@ -2,12 +2,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebas
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "TU_API_KEY",
+  apiKey: "AIzaSyAjIg8dgOYfSDbAp0Ic05D2fIRhKZxW3nU",
   authDomain: "credencialescetis116.firebaseapp.com",
   projectId: "credencialescetis116",
   storageBucket: "credencialescetis116.firebasestorage.app",
-  messagingSenderId: "TU_MESSAGING_SENDER_ID",
-  appId: "TU_APP_ID"
+  messagingSenderId: "672069389213",
+  appId: "1:672069389213:web:0590d40aada81736fafd74"
 };
 
 const app = initializeApp(firebaseConfig);
