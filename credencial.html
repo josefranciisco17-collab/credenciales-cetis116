@@ -545,7 +545,7 @@
     <div class="no-print" style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center; width: 66mm; max-width: 100%;">
         <div id="infoImpresionInteligente" style="width: 100%; background: #0f172a; color: #e2e8f0; border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 8px 10px; font-size: 10px; line-height: 1.35;">
             <div style="font-weight: 900; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
-                ⚡ Modo Inteligente: <span id="etiquetaDispositivo">Detectando...</span>
+                ⚡ Modo Inteligente: <span id="etiquetaDispositivo">Listo</span>
             </div>
             <div id="textoGuiaImpresion" style="color: #cbd5e1; margin-top: 2px;">
                 Lote de hasta 6 credenciales seleccionadas sin repetir (3x2 por hoja).
@@ -591,11 +591,13 @@
     <div id="hojasOpalina2Caras"></div>
 
     <script type="module">
-        import { db, doc, getDoc } from "./firebase-config.js";
+        import { db } from "./firebase-config.js";
+        import { doc, getDoc, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const STORAGE_MODO_KEY = "cetis116_ultimo_modo_impresion";
         const STORAGE_OPALINA_KEY = "cetis116_medida_opalina";
         const STORAGE_LOTE_SELECCIONADOS_KEY = "cetis116_lote_seleccionados_ids";
+        const STORAGE_ULTIMO_ALUMNO_KEY = "cetis116_ultimo_alumno_id";
 
         let alumnoActualData = null;
         let alumnoActualId = "";
@@ -673,6 +675,42 @@
                 return "#1e3a8a";
             }
             return "#4a0e1e";
+        }
+
+        function pintarTarjetaPrincipal(data, alumnoId) {
+            const nombreEl = document.getElementById('cardNombre');
+            const espEl = document.getElementById('cardEspecialidad');
+            const semGrupoEl = document.getElementById('cardSemestreGrupo');
+            const matEl = document.getElementById('cardMatricula');
+            const curpEl = document.getElementById('cardCurp');
+            const turnoEl = document.getElementById('cardTurno');
+            const sangreEl = document.getElementById('cardSangre');
+            const fotoEl = document.getElementById('cardFoto');
+            const headerEl = document.getElementById('cardHeader');
+            const footerEl = document.getElementById('cardFooter');
+
+            if (nombreEl) nombreEl.innerText = data.nombreCompleto || 'SIN NOMBRE';
+            if (espEl) espEl.innerText = data.especialidad || '-';
+
+            const semestreNum = parseInt(data.semestre) || 1;
+            const grupoStr = data.grupo || 'A';
+            if (semGrupoEl) semGrupoEl.innerText = `${semestreNum}° "${grupoStr}"`;
+
+            if (matEl) matEl.innerText = data.matricula || '-';
+            if (curpEl) curpEl.innerText = data.curp || '-';
+            if (turnoEl) turnoEl.innerText = (data.turno || '').trim().toUpperCase() || '-';
+            if (sangreEl) sangreEl.innerText = (data.tipoSangre || '').trim().toUpperCase() || '-';
+
+            const fotoSrc = normalizarImagenSrc(data.fotoBase64 || data.foto || "");
+            if (fotoEl) {
+                fotoEl.src = fotoSrc || "";
+            }
+
+            const colorSemestre = obtenerColoresSemestre(semestreNum);
+            if (headerEl) headerEl.style.backgroundColor = colorSemestre;
+            if (footerEl) footerEl.style.backgroundColor = colorSemestre;
+
+            poblarCapaSeguridad(data.matricula, alumnoId);
         }
 
         function crearAnversoHtml(data) {
@@ -991,13 +1029,13 @@
             const params = new URLSearchParams(window.location.search);
             const esModoSeleccionados = params.get("lote") === "seleccionados";
 
-            let idsCandidatos = [idPrincipal];
-            if (esModoSeleccionados) {
+            let idsCandidatos = idPrincipal ? [idPrincipal] : [];
+            if (esModoSeleccionados || idsCandidatos.length === 0) {
                 try {
                     const raw = localStorage.getItem(STORAGE_LOTE_SELECCIONADOS_KEY);
                     const parsed = raw ? JSON.parse(raw) : [];
                     if (Array.isArray(parsed) && parsed.length > 0) {
-                        idsCandidatos = parsed;
+                        idsCandidatos = idsCandidatos.concat(parsed);
                     }
                 } catch (err) {
                     console.warn("No se pudo leer el lote de seleccionados:", err);
@@ -1008,7 +1046,7 @@
             const lote = [];
 
             for (const idItem of idsUnicos) {
-                if (idItem === idPrincipal) {
+                if (idItem === idPrincipal && dataPrincipal) {
                     lote.push({ id: idPrincipal, data: dataPrincipal });
                 } else {
                     try {
@@ -1022,7 +1060,9 @@
                 }
             }
 
-            return lote.length > 0 ? lote : [{ id: idPrincipal, data: dataPrincipal }];
+            if (lote.length > 0) return lote;
+            if (dataPrincipal && idPrincipal) return [{ id: idPrincipal, data: dataPrincipal }];
+            return [];
         }
 
         async function esperarImagenesListas(rootEl = document) {
@@ -1088,7 +1128,6 @@
                 poblarCapaSeguridad(alumnoActualData.matricula, alumnoActualId);
                 await esperarImagenesListas(document.getElementById("tarjetaPrincipal"));
 
-                // Captura directa del elemento en pantalla para conservar proporciones exactas
                 const canvasFrenteRaw = await html2canvas(document.getElementById("tarjetaPrincipal"), {
                     scale: 3,
                     useCORS: true,
@@ -1287,58 +1326,75 @@
             document.body.className = "modo-simple";
         });
 
+        async function resolverAlumnoInicial() {
+            const params = new URLSearchParams(window.location.search);
+            const idParam = (params.get('id') || '').trim();
+            const matriculaParam = (params.get('matricula') || '').trim();
+
+            if (idParam) {
+                const snapById = await getDoc(doc(db, "estudiantes_credenciales", idParam));
+                if (snapById.exists()) {
+                    return { id: snapById.id, data: snapById.data() };
+                }
+            }
+
+            const matriculaBusqueda = matriculaParam || idParam;
+            if (matriculaBusqueda) {
+                const qMat = query(
+                    collection(db, "estudiantes_credenciales"),
+                    where("matricula", "==", matriculaBusqueda),
+                    limit(1)
+                );
+                const snapMat = await getDocs(qMat);
+                if (!snapMat.empty) {
+                    const first = snapMat.docs[0];
+                    return { id: first.id, data: first.data() };
+                }
+            }
+
+            const ultimoId = localStorage.getItem(STORAGE_ULTIMO_ALUMNO_KEY);
+            if (ultimoId) {
+                const snapUltimo = await getDoc(doc(db, "estudiantes_credenciales", ultimoId));
+                if (snapUltimo.exists()) {
+                    return { id: snapUltimo.id, data: snapUltimo.data() };
+                }
+            }
+
+            const snapPrimero = await getDocs(query(collection(db, "estudiantes_credenciales"), limit(1)));
+            if (!snapPrimero.empty) {
+                const first = snapPrimero.docs[0];
+                return { id: first.id, data: first.data() };
+            }
+
+            return null;
+        }
+
         async function cargarCredencialVertical() {
             detectarEntornoImpresion();
 
-            const params = new URLSearchParams(window.location.search);
-            const alumnoId = params.get('id');
-
-            if (!alumnoId) {
-                alert("No se especificó un estudiante.");
-                return;
-            }
-
-            alumnoActualId = alumnoId;
-            document.getElementById('linkReverso').href = `reverso.html?id=${alumnoId}`;
-
             try {
-                const docRef = doc(db, "estudiantes_credenciales", alumnoId);
-                const docSnap = await getDoc(docRef);
+                const encontrado = await resolverAlumnoInicial();
 
-                if (docSnap.exists()) {
-                    const data = docSnap.data();
-                    alumnoActualData = data;
-
-                    document.getElementById('cardNombre').innerText = data.nombreCompleto || '';
-                    document.getElementById('cardEspecialidad').innerText = data.especialidad || '';
-
-                    const semestreNum = parseInt(data.semestre) || 1;
-                    const grupoStr = data.grupo || 'A';
-                    document.getElementById('cardSemestreGrupo').innerText = `${semestreNum}° "${grupoStr}"`;
-
-                    document.getElementById('cardMatricula').innerText = data.matricula || '';
-                    document.getElementById('cardCurp').innerText = data.curp || '';
-                    document.getElementById('cardTurno').innerText = (data.turno || '').trim().toUpperCase() || '-';
-                    document.getElementById('cardSangre').innerText = (data.tipoSangre || '').trim().toUpperCase() || '-';
-
-                    const fotoSrc = normalizarImagenSrc(data.fotoBase64 || data.foto || "");
-                    if (fotoSrc) {
-                        document.getElementById('cardFoto').src = fotoSrc;
-                    }
-
-                    const headerEl = document.getElementById('cardHeader');
-                    const footerEl = document.getElementById('cardFooter');
-                    const colorSemestre = obtenerColoresSemestre(semestreNum);
-                    headerEl.style.backgroundColor = colorSemestre;
-                    footerEl.style.backgroundColor = colorSemestre;
-
-                    poblarCapaSeguridad(data.matricula, alumnoId);
-                    await prepararFormatosImpresion(data, alumnoId);
-                } else {
-                    alert("Estudiante no encontrado en Firebase.");
+                if (!encontrado) {
+                    document.getElementById('cardNombre').innerText = 'SIN REGISTRO';
+                    actualizarGuiaImpresion("No se encontró alumno en estudiantes_credenciales. Selecciona uno desde el Padrón.");
+                    return;
                 }
+
+                const { id: alumnoId, data } = encontrado;
+                alumnoActualId = alumnoId;
+                alumnoActualData = data;
+                localStorage.setItem(STORAGE_ULTIMO_ALUMNO_KEY, alumnoId);
+
+                const linkRev = document.getElementById('linkReverso');
+                if (linkRev) linkRev.href = `reverso.html?id=${encodeURIComponent(alumnoId)}`;
+
+                pintarTarjetaPrincipal(data, alumnoId);
+                await prepararFormatosImpresion(data, alumnoId);
             } catch (error) {
                 console.error("Error al cargar credencial:", error);
+                document.getElementById('cardNombre').innerText = 'ERROR DE CARGA';
+                actualizarGuiaImpresion(`Error al consultar Firestore (${error?.code || error?.message || "red"}).`);
             }
         }
 
