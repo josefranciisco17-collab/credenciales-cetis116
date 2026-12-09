@@ -65,7 +65,7 @@
             gap: 5.5mm;
             transform: rotate(-24deg);
             align-content: center;
-            opacity: 0.025;
+            opacity: 0.035;
         }
 
         .trama-item {
@@ -76,6 +76,16 @@
             letter-spacing: 0.3px;
             white-space: nowrap;
             text-align: center;
+        }
+
+        .folio-etiqueta {
+            font-family: monospace;
+            font-size: 3.8pt;
+            font-weight: 900;
+            color: #4a0e1e;
+            letter-spacing: 0.25px;
+            line-height: 1.1;
+            white-space: nowrap;
         }
 
         .reloj-vivo-virtual {
@@ -448,7 +458,7 @@
     <div id="areaImpresion">
         <div id="tarjetaPrincipal" class="cr80-card">
 
-            <!-- 1. DISEÑO DE FONDO REAL (SVG + MARCA DE AGUA) -->
+            <!-- 1. DISEÑO DE FONDO REAL (SVG SIN CÍRCULO + MARCA DE AGUA CETIS 116) -->
             <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -464,11 +474,10 @@
                 <rect width="204" height="323" fill="url(#gridGuilloche)"/>
                 <path d="M -10 75 Q 60 55 120 80 T 215 65 L 215 323 L -10 323 Z" fill="#c59b4d" fill-opacity="0.08"/>
                 <path d="M 0 185 L 55 323 L 0 323 Z" fill="#c59b4d" fill-opacity="0.12"/>
-                <circle cx="102" cy="259" r="40" fill="none" stroke="#c59b4d" stroke-width="0.6" stroke-dasharray="3,2" stroke-opacity="0.45"/>
             </svg>
 
-            <!-- Escudo Marca de Agua Central -->
-            <img src="logo116.png" alt="" style="position: absolute; top: 31mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.08; z-index: 1; pointer-events: none;">
+            <!-- Escudo Marca de Agua Central CETis 116 -->
+            <img src="logo116.png" alt="" style="position: absolute; top: 29mm; left: 12mm; width: 30mm; height: 30mm; object-fit: contain; opacity: 0.09; z-index: 1; pointer-events: none;">
 
             <!-- 2. CONTENIDO ESTRUCTURADO EN NUEVA DISTRIBUCIÓN -->
             <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between;">
@@ -546,10 +555,16 @@
                             </div>
                         </div>
 
-                        <!-- BLOQUE CURP (Ancho Completo Abajo) -->
-                        <div style="background-color: rgba(255, 255, 255, 0.95); border: 0.3mm solid #cbd5e1; border-radius: 1.5mm; padding: 0.9mm 1.6mm; display: flex; align-items: center; justify-content: flex-start; gap: 1.5mm;">
-                            <span style="font-size: 3.9pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1; white-space: nowrap;">CURP:</span>
-                            <span id="cardCurp" style="font-size: 5.6pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.15; word-break: break-all;">-</span>
+                        <!-- BLOQUE CURP + FOLIO DE SEGURIDAD -->
+                        <div style="background-color: rgba(255, 255, 255, 0.95); border: 0.3mm solid #cbd5e1; border-radius: 1.5mm; padding: 0.85mm 1.5mm; display: flex; flex-direction: column; gap: 0.35mm;">
+                            <div style="display: flex; align-items: center; justify-content: flex-start; gap: 1.4mm;">
+                                <span style="font-size: 3.9pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1; white-space: nowrap;">CURP:</span>
+                                <span id="cardCurp" style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.15; word-break: break-all;">-</span>
+                            </div>
+                            <div style="display: flex; align-items: center; justify-content: space-between; border-top: 0.2mm dashed #e2e8f0; padding-top: 0.3mm;">
+                                <span style="font-size: 3.5pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">SEGURIDAD:</span>
+                                <span id="cardFolioSeguridad" class="folio-etiqueta">FOLIO:000000</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -720,8 +735,13 @@
 
         function poblarCapaSeguridad(matricula, id) {
             const tramaEl = document.getElementById("tramaSeguridadFrente");
+            const folioEl = document.getElementById("cardFolioSeguridad");
             const codigo = generarCodigoSeguridad(id, matricula);
-            const etiqueta = `${matricula || "CETIS116"} • 12DCT0007F • ${codigo}`;
+            const etiqueta = `${matricula || "CETIS116"} • 12DCT0007F • FOLIO:${codigo}`;
+
+            if (folioEl) {
+                folioEl.textContent = `FOLIO:${codigo}`;
+            }
 
             if (tramaEl) {
                 tramaEl.innerHTML = Array.from({ length: 24 }, () =>
@@ -793,18 +813,22 @@
             poblarCapaSeguridad(data.matricula, alumnoId);
         }
 
-        function crearAnversoHtml(data) {
+        function crearAnversoHtml(data, alumnoId = "") {
             const nombre = escaparHtml((data.nombreCompleto || "").toUpperCase());
             const especialidad = escaparHtml((data.especialidad || "").toUpperCase());
             const semestreNum = parseInt(data.semestre) || 1;
             const grupoStr = escaparHtml(data.grupo || "A");
             const semestreGrupo = `${semestreNum}° "${grupoStr}"`;
-            const matricula = escaparHtml(data.matricula || "");
+            const matriculaRaw = data.matricula || "";
+            const matricula = escaparHtml(matriculaRaw);
             const curp = escaparHtml(data.curp || "");
             const turno = escaparHtml((data.turno || "").trim().toUpperCase() || "-");
             const sangre = escaparHtml((data.tipoSangre || "").trim().toUpperCase() || "-");
             const fotoSrc = escaparHtml(normalizarImagenSrc(data.fotoBase64 || data.foto || ""));
             const colorInstitucional = obtenerColoresSemestre(semestreNum);
+            const codigoFolio = generarCodigoSeguridad(alumnoId, matriculaRaw);
+            const tramaTexto = escaparHtml(`${matriculaRaw || "CETIS116"} • 12DCT0007F • FOLIO:${codigoFolio}`);
+            const tramaItems = Array.from({ length: 24 }, () => `<div class="trama-item">${tramaTexto}</div>`).join("");
 
             return `
                 <div class="cr80-card">
@@ -823,10 +847,9 @@
                         <rect width="204" height="323" fill="url(#gridGuillocheLote)"/>
                         <path d="M -10 75 Q 60 55 120 80 T 215 65 L 215 323 L -10 323 Z" fill="#c59b4d" fill-opacity="0.08"/>
                         <path d="M 0 185 L 55 323 L 0 323 Z" fill="#c59b4d" fill-opacity="0.12"/>
-                        <circle cx="102" cy="259" r="40" fill="none" stroke="#c59b4d" stroke-width="0.6" stroke-dasharray="3,2" stroke-opacity="0.45"/>
                     </svg>
 
-                    <img src="logo116.png" alt="" style="position: absolute; top: 31mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.08; z-index: 1; pointer-events: none;">
+                    <img src="logo116.png" alt="" style="position: absolute; top: 29mm; left: 12mm; width: 30mm; height: 30mm; object-fit: contain; opacity: 0.09; z-index: 1; pointer-events: none;">
 
                     <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
@@ -897,9 +920,15 @@
                                     </div>
                                 </div>
 
-                                <div style="background-color: rgba(255, 255, 255, 0.95); border: 0.3mm solid #cbd5e1; border-radius: 1.5mm; padding: 0.9mm 1.6mm; display: flex; align-items: center; justify-content: flex-start; gap: 1.5mm;">
-                                    <span style="font-size: 3.9pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1; white-space: nowrap;">CURP:</span>
-                                    <span style="font-size: 5.6pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.15; word-break: break-all;">${curp}</span>
+                                <div style="background-color: rgba(255, 255, 255, 0.95); border: 0.3mm solid #cbd5e1; border-radius: 1.5mm; padding: 0.85mm 1.5mm; display: flex; flex-direction: column; gap: 0.35mm;">
+                                    <div style="display: flex; align-items: center; justify-content: flex-start; gap: 1.4mm;">
+                                        <span style="font-size: 3.9pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1; white-space: nowrap;">CURP:</span>
+                                        <span style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.15; word-break: break-all;">${curp}</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; justify-content: space-between; border-top: 0.2mm dashed #e2e8f0; padding-top: 0.3mm;">
+                                        <span style="font-size: 3.5pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">SEGURIDAD:</span>
+                                        <span class="folio-etiqueta">FOLIO:${codigoFolio}</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -912,6 +941,10 @@
                                 C.C.T. 12DCT0007F
                             </span>
                         </div>
+                    </div>
+
+                    <div class="capa-seguridad-virtual" aria-hidden="true">
+                        <div class="trama-diagonal">${tramaItems}</div>
                     </div>
                 </div>
             `;
@@ -1235,7 +1268,7 @@
             const buffer = document.getElementById("bufferReversoVirtual");
 
             try {
-                actualizarGuiaImpresion("Generando PNG con sello y micro-trama...");
+                actualizarGuiaImpresion("Generando PNG con folio y micro-trama...");
                 poblarCapaSeguridad(alumnoActualData.matricula, alumnoActualId);
                 await esperarImagenesListas(document.getElementById("tarjetaPrincipal"));
 
@@ -1319,7 +1352,7 @@
 
             const celdasFrente = Array.from({ length: 6 }, (_, i) => {
                 if (i >= cantidadReq || !loteActivo[i]) return `<div class="celda-tarjeta"></div>`;
-                return `<div class="celda-tarjeta con-borde">${crearAnversoHtml(loteActivo[i].data)}</div>`;
+                return `<div class="celda-tarjeta con-borde">${crearAnversoHtml(loteActivo[i].data, loteActivo[i].id)}</div>`;
             });
 
             const ordenDorso = [2, 1, 0, 5, 4, 3];
@@ -1351,7 +1384,7 @@
                 }
             });
 
-            const anversoPrincipalHtml = crearAnversoHtml(data);
+            const anversoPrincipalHtml = crearAnversoHtml(data, alumnoId);
             const contenedor4R = document.getElementById("hojaFoto4R");
             const qr4RId = "qrFoto4RAlumno";
             const reverso4RHtml = crearReversoHtml(data, qr4RId);
@@ -1368,7 +1401,7 @@
             document.documentElement.style.setProperty("--opalina-cols", String(colsOpalina));
 
             const slotsFrenteOp = loteActivo.map(item =>
-                `<div class="slot-opalina con-borde">${crearAnversoHtml(item.data)}</div>`
+                `<div class="slot-opalina con-borde">${crearAnversoHtml(item.data, item.id)}</div>`
             );
 
             const slotsReversoOp = [];
