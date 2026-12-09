@@ -3,141 +3,208 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Validación Oficial - Credencial CETis No. 116</title>
+    <title>Verificación Oficial - CETis No. 116</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
-            background-color: #070b14;
+            background-color: #0b0f19;
             color: #0f172a;
             font-family: Arial, Helvetica, sans-serif;
-        }
-        .app-card-shadow {
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+            margin: 0;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4">
-
-    <!-- CONTENEDOR PRINCIPAL DE VERIFICACIÓN -->
-    <div class="w-full max-w-md bg-white rounded-3xl app-card-shadow overflow-hidden border border-amber-500/30">
-        
-        <!-- ENCABEZADO INSTITUCIONAL GUINDA -->
-        <div class="bg-[#4a0e1e] text-white p-5 border-b-4 border-[#c59b4d] text-center relative">
-            <div class="w-14 h-14 bg-white rounded-2xl p-1.5 mx-auto mb-2 flex items-center justify-center shadow border border-amber-400">
-                <img src="logo116.png" alt="CETis 116" class="w-full h-full object-contain">
-            </div>
-            <p class="text-[10px] font-extrabold tracking-widest text-amber-300 uppercase">SEP • SEMS • DGETI</p>
-            <h1 class="text-lg font-black tracking-wider uppercase text-white mt-0.5">CETis No. 116</h1>
-            <p class="text-[11px] text-rose-100 italic">"Antonia Nava de Catalán"</p>
+<body>
+    <div style="width: 100%; max-width: 390px; background: #fcfaf5; border-radius: 16px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.65); border: 2px solid #c59b4d;">
+        <div id="verHeader" style="background: #4a0e1e; border-bottom: 3px solid #c59b4d; padding: 14px 16px; text-align: center;">
+            <img src="logo116.png" alt="CETis No. 116" onerror="this.style.display='none'" style="width: 52px; height: 52px; object-fit: contain; background: #ffffff; border-radius: 10px; padding: 4px; border: 1.5px solid #c59b4d; margin: 0 auto 6px auto; display: block;">
+            <div style="font-size: 10px; font-weight: 800; color: #fcd34d; letter-spacing: 0.8px;">SEP • SEMS • DGETI</div>
+            <div style="font-size: 18px; font-weight: 900; color: #ffffff; line-height: 1.15; margin-top: 2px;">CETIS NO. 116</div>
+            <div style="font-size: 11px; color: #fecdd3; font-style: italic;">"Antonia Nava de Catalán"</div>
         </div>
 
-        <!-- SELLO DE ESTADO DE VERIFICACIÓN -->
-        <div class="px-6 pt-5 pb-2 text-center">
-            <div id="badgeEstado" class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-300 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider shadow-sm">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Credencial Vigente y Verificada
+        <div style="padding: 16px;">
+            <div style="text-align: center; margin-bottom: 12px;">
+                <span id="badgeEstado" style="display: inline-block; background: #dcfce7; color: #166534; border: 1px solid #4ade80; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; letter-spacing: 0.4px;">
+                    ● CREDENCIAL VIGENTE Y VERIFICADA
+                </span>
+            </div>
+
+            <div style="display: flex; justify-content: center; margin-bottom: 10px;">
+                <div style="width: 104px; height: 122px; background: #e2e8f0; border: 3px solid #4a0e1e; outline: 2px solid #c59b4d; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative;">
+                    <img id="verFoto" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: none;">
+                    <div id="verSinFoto" style="font-size: 10px; font-weight: 800; color: #475569; text-align: center; padding: 6px; line-height: 1.25;">
+                        SIN FOTO<br>REGISTRADA
+                    </div>
+                </div>
+            </div>
+
+            <div id="verNombre" style="text-align: center; font-size: 15px; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.2;">
+                CARGANDO DATOS...
+            </div>
+            <div id="verEspecialidad" style="text-align: center; font-size: 11px; font-weight: 800; color: #78350f; text-transform: uppercase; margin-top: 3px; margin-bottom: 14px;">
+                -
+            </div>
+
+            <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; font-size: 11px;">
+                <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #f1f5f9;">
+                    <span style="font-weight: 800; color: #64748b;">NÚMERO DE CONTROL:</span>
+                    <span id="verMatricula" style="font-weight: 900; color: #0f172a; font-family: monospace;">-</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #f1f5f9;">
+                    <span style="font-weight: 800; color: #64748b;">SEMESTRE Y GRUPO:</span>
+                    <span id="verSemestreGrupo" style="font-weight: 900; color: #0f172a; font-family: monospace;">-</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #f1f5f9;">
+                    <span style="font-weight: 800; color: #64748b;">TURNO:</span>
+                    <span id="verTurno" style="font-weight: 900; color: #0f172a;">-</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #f1f5f9;">
+                    <span style="font-weight: 800; color: #64748b;">TIPO DE SANGRE:</span>
+                    <span id="verSangre" style="font-weight: 900; color: #be123c;">-</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #f1f5f9;">
+                    <span style="font-weight: 800; color: #64748b;">CLAVE CURP:</span>
+                    <span id="verCurp" style="font-weight: 900; color: #0f172a; font-family: monospace;">-</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 5px 0;">
+                    <span style="font-weight: 800; color: #64748b;">VIGENCIA OFICIAL:</span>
+                    <span style="font-weight: 900; color: #4a0e1e;">2026 - 2027</span>
+                </div>
+            </div>
+
+            <div id="verEstadoDetalle" style="margin-top: 10px; font-size: 10px; color: #64748b; text-align: center;">
+                C.C.T. 12DCT0007F • Sistema de Validación Escolar
             </div>
         </div>
-
-        <!-- DATOS DEL ESTUDIANTE -->
-        <div class="p-6 space-y-4">
-            
-            <!-- Foto y Nombre -->
-            <div class="flex flex-col items-center text-center">
-                <div class="w-24 h-28 bg-slate-100 rounded-xl border-2 border-[#4a0e1e] shadow-md overflow-hidden mb-3">
-                    <img id="verifFoto" src="" alt="Foto Alumno" class="w-full h-full object-cover">
-                </div>
-                <h2 id="verifNombre" class="text-sm font-black text-slate-900 uppercase tracking-tight">Cargando datos...</h2>
-                <p id="verifEspecialidad" class="text-xs font-extrabold text-amber-700 uppercase mt-0.5">-</p>
-            </div>
-
-            <!-- Ficha Técnica de Control -->
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3 text-xs">
-                <div class="flex justify-between border-b border-slate-200 pb-2">
-                    <span class="font-extrabold text-slate-500 uppercase text-[10px]">Número de Control:</span>
-                    <span id="verifMatricula" class="font-mono font-bold text-slate-900">-</span>
-                </div>
-                <div class="flex justify-between border-b border-slate-200 pb-2">
-                    <span class="font-extrabold text-slate-500 uppercase text-[10px]">Semestre y Grupo:</span>
-                    <span id="verifSemestreGrupo" class="font-mono font-bold text-slate-900">-</span>
-                </div>
-                <div class="flex justify-between border-b border-slate-200 pb-2">
-                    <span class="font-extrabold text-slate-500 uppercase text-[10px]">Turno:</span>
-                    <span id="verifTurno" class="font-mono font-bold text-slate-900 uppercase">-</span>
-                </div>
-                <div class="flex justify-between border-b border-slate-200 pb-2">
-                    <span class="font-extrabold text-slate-500 uppercase text-[10px]">Tipo de Sangre:</span>
-                    <span id="verifSangre" class="font-mono font-black text-rose-700 uppercase">-</span>
-                </div>
-                <div class="flex justify-between border-b border-slate-200 pb-2">
-                    <span class="font-extrabold text-slate-500 uppercase text-[10px]">Clave CURP:</span>
-                    <span id="verifCurp" class="font-mono font-bold text-slate-900 text-[11px]">-</span>
-                </div>
-                <div class="flex justify-between items-center">
-                    <span class="font-extrabold text-slate-500 uppercase text-[10px]">Vigencia Oficial:</span>
-                    <span class="font-bold text-amber-700 font-mono">2026 - 2027</span>
-                </div>
-            </div>
-
-            <!-- Información del Plantel -->
-            <div class="text-center pt-1">
-                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Plantel Autorizado</p>
-                <p class="text-[10px] font-medium text-slate-600">C.C.T. 12DCT0007F • Acapulco, Guerrero</p>
-            </div>
-
-        </div>
-
-        <!-- PIE DE PÁGINA DEL MODAL -->
-        <div class="bg-slate-900 text-slate-400 text-center py-3 text-[10px] border-t border-slate-800">
-            <p>Sistema Oficial de Credencialización • JFAM Tecno-Energy</p>
-        </div>
-
     </div>
 
-    <!-- SCRIPT DE CONSULTA EN FIREBASE -->
     <script type="module">
-        import { db, doc, getDoc } from "./firebase-config.js";
+        import { db } from "./firebase-config.js";
+        import { doc, getDoc, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        async function verificarEstudiante() {
-            const params = new URLSearchParams(window.location.search);
-            const alumnoId = params.get('id');
+        function normalizarImagenSrc(data) {
+            const candidatos = [
+                data?.fotoBase64,
+                data?.foto,
+                data?.photoURL,
+                data?.fotoUrl,
+                data?.imagen
+            ];
+            for (const val of candidatos) {
+                const limpio = String(val || "").trim();
+                if (!limpio) continue;
+                if (
+                    limpio.startsWith("data:image/") ||
+                    limpio.startsWith("http://") ||
+                    limpio.startsWith("https://") ||
+                    limpio.startsWith("./") ||
+                    limpio.startsWith("/")
+                ) {
+                    return limpio;
+                }
+                return `data:image/jpeg;base64,${limpio}`;
+            }
+            return "";
+        }
 
-            if (!alumnoId) {
-                document.getElementById('verifNombre').innerText = "Enlace de verificación inválido";
-                document.getElementById('badgeEstado').className = "inline-flex items-center gap-2 bg-rose-50 text-rose-800 border border-rose-300 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider";
-                document.getElementById('badgeEstado').innerHTML = "<span>❌</span> Credencial No Encontrada";
+        function colorPorSemestre(sem) {
+            const n = parseInt(sem, 10) || 1;
+            if (n === 1 || n === 2) return "#64748b";
+            if (n === 3 || n === 4) return "#1e3a8a";
+            return "#4a0e1e";
+        }
+
+        function mostrarFotoAlumno(src) {
+            const img = document.getElementById("verFoto");
+            const placeholder = document.getElementById("verSinFoto");
+            if (!img || !placeholder) return;
+
+            if (!src) {
+                img.style.display = "none";
+                img.removeAttribute("src");
+                placeholder.style.display = "block";
+                placeholder.innerHTML = "SIN FOTO<br>REGISTRADA";
                 return;
             }
 
-            try {
-                const docRef = doc(db, "estudiantes_credenciales", alumnoId);
-                const docSnap = await getDoc(docRef);
+            img.onload = () => {
+                img.style.display = "block";
+                placeholder.style.display = "none";
+            };
+            img.onerror = () => {
+                img.style.display = "none";
+                placeholder.style.display = "block";
+                placeholder.innerHTML = "FOTO NO<br>DISPONIBLE";
+            };
+            img.src = src;
+        }
 
-                if (docSnap.exists()) {
-                    const data = docSnap.data();
-                    document.getElementById('verifNombre').innerText = data.nombreCompleto || 'Sin Nombre';
-                    document.getElementById('verifEspecialidad').innerText = data.especialidad || '';
-                    document.getElementById('verifMatricula').innerText = data.matricula || '-';
-                    document.getElementById('verifSemestreGrupo').innerText = `${data.semestre || '1'}° "${data.grupo || 'A'}"`;
-                    document.getElementById('verifTurno').innerText = (data.turno || '').trim().toUpperCase() || '-';
-                    document.getElementById('verifSangre').innerText = (data.tipoSangre || '').trim().toUpperCase() || '-';
-                    document.getElementById('verifCurp').innerText = data.curp || '-';
-                    
-                    if (data.fotoBase64) {
-                        document.getElementById('verifFoto').src = data.fotoBase64;
-                    }
-                } else {
-                    document.getElementById('verifNombre').innerText = "Registro no existente en la base de datos";
-                    document.getElementById('badgeEstado').className = "inline-flex items-center gap-2 bg-rose-50 text-rose-800 border border-rose-300 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider";
-                    document.getElementById('badgeEstado').innerHTML = "<span>❌</span> Credencial Inexistente";
+        async function buscarAlumno(idParam, matParam) {
+            if (idParam) {
+                const snapId = await getDoc(doc(db, "estudiantes_credenciales", idParam));
+                if (snapId.exists()) return { id: snapId.id, data: snapId.data() };
+            }
+
+            const matricula = matParam || idParam;
+            if (matricula) {
+                const q1 = query(
+                    collection(db, "estudiantes_credenciales"),
+                    where("matricula", "==", matricula),
+                    limit(1)
+                );
+                const s1 = await getDocs(q1);
+                if (!s1.empty) return { id: s1.docs[0].id, data: s1.docs[0].data() };
+            }
+
+            return null;
+        }
+
+        async function iniciarVerificacion() {
+            const params = new URLSearchParams(window.location.search);
+            const idParam = (params.get("id") || "").trim();
+            const matParam = (params.get("matricula") || "").trim();
+
+            try {
+                const encontrado = await buscarAlumno(idParam, matParam);
+
+                if (!encontrado) {
+                    document.getElementById("verNombre").innerText = "REGISTRO NO ENCONTRADO";
+                    document.getElementById("verEspecialidad").innerText = "Verifica el código QR o el folio del alumno";
+                    mostrarFotoAlumno("");
+                    return;
                 }
-            } catch (error) {
-                console.error("Error al verificar:", error);
-                document.getElementById('verifNombre').innerText = "Error de conexión con Firestore";
+
+                const { data } = encontrado;
+                const sem = parseInt(data.semestre, 10) || 1;
+                const grp = data.grupo || "A";
+                const header = document.getElementById("verHeader");
+                if (header) header.style.background = colorPorSemestre(sem);
+
+                document.getElementById("verNombre").innerText = (data.nombreCompleto || "SIN NOMBRE").toUpperCase();
+                document.getElementById("verEspecialidad").innerText = (data.especialidad || "-").toUpperCase();
+                document.getElementById("verMatricula").innerText = data.matricula || "-";
+                document.getElementById("verSemestreGrupo").innerText = `${sem}° "${grp}"`;
+                document.getElementById("verTurno").innerText = (data.turno || "-").toUpperCase();
+                document.getElementById("verSangre").innerText = (data.tipoSangre || "-").toUpperCase();
+                document.getElementById("verCurp").innerText = (data.curp || "-").toUpperCase();
+
+                const fotoSrc = normalizarImagenSrc(data);
+                mostrarFotoAlumno(fotoSrc);
+            } catch (err) {
+                console.error("Error al verificar alumno:", err);
+                document.getElementById("verNombre").innerText = "ERROR DE CONSULTA";
+                document.getElementById("verEstadoDetalle").innerText = err?.message || "No se pudo conectar con Firestore";
+                mostrarFotoAlumno("");
             }
         }
 
-        verificarEstudiante();
+        iniciarVerificacion();
     </script>
 </body>
 </html>
