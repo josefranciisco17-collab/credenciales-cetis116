@@ -187,7 +187,7 @@
             border: none;
         }
 
-        /* HOJA OPALINA A 2 CARAS (1 A 6 CREDENCIALES POR HOJA EN AMBAS CARAS) */
+        /* HOJA OPALINA A 2 CARAS */
         .hoja-opalina {
             width: var(--opalina-w, 215.9mm);
             height: var(--opalina-h, 279.4mm);
@@ -230,7 +230,7 @@
         }
 
         .hoja-opalina-reverso .slot-opalina .cr80-card {
-            transform: rotate(var(--opalina-rot-rev, 180deg));
+            transform: rotate(var(--opalina-rot-rev, 0deg));
             transform-origin: center center;
         }
 
@@ -409,12 +409,10 @@
                 break-after: auto;
             }
 
-            /* Alta saturación y contraste para compensar absorción de tinta en opalina */
             body.modo-opalina-2caras .cr80-card {
                 filter: contrast(1.18) saturate(1.32) brightness(0.96) !important;
             }
 
-            /* Perfil fotográfico intenso y nítido para Brother MFC-T930DW en Opalina Saira 220g */
             body.modo-brother-opalina-220 .cr80-card {
                 filter: contrast(1.24) saturate(1.42) brightness(0.95) !important;
             }
@@ -472,97 +470,92 @@
             <!-- Escudo Marca de Agua Central -->
             <img src="logo116.png" alt="" style="position: absolute; top: 31mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.08; z-index: 1; pointer-events: none;">
 
-            <!-- 2. CONTENIDO ESTRUCTURADO Y FIJO ENCIMA DEL FONDO -->
-            <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm;">
+            <!-- 2. CONTENIDO ESTRUCTURADO EN NUEVA DISTRIBUCIÓN -->
+            <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between;">
 
-                <!-- ENCABEZADO INSTITUCIONAL -->
-                <div id="cardHeader" style="width: 54mm; height: 13.5mm; background-color: #4a0e1e; border-bottom: 0.8mm solid #c59b4d; padding: 1.2mm 1.8mm; transition: background-color 0.3s ease;">
-                    <table style="width: 100%; height: 100%; border-collapse: collapse;">
-                        <tr>
-                            <td style="width: 9mm; vertical-align: middle; text-align: left;">
-                                <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d;">
-                                    <img src="logo-dgti.png" alt="DGETI" style="width: 100%; height: 100%; object-fit: contain; display: block;">
-                                </div>
-                            </td>
-                            <td style="vertical-align: middle; text-align: center; padding: 0 1mm;">
-                                <div style="font-size: 5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.15;">SEP • SEMS • DGETI</div>
-                                <div style="font-size: 8.5pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.15; margin-top: 0.25mm;">CETis No. 116</div>
-                                <div style="font-size: 5pt; color: #fecdd3; font-style: italic; line-height: 1.15;">"Antonia Nava de Catalán"</div>
-                            </td>
-                            <td style="width: 9mm; vertical-align: middle; text-align: right;">
-                                <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
-                                    <img src="logo116.png" alt="CETis 116" style="width: 100%; height: 100%; object-fit: contain; display: block;">
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-
-                <!-- CUERPO DE DATOS DEL ALUMNO -->
-                <div style="padding: 1mm 2.2mm 0 2.2mm;">
-
-                    <div style="text-align: center; margin-bottom: 0.5mm;">
-                        <span id="badgeAcreditado" style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.4pt; font-weight: 800; padding: 0.45mm 2.6mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.35px; line-height: 1.25; vertical-align: middle;">
-                            ESTUDIANTE ACREDITADO
-                        </span>
-                    </div>
-
-                    <div id="cardNombre" style="text-align: center; font-size: 6.7pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; min-height: 5mm; max-height: 7.2mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; overflow: hidden; margin-bottom: 0.65mm;">
-                        CARGANDO...
-                    </div>
-
-                    <!-- CAJA ESPECIALIDAD CENTRADA Y LEGIBLE -->
-                    <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.75mm 1.4mm; text-align: center; margin-bottom: 0.7mm;">
-                        <div style="font-size: 3.9pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.15;">
-                            ESPECIALIDAD
-                        </div>
-                        <div id="cardEspecialidad" style="font-size: 5pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.22; margin-top: 0.2mm;">
-                            -
-                        </div>
-                    </div>
-
-                    <div style="background-color: rgba(255, 255, 255, 0.96); border: 0.3mm solid #94a3b8; border-radius: 1.5mm; padding: 0.7mm 1.4mm;">
-                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <div>
+                    <!-- ENCABEZADO INSTITUCIONAL -->
+                    <div id="cardHeader" style="width: 54mm; height: 13.5mm; background-color: #4a0e1e; border-bottom: 0.8mm solid #c59b4d; padding: 1.2mm 1.8mm; transition: background-color 0.3s ease;">
+                        <table style="width: 100%; height: 100%; border-collapse: collapse;">
                             <tr>
-                                <td style="width: 58%; padding-bottom: 0.5mm; vertical-align: top;">
-                                    <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">NO. CONTROL:</div>
-                                    <div id="cardMatricula" style="font-size: 6pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.18; margin-top: 0.1mm;">-</div>
+                                <td style="width: 9mm; vertical-align: middle; text-align: left;">
+                                    <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d;">
+                                        <img src="logo-dgti.png" alt="DGETI" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                    </div>
                                 </td>
-                                <td style="width: 42%; padding-bottom: 0.5mm; vertical-align: top; text-align: right;">
-                                    <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">SEMESTRE / GRUPO:</div>
-                                    <div id="cardSemestreGrupo" style="font-size: 6pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.18; margin-top: 0.1mm;">-</div>
+                                <td style="vertical-align: middle; text-align: center; padding: 0 1mm;">
+                                    <div style="font-size: 5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.15;">SEP • SEMS • DGETI</div>
+                                    <div style="font-size: 8.5pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.15; margin-top: 0.25mm;">CETis No. 116</div>
+                                    <div style="font-size: 5pt; color: #fecdd3; font-style: italic; line-height: 1.15;">"Antonia Nava de Catalán"</div>
                                 </td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 0.45mm 0; border-top: 0.2mm solid #e2e8f0; border-bottom: 0.2mm solid #e2e8f0; vertical-align: middle;">
-                                    <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">CURP:</div>
-                                    <div id="cardCurp" style="font-size: 5.8pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.18; margin-top: 0.1mm; word-break: break-all;">-</div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="width: 45%; padding-top: 0.45mm; vertical-align: bottom;">
-                                    <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">TURNO:</div>
-                                    <div id="cardTurno" style="font-size: 5.6pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.18; margin-top: 0.1mm;">-</div>
-                                </td>
-                                <td style="width: 55%; padding-top: 0.45mm; vertical-align: bottom; text-align: right;">
-                                    <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">TIPO DE SANGRE:</div>
-                                    <div id="cardSangre" style="font-size: 5.5pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.18; margin-top: 0.1mm; white-space: nowrap;">-</div>
+                                <td style="width: 9mm; vertical-align: middle; text-align: right;">
+                                    <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
+                                        <img src="logo116.png" alt="CETis 116" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                    </div>
                                 </td>
                             </tr>
                         </table>
                     </div>
 
-                </div>
+                    <!-- NOMBRE Y ESPECIALIDAD -->
+                    <div style="padding: 1.2mm 2.2mm 0 2.2mm;">
+                        <div style="text-align: center; margin-bottom: 0.5mm;">
+                            <span id="badgeAcreditado" style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.2pt; font-weight: 800; padding: 0.45mm 2.6mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.35px; line-height: 1.25; vertical-align: middle;">
+                                ESTUDIANTE ACREDITADO
+                            </span>
+                        </div>
 
-                <!-- FOTOGRAFÍA CENTRADA ENTRE RECUADRO Y PIE -->
-                <div style="position: absolute; bottom: 7.2mm; left: 0; width: 54mm; display: flex; justify-content: center; align-items: center;">
-                    <div style="width: 15.8mm; height: 18mm; background-color: #e2e8f0; border: 0.6mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.5mm; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
-                        <img id="cardFoto" src="" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">
+                        <div id="cardNombre" style="text-align: center; font-size: 6.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; min-height: 4.8mm; max-height: 6.8mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; overflow: hidden; margin-bottom: 0.65mm;">
+                            CARGANDO...
+                        </div>
+
+                        <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.6mm 1.4mm; text-align: center; margin-bottom: 1.4mm;">
+                            <div style="font-size: 3.7pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.1;">
+                                ESPECIALIDAD
+                            </div>
+                            <div id="cardEspecialidad" style="font-size: 4.8pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.2; margin-top: 0.15mm;">
+                                -
+                            </div>
+                        </div>
+
+                        <!-- BLOQUE INTERMEDIO: FOTO A LA IZQUIERDA Y DATOS A LA DERECHA -->
+                        <div style="display: flex; gap: 1.4mm; align-items: stretch; margin-bottom: 1.4mm;">
+                            <!-- Foto del Alumno (Izquierda) -->
+                            <div style="width: 19.8mm; height: 25.4mm; background-color: #e2e8f0; border: 0.5mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.6mm; overflow: hidden; box-shadow: 0 1.5px 4px rgba(0,0,0,0.15); flex-shrink: 0;">
+                                <img id="cardFoto" src="" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">
+                            </div>
+
+                            <!-- Tabla de Datos (Derecha) -->
+                            <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; background-color: rgba(255, 255, 255, 0.95); border: 0.3mm solid #cbd5e1; border-radius: 1.6mm; padding: 0.8mm 1.4mm;">
+                                <div style="border-bottom: 0.2mm solid #e2e8f0; padding-bottom: 0.3mm;">
+                                    <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">NO. CONTROL:</div>
+                                    <div id="cardMatricula" style="font-size: 5.4pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15;">-</div>
+                                </div>
+                                <div style="border-bottom: 0.2mm solid #e2e8f0; padding: 0.3mm 0;">
+                                    <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">SEMESTRE / GRUPO:</div>
+                                    <div id="cardSemestreGrupo" style="font-size: 5.4pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15;">-</div>
+                                </div>
+                                <div style="border-bottom: 0.2mm solid #e2e8f0; padding: 0.3mm 0;">
+                                    <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">TURNO:</div>
+                                    <div id="cardTurno" style="font-size: 5.4pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15;">-</div>
+                                </div>
+                                <div style="padding-top: 0.3mm;">
+                                    <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">TIPO DE SANGRE:</div>
+                                    <div id="cardSangre" style="font-size: 5.4pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.15;">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOQUE CURP (Ancho Completo Abajo) -->
+                        <div style="background-color: rgba(255, 255, 255, 0.95); border: 0.3mm solid #cbd5e1; border-radius: 1.5mm; padding: 0.9mm 1.6mm; display: flex; align-items: center; justify-content: flex-start; gap: 1.5mm;">
+                            <span style="font-size: 3.9pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1; white-space: nowrap;">CURP:</span>
+                            <span id="cardCurp" style="font-size: 5.6pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.15; word-break: break-all;">-</span>
+                        </div>
                     </div>
                 </div>
 
                 <!-- PIE DE CREDENCIAL FIJO AL FONDO -->
-                <div id="cardFooter" style="position: absolute; bottom: 0; left: 0; width: 54mm; height: 5.5mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm; display: flex; align-items: center; justify-content: space-between; transition: background-color 0.3s ease;">
+                <div id="cardFooter" style="width: 54mm; height: 5.5mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm; display: flex; align-items: center; justify-content: space-between; transition: background-color 0.3s ease;">
                     <span style="font-size: 4.8pt; color: #f1f5f9; font-weight: 700; line-height: 1.1; white-space: nowrap;">
                         VIGENCIA: <strong style="color: #fcd34d; font-weight: 900;">2026 - 2027</strong>
                     </span>
@@ -640,8 +633,8 @@
                 Sentido de Volteo / Reverso:
             </label>
             <select id="giroOpalina" style="width: 100%; background: #1e293b; color: #ffffff; border: 1px solid #475569; border-radius: 8px; padding: 6px 8px; font-size: 10px; font-weight: 700; outline: none;">
-                <option value="180deg" selected>Girar reverso 180° (volteo borde largo)</option>
-                <option value="0deg">Sin girar 180° (volteo borde corto)</option>
+                <option value="0deg" selected>0° Normal (reverso derecho al voltear hoja)</option>
+                <option value="180deg">Girar reverso 180° (solo si sale boca abajo)</option>
             </select>
 
             <label for="ajusteHorizontalOpalina" style="font-size: 9px; font-weight: 800; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
@@ -674,7 +667,7 @@
         const STORAGE_MODO_KEY = "cetis116_ultimo_modo_impresion";
         const STORAGE_CANTIDAD_KEY = "cetis116_cantidad_por_hoja";
         const STORAGE_OPALINA_KEY = "cetis116_medida_opalina";
-        const STORAGE_OPALINA_GIRO_KEY = "cetis116_giro_opalina";
+        const STORAGE_OPALINA_GIRO_KEY = "cetis116_giro_opalina_v2";
         const STORAGE_OPALINA_DX_KEY = "cetis116_dx_opalina";
         const STORAGE_LOTE_SELECCIONADOS_KEY = "cetis116_lote_seleccionados_ids";
         const STORAGE_ULTIMO_ALUMNO_KEY = "cetis116_ultimo_alumno_id";
@@ -835,88 +828,83 @@
 
                     <img src="logo116.png" alt="" style="position: absolute; top: 31mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.08; z-index: 1; pointer-events: none;">
 
-                    <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm;">
-                        <div style="width: 54mm; height: 13.5mm; background-color: ${colorInstitucional}; border-bottom: 0.8mm solid #c59b4d; padding: 1.2mm 1.8mm;">
-                            <table style="width: 100%; height: 100%; border-collapse: collapse;">
-                                <tr>
-                                    <td style="width: 9mm; vertical-align: middle; text-align: left;">
-                                        <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d;">
-                                            <img src="logo-dgti.png" alt="DGETI" style="width: 100%; height: 100%; object-fit: contain; display: block;">
-                                        </div>
-                                    </td>
-                                    <td style="vertical-align: middle; text-align: center; padding: 0 1mm;">
-                                        <div style="font-size: 5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.15;">SEP • SEMS • DGETI</div>
-                                        <div style="font-size: 8.5pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.15; margin-top: 0.25mm;">CETis No. 116</div>
-                                        <div style="font-size: 5pt; color: #fecdd3; font-style: italic; line-height: 1.15;">"Antonia Nava de Catalán"</div>
-                                    </td>
-                                    <td style="width: 9mm; vertical-align: middle; text-align: right;">
-                                        <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
-                                            <img src="logo116.png" alt="CETis 116" style="width: 100%; height: 100%; object-fit: contain; display: block;">
-                                        </div>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-
-                        <div style="padding: 1mm 2.2mm 0 2.2mm;">
-                            <div style="text-align: center; margin-bottom: 0.5mm;">
-                                <span style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.4pt; font-weight: 800; padding: 0.45mm 2.6mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.35px; line-height: 1.25; vertical-align: middle;">
-                                    ESTUDIANTE ACREDITADO
-                                </span>
-                            </div>
-
-                            <div style="text-align: center; font-size: 6.7pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; min-height: 5mm; max-height: 7.2mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; overflow: hidden; margin-bottom: 0.65mm;">
-                                ${nombre}
-                            </div>
-
-                            <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.75mm 1.4mm; text-align: center; margin-bottom: 0.7mm;">
-                                <div style="font-size: 3.9pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.15;">
-                                    ESPECIALIDAD
-                                </div>
-                                <div style="font-size: 5pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.22; margin-top: 0.2mm;">
-                                    ${especialidad}
-                                </div>
-                            </div>
-
-                            <div style="background-color: rgba(255, 255, 255, 0.96); border: 0.3mm solid #94a3b8; border-radius: 1.5mm; padding: 0.7mm 1.4mm;">
-                                <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                    <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <div style="width: 54mm; height: 13.5mm; background-color: ${colorInstitucional}; border-bottom: 0.8mm solid #c59b4d; padding: 1.2mm 1.8mm;">
+                                <table style="width: 100%; height: 100%; border-collapse: collapse;">
                                     <tr>
-                                        <td style="width: 58%; padding-bottom: 0.5mm; vertical-align: top;">
-                                            <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">NO. CONTROL:</div>
-                                            <div style="font-size: 6pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.18; margin-top: 0.1mm;">${matricula}</div>
+                                        <td style="width: 9mm; vertical-align: middle; text-align: left;">
+                                            <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d;">
+                                                <img src="logo-dgti.png" alt="DGETI" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                            </div>
                                         </td>
-                                        <td style="width: 42%; padding-bottom: 0.5mm; vertical-align: top; text-align: right;">
-                                            <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">SEMESTRE / GRUPO:</div>
-                                            <div style="font-size: 6pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.18; margin-top: 0.1mm;">${semestreGrupo}</div>
+                                        <td style="vertical-align: middle; text-align: center; padding: 0 1mm;">
+                                            <div style="font-size: 5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.4px; line-height: 1.15;">SEP • SEMS • DGETI</div>
+                                            <div style="font-size: 8.5pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.15; margin-top: 0.25mm;">CETis No. 116</div>
+                                            <div style="font-size: 5pt; color: #fecdd3; font-style: italic; line-height: 1.15;">"Antonia Nava de Catalán"</div>
                                         </td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="2" style="padding: 0.45mm 0; border-top: 0.2mm solid #e2e8f0; border-bottom: 0.2mm solid #e2e8f0; vertical-align: middle;">
-                                            <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">CURP:</div>
-                                            <div style="font-size: 5.8pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.18; margin-top: 0.1mm; word-break: break-all;">${curp}</div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="width: 45%; padding-top: 0.45mm; vertical-align: bottom;">
-                                            <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">TURNO:</div>
-                                            <div style="font-size: 5.6pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.18; margin-top: 0.1mm;">${turno}</div>
-                                        </td>
-                                        <td style="width: 55%; padding-top: 0.45mm; vertical-align: bottom; text-align: right;">
-                                            <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">TIPO DE SANGRE:</div>
-                                            <div style="font-size: 5.5pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.18; margin-top: 0.1mm; white-space: nowrap;">${sangre}</div>
+                                        <td style="width: 9mm; vertical-align: middle; text-align: right;">
+                                            <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
+                                                <img src="logo116.png" alt="CETis 116" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                            </div>
                                         </td>
                                     </tr>
                                 </table>
                             </div>
-                        </div>
 
-                        <div style="position: absolute; bottom: 7.2mm; left: 0; width: 54mm; display: flex; justify-content: center; align-items: center;">
-                            <div style="width: 15.8mm; height: 18mm; background-color: #e2e8f0; border: 0.6mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.5mm; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
-                                ${fotoSrc ? `<img src="${fotoSrc}" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">` : ""}
+                            <div style="padding: 1.2mm 2.2mm 0 2.2mm;">
+                                <div style="text-align: center; margin-bottom: 0.5mm;">
+                                    <span style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.2pt; font-weight: 800; padding: 0.45mm 2.6mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.35px; line-height: 1.25; vertical-align: middle;">
+                                        ESTUDIANTE ACREDITADO
+                                    </span>
+                                </div>
+
+                                <div style="text-align: center; font-size: 6.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15; min-height: 4.8mm; max-height: 6.8mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; overflow: hidden; margin-bottom: 0.65mm;">
+                                    ${nombre}
+                                </div>
+
+                                <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.6mm 1.4mm; text-align: center; margin-bottom: 1.4mm;">
+                                    <div style="font-size: 3.7pt; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.1;">
+                                        ESPECIALIDAD
+                                    </div>
+                                    <div style="font-size: 4.8pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.2; margin-top: 0.15mm;">
+                                        ${especialidad}
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; gap: 1.4mm; align-items: stretch; margin-bottom: 1.4mm;">
+                                    <div style="width: 19.8mm; height: 25.4mm; background-color: #e2e8f0; border: 0.5mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.6mm; overflow: hidden; box-shadow: 0 1.5px 4px rgba(0,0,0,0.15); flex-shrink: 0;">
+                                        ${fotoSrc ? `<img src="${fotoSrc}" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">` : ""}
+                                    </div>
+
+                                    <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; background-color: rgba(255, 255, 255, 0.95); border: 0.3mm solid #cbd5e1; border-radius: 1.6mm; padding: 0.8mm 1.4mm;">
+                                        <div style="border-bottom: 0.2mm solid #e2e8f0; padding-bottom: 0.3mm;">
+                                            <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">NO. CONTROL:</div>
+                                            <div style="font-size: 5.4pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15;">${matricula}</div>
+                                        </div>
+                                        <div style="border-bottom: 0.2mm solid #e2e8f0; padding: 0.3mm 0;">
+                                            <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">SEMESTRE / GRUPO:</div>
+                                            <div style="font-size: 5.4pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.15;">${semestreGrupo}</div>
+                                        </div>
+                                        <div style="border-bottom: 0.2mm solid #e2e8f0; padding: 0.3mm 0;">
+                                            <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">TURNO:</div>
+                                            <div style="font-size: 5.4pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.15;">${turno}</div>
+                                        </div>
+                                        <div style="padding-top: 0.3mm;">
+                                            <div style="font-size: 3.6pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1;">TIPO DE SANGRE:</div>
+                                            <div style="font-size: 5.4pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.15;">${sangre}</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="background-color: rgba(255, 255, 255, 0.95); border: 0.3mm solid #cbd5e1; border-radius: 1.5mm; padding: 0.9mm 1.6mm; display: flex; align-items: center; justify-content: flex-start; gap: 1.5mm;">
+                                    <span style="font-size: 3.9pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.1; white-space: nowrap;">CURP:</span>
+                                    <span style="font-size: 5.6pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.2px; line-height: 1.15; word-break: break-all;">${curp}</span>
+                                </div>
                             </div>
                         </div>
 
-                        <div style="position: absolute; bottom: 0; left: 0; width: 54mm; height: 5.5mm; background-color: ${colorInstitucional}; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm; display: flex; align-items: center; justify-content: space-between;">
+                        <div style="width: 54mm; height: 5.5mm; background-color: ${colorInstitucional}; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm; display: flex; align-items: center; justify-content: space-between;">
                             <span style="font-size: 4.8pt; color: #f1f5f9; font-weight: 700; line-height: 1.1; white-space: nowrap;">
                                 VIGENCIA: <strong style="color: #fcd34d; font-weight: 900;">2026 - 2027</strong>
                             </span>
@@ -967,6 +955,8 @@
             if (selectGiro && giroGuardado) {
                 const existeGiro = Array.from(selectGiro.options).some(opt => opt.value === giroGuardado);
                 if (existeGiro) selectGiro.value = giroGuardado;
+            } else if (selectGiro) {
+                selectGiro.value = "0deg";
             }
 
             const selectDx = document.getElementById("ajusteHorizontalOpalina");
@@ -1299,7 +1289,7 @@
                 actualizarGuiaImpresion(`PNG descargado (${sufijo}) con folio y trama anti-alteración.`);
             } catch (err) {
                 console.error("Error al generar PNG:", err);
-                actualizarGuiaImpresion("No se pudo generar el PNG. Verifica que las imágenes del plantel permitan lectura en canvas.");
+                actualizarGuiaImpresion("No se pudo generar el PNG.");
             } finally {
                 if (buffer) {
                     buffer.innerHTML = "";
@@ -1327,7 +1317,6 @@
                 }
             }
 
-            /* 1) LOTE 2 CARAS (CUADRÍCULA 3x2 CON EXACTAMENTE cantidadReq CREDENCIALES) */
             const celdasFrente = Array.from({ length: 6 }, (_, i) => {
                 if (i >= cantidadReq || !loteActivo[i]) return `<div class="celda-tarjeta"></div>`;
                 return `<div class="celda-tarjeta con-borde">${crearAnversoHtml(loteActivo[i].data)}</div>`;
@@ -1362,7 +1351,6 @@
                 }
             });
 
-            /* 2) PAPEL FOTOGRÁFICO 4R */
             const anversoPrincipalHtml = crearAnversoHtml(data);
             const contenedor4R = document.getElementById("hojaFoto4R");
             const qr4RId = "qrFoto4RAlumno";
@@ -1376,7 +1364,6 @@
             `;
             renderizarQr(qr4RId, alumnoId);
 
-            /* 3) HOJA OPALINA A 2 CARAS CON EXACTAMENTE cantidadReq (1 A 6) CREDENCIALES */
             const colsOpalina = cantidadReq === 1 ? 1 : cantidadReq <= 4 ? 2 : 3;
             document.documentElement.style.setProperty("--opalina-cols", String(colsOpalina));
 
@@ -1384,7 +1371,6 @@
                 `<div class="slot-opalina con-borde">${crearAnversoHtml(item.data)}</div>`
             );
 
-            /* Emparejamiento por fila para que al voltear el reverso coincida con cada frente */
             const slotsReversoOp = [];
             for (let inicio = 0; inicio < loteActivo.length; inicio += colsOpalina) {
                 const fila = loteActivo.slice(inicio, inicio + colsOpalina);
@@ -1442,7 +1428,7 @@
             const textoMedida = selectOpalina ? selectOpalina.options[selectOpalina.selectedIndex].text : "Carta";
             const [anchoMm, altoMm, reglaPage] = valorSel.split("|");
 
-            const rotRev = selectGiro ? selectGiro.value : "180deg";
+            const rotRev = selectGiro ? selectGiro.value : "0deg";
             const dxRev = selectDx ? selectDx.value : "0mm";
 
             localStorage.setItem(STORAGE_OPALINA_KEY, valorSel);
