@@ -119,7 +119,6 @@
             letter-spacing: 0.25px;
         }
 
-        /* TARJETA CR-80 EXACTA (54mm x 85.6mm) */
         .cr80-card {
             width: 54mm;
             height: 85.6mm;
@@ -173,7 +172,6 @@
             image-rendering: crisp-edges;
         }
 
-        /* HOJAS DE IMPRESIÓN */
         .hoja-opalina {
             width: var(--opalina-w, 215.9mm);
             height: var(--opalina-h, 279.4mm);
@@ -203,7 +201,6 @@
             position: relative;
         }
 
-        /* Marcas de corte en esquinas */
         .slot-opalina.con-borde::before,
         .slot-opalina.con-borde::after {
             content: "";
@@ -219,7 +216,6 @@
             transform-origin: center center;
         }
 
-        /* Modo Prueba / Borrador (solo guías sin gastar tinta) */
         body.modo-prueba-guias .cr80-card {
             background: #ffffff !important;
             outline: 0.4mm solid #0f172a !important;
@@ -228,7 +224,6 @@
             opacity: 0.14 !important;
         }
 
-        /* Vista previa escalada en pantalla */
         .visor-hoja-wrap {
             width: 100%;
             background: #020617;
@@ -309,7 +304,6 @@
 
     <div class="contenedor-app no-print">
 
-        <!-- Navegación Superior -->
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
             <a id="linkCredencial" href="./credencial.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); padding: 7px 12px; border-radius: 9px; text-decoration: none; font-weight: bold;">
                 ⬅ Credencial
@@ -322,7 +316,6 @@
             </a>
         </div>
 
-        <!-- 1. DETECCIÓN DE IMPRESORA Y AJUSTES DEL EQUIPO -->
         <div class="card-panel">
             <div class="titulo-seccion">
                 <span>🖨️ Impresora y Entorno Detectado</span>
@@ -364,7 +357,6 @@
             </div>
         </div>
 
-        <!-- 2. CONFIGURACIÓN DE HOJA Y LOTE -->
         <div class="card-panel">
             <div class="titulo-seccion">
                 <span>📐 Hoja, Lote y Calidad</span>
@@ -413,7 +405,6 @@
             </div>
         </div>
 
-        <!-- 3. CALIBRACIÓN MILIMÉTRICA DEL REVERSO -->
         <div class="card-panel">
             <div class="titulo-seccion">
                 <span>🎯 Calibración Milimétrica Reverso</span>
@@ -443,7 +434,6 @@
             </div>
         </div>
 
-        <!-- 4. VISTA PREVIA EN VIVO DE LA HOJA -->
         <div class="card-panel">
             <div class="titulo-seccion">
                 <span>👁️ Vista Previa de Hoja</span>
@@ -467,7 +457,6 @@
             </div>
         </div>
 
-        <!-- 5. ACCIONES DE IMPRESIÓN -->
         <div class="card-panel" style="display: flex; flex-direction: column; gap: 8px;">
             <div class="titulo-seccion" style="margin-bottom: 2px;">
                 <span>🚀 Ejecutar Impresión</span>
@@ -493,7 +482,6 @@
 
     </div>
 
-    <!-- CONTENEDOR REAL PARA IMPRESIÓN -->
     <div id="contenedorImpresionReal"></div>
 
     <script type="module">
@@ -832,7 +820,7 @@
                                             <div style="font-size: 4.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.4mm;">
                                                 VERIFY
                                             </div>
-                                            <div id="${qrId}" class="qr-nitido" style="width: 13.8mm; height: 13.8mm; background: #ffffff; padding: 0.3mm; border: 0.2mm solid #94a3b8; border-radius: 0.8mm; overflow: hidden;"></div>
+                                            <div data-qr-id="${escaparHtml(qrId)}" class="qr-nitido" style="width: 13.8mm; height: 13.8mm; background: #ffffff; padding: 0.3mm; border: 0.2mm solid #94a3b8; border-radius: 0.8mm; overflow: hidden;"></div>
                                         </div>
                                     </td>
                                 </tr>
@@ -852,19 +840,42 @@
             `;
         }
 
-        function renderizarQr(qrId, idRegistro) {
-            const qrEl = document.getElementById(qrId);
-            if (!qrEl || !idRegistro || typeof QRCode !== "function") return;
-            qrEl.innerHTML = "";
+        function pintarQrEnContenedor(contenedor, idRegistro) {
+            if (!contenedor || !idRegistro) return;
+            contenedor.innerHTML = "";
             const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
             const urlVerificacion = `${baseUrl}verificar.html?id=${encodeURIComponent(idRegistro)}&tipo=alumno`;
-            new QRCode(qrEl, {
-                text: urlVerificacion,
-                width: 240,
-                height: 240,
-                colorDark: "#0f172a",
-                colorLight: "#ffffff",
-                correctLevel: QRCode.CorrectLevel.H
+
+            if (typeof window.QRCode === "function") {
+                try {
+                    new window.QRCode(contenedor, {
+                        text: urlVerificacion,
+                        width: 240,
+                        height: 240,
+                        colorDark: "#0f172a",
+                        colorLight: "#ffffff",
+                        correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.H : 2
+                    });
+                    return;
+                } catch (_) {}
+            }
+
+            const imgFallback = document.createElement("img");
+            imgFallback.alt = "QR Verificación";
+            imgFallback.style.width = "100%";
+            imgFallback.style.height = "100%";
+            imgFallback.style.objectFit = "contain";
+            imgFallback.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=${encodeURIComponent(urlVerificacion)}`;
+            contenedor.appendChild(imgFallback);
+        }
+
+        function renderizarTodosLosQr(rootEl, mapaIdsPorClave) {
+            if (!rootEl) return;
+            const nodosQr = rootEl.querySelectorAll("[data-qr-id]");
+            nodosQr.forEach((nodo) => {
+                const clave = nodo.getAttribute("data-qr-id") || "";
+                const idAlumno = mapaIdsPorClave[clave] || alumnoActualId;
+                pintarQrEnContenedor(nodo, idAlumno);
             });
         }
 
@@ -962,10 +973,14 @@
             );
 
             const slotsReversoOp = [];
+            const mapaQr = {};
+
             for (let inicio = 0; inicio < loteActivo.length; inicio += colsOpalina) {
                 const fila = loteActivo.slice(inicio, inicio + colsOpalina);
                 [...fila].reverse().forEach((item, offset) => {
-                    slotsReversoOp.push(`<div class="slot-opalina con-borde">${crearReversoHtml(item.data, `qrOpRev_${inicio}_${offset}`)}</div>`);
+                    const claveQr = `qrOpRev_${inicio}_${offset}`;
+                    mapaQr[claveQr] = item.id;
+                    slotsReversoOp.push(`<div class="slot-opalina con-borde">${crearReversoHtml(item.data, claveQr)}</div>`);
                 });
             }
 
@@ -975,23 +990,16 @@
                 <div class="hoja-opalina hoja-opalina-reverso"><div class="grid-opalina">${slotsReversoOp.join("")}</div></div>
             `;
 
-            for (let inicio = 0; inicio < loteActivo.length; inicio += colsOpalina) {
-                const fila = loteActivo.slice(inicio, inicio + colsOpalina);
-                [...fila].reverse().forEach((item, offset) => {
-                    renderizarQr(`qrOpRev_${inicio}_${offset}`, item.id);
-                });
-            }
+            renderizarTodosLosQr(contReal, mapaQr);
 
-            await esperarImagenesListas(contReal);
-            document.getElementById("badgeRecursos").textContent = "✓ Imágenes y QR listos";
-
-            // Actualizar Vista Previa Escalada
             const stage = document.getElementById("visorHojaStage");
             const escalada = document.getElementById("visorHojaEscalada");
             const hojaOrigen = contReal.querySelector(ladoPreviewActual === "frente" ? ".hoja-opalina-frente" : ".hoja-opalina-reverso");
 
             if (stage && escalada && hojaOrigen) {
                 escalada.innerHTML = hojaOrigen.outerHTML;
+                renderizarTodosLosQr(escalada, mapaQr);
+
                 const anchoPx = parseFloat(anchoMm) * 3.7795;
                 const altoPx = parseFloat(altoMm) * 3.7795;
                 const anchoDisponible = Math.min(310, (stage.parentElement?.clientWidth || 320) - 24);
@@ -1006,6 +1014,9 @@
                 document.getElementById("infoVistaPrevia").textContent =
                     `${ladoPreviewActual === "frente" ? "Cara 1 (Frentes)" : "Cara 2 (Reversos)"} • ${cantidadReq} credencial(es) • Ajuste X:${offsetX.toFixed(1)}mm Y:${offsetY.toFixed(1)}mm`;
             }
+
+            await esperarImagenesListas(contReal);
+            document.getElementById("badgeRecursos").textContent = "✓ Imágenes y QR listos";
         }
 
         window.cambiarVistaPrevia = function(lado) {
@@ -1112,7 +1123,6 @@
         async function iniciar() {
             detectarEntornoImpresora();
 
-            // Restaurar preferencias previas
             const cantGuardada = localStorage.getItem(KEYS.CANTIDAD);
             if (cantGuardada) document.getElementById("cantidadCredenciales").value = cantGuardada;
             const medGuardada = localStorage.getItem(KEYS.MEDIDA);
@@ -1141,4 +1151,3 @@
     </script>
 </body>
 </html>
-
