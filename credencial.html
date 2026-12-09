@@ -686,6 +686,7 @@
         const STORAGE_OPALINA_DX_KEY = "cetis116_dx_opalina";
         const STORAGE_LOTE_SELECCIONADOS_KEY = "cetis116_lote_seleccionados_ids";
         const STORAGE_ULTIMO_ALUMNO_KEY = "cetis116_ultimo_alumno_id";
+        const STORAGE_ULTIMA_FIRMA_KEY = "cetis116_ultima_firma_alumno";
 
         let alumnoActualData = null;
         let alumnoActualId = "";
@@ -759,13 +760,43 @@
                 .replace(/'/g, "&#39;");
         }
 
-        function normalizarImagenSrc(valor) {
+        function normalizarImagenSrc(valor, fallbackMime = "image/jpeg") {
             const limpio = String(valor || "").trim();
             if (!limpio) return "";
-            if (limpio.startsWith("data:image/") || limpio.startsWith("http://") || limpio.startsWith("https://")) {
+            if (
+                limpio.startsWith("data:image/") ||
+                limpio.startsWith("http://") ||
+                limpio.startsWith("https://") ||
+                limpio.startsWith("blob:")
+            ) {
                 return limpio;
             }
-            return `data:image/jpeg;base64,${limpio}`;
+            return `data:${fallbackMime};base64,${limpio}`;
+        }
+
+        function resolverFirmaAlumnoSrc(data) {
+            if (!data || typeof data !== "object") return "";
+            const candidatos = [
+                data.firmaBase64,
+                data.firmaAlumno,
+                data.firma_alumno,
+                data.firmaEstudiante,
+                data.firma_estudiante,
+                data.firmaDigital,
+                data.firma_digital,
+                data.firma,
+                data.rubrica,
+                data.datos?.firmaBase64,
+                data.datos?.firmaAlumno,
+                data.datos?.firma_alumno,
+                data.datos?.firma
+            ];
+            for (const item of candidatos) {
+                if (typeof item === "string" && item.trim()) {
+                    return normalizarImagenSrc(item, "image/png");
+                }
+            }
+            return "";
         }
 
         function obtenerColoresSemestre(semestreNum) {
@@ -801,9 +832,16 @@
             if (turnoEl) turnoEl.innerText = (data.turno || '').trim().toUpperCase() || '-';
             if (sangreEl) sangreEl.innerText = (data.tipoSangre || '').trim().toUpperCase() || '-';
 
-            const fotoSrc = normalizarImagenSrc(data.fotoBase64 || data.foto || "");
+            const fotoSrc = normalizarImagenSrc(data.fotoBase64 || data.foto || "", "image/jpeg");
             if (fotoEl) {
                 fotoEl.src = fotoSrc || "";
+            }
+
+            const firmaSrc = resolverFirmaAlumnoSrc(data);
+            if (firmaSrc && alumnoId) {
+                try {
+                    localStorage.setItem(STORAGE_ULTIMA_FIRMA_KEY, JSON.stringify({ id: alumnoId, firma: firmaSrc }));
+                } catch (_) {}
             }
 
             const colorSemestre = obtenerColoresSemestre(semestreNum);
@@ -824,7 +862,7 @@
             const curp = escaparHtml((data.curp || "").toUpperCase());
             const turno = escaparHtml((data.turno || "").trim().toUpperCase() || "-");
             const sangre = escaparHtml((data.tipoSangre || "").trim().toUpperCase() || "-");
-            const fotoSrc = escaparHtml(normalizarImagenSrc(data.fotoBase64 || data.foto || ""));
+            const fotoSrc = escaparHtml(normalizarImagenSrc(data.fotoBase64 || data.foto || "", "image/jpeg"));
             const colorInstitucional = obtenerColoresSemestre(semestreNum);
             const codigoFolio = generarCodigoSeguridad(alumnoId, matriculaRaw);
             const tramaTexto = escaparHtml(`${matriculaRaw || "CETIS116"} • 12DCT0007F • FOLIO:${codigoFolio}`);
@@ -1028,7 +1066,7 @@
 
         function crearReversoHtml(data, qrId) {
             const direccion = escaparHtml((data.direccionPlantel || "BLDV. VICENTE GUERRERO L1 CD. RENACIMIENTO CP. 39715").toUpperCase());
-            const firmaAlumnoSrc = escaparHtml(normalizarImagenSrc(data.firmaBase64 || data.firmaAlumno || data.firma || ""));
+            const firmaAlumnoSrc = escaparHtml(resolverFirmaAlumnoSrc(data));
 
             return `
                 <div class="cr80-card">
@@ -1076,7 +1114,7 @@
                                     <tr>
                                         <td style="width: 68%; vertical-align: bottom; text-align: center; padding-right: 1.5mm; border-right: 0.25mm dashed #cbd5e1;">
                                             <div style="height: 11.2mm; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                                                ${firmaAlumnoSrc ? `<img src="${firmaAlumnoSrc}" alt="Firma Alumno" style="max-height: 10.6mm; max-width: 100%; object-fit: contain; display: block;">` : ""}
+                                                ${firmaAlumnoSrc ? `<img src="${firmaAlumnoSrc}" alt="Firma Alumno" style="max-height: 10.6mm; max-width: 100%; object-fit: contain; display: block; opacity: 1;">` : ""}
                                             </div>
                                             <div style="border-top: 0.3mm solid #0f172a; padding-top: 0.35mm; font-size: 4.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px;">
                                                 FIRMA DEL ALUMNO
@@ -1436,7 +1474,7 @@
                 });
             }
 
-            const sinFoto = loteActivo.filter(item => !normalizarImagenSrc(item.data.fotoBase64 || item.data.foto || "")).length;
+            const sinFoto = loteActivo.filter(item => !normalizarImagenSrc(item.data.fotoBase64 || item.data.foto || "", "image/jpeg")).length;
             const avisoFoto = sinFoto > 0 ? ` (${sinFoto} sin foto en Firestore)` : "";
             actualizarGuiaImpresion(
                 `Conteo activo: ${cantidadReq} credencial(es) por hoja en 2 caras${avisoFoto}.`
@@ -1611,7 +1649,10 @@
                 localStorage.setItem(STORAGE_ULTIMO_ALUMNO_KEY, alumnoId);
 
                 const linkRev = document.getElementById('linkReverso');
-                if (linkRev) linkRev.href = `reverso.html?id=${encodeURIComponent(alumnoId)}`;
+                if (linkRev) {
+                    const matQuery = data.matricula ? `&matricula=${encodeURIComponent(data.matricula)}` : "";
+                    linkRev.href = `reverso.html?id=${encodeURIComponent(alumnoId)}${matQuery}`;
+                }
 
                 pintarTarjetaPrincipal(data, alumnoId);
                 await prepararFormatosImpresion(data, alumnoId);
