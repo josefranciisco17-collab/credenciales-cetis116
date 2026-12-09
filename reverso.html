@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reverso Oficial - Credencial CETis No. 116</title>
+    <title>Credencial Oficial - CETis No. 116</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -37,11 +38,238 @@
             border-radius: 2.5mm;
             box-shadow: 0 12px 30px rgba(0,0,0,0.6);
             border: 0.3mm solid #c59b4d;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .cr80-card img {
+            pointer-events: none;
+            -webkit-user-drag: none;
+        }
+
+        /* Capa anti-edición IA / micro-trama */
+        .capa-seguridad-virtual {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .trama-diagonal {
+            position: absolute;
+            inset: -40%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5.5mm;
+            transform: rotate(-24deg);
+            align-content: center;
+            opacity: 0.035;
+        }
+
+        .trama-item {
+            font-family: monospace;
+            font-size: 3.4pt;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .folio-etiqueta {
+            font-family: monospace;
+            font-size: 4.1pt;
+            font-weight: 900;
+            color: #4a0e1e;
+            letter-spacing: 0.2px;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .reloj-vivo-virtual {
+            display: none;
+            position: absolute;
+            top: 14.1mm;
+            right: 2.2mm;
+            z-index: 6;
+            background: rgba(15, 23, 42, 0.86);
+            color: #fef08a;
+            border: 0.2mm solid rgba(251, 191, 36, 0.7);
+            border-radius: 0.8mm;
+            padding: 0.2mm 1mm;
+            font-family: monospace;
+            font-size: 3.8pt;
+            font-weight: 800;
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        body.modo-virtual-activo .reloj-vivo-virtual {
+            display: block;
         }
 
         .btn-gold {
             background: linear-gradient(135deg, #d4b26f 0%, #c59b4d 100%);
             color: #1a1205;
+        }
+
+        .btn-virtual-png {
+            background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+            color: #ecfdf5;
+            border: 1px solid #34d399;
+        }
+
+        .btn-dos-caras {
+            background-color: #0f172a;
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.55);
+        }
+
+        .btn-foto-4r {
+            background: linear-gradient(135deg, #4a0e1e 0%, #6b152c 100%);
+            color: #fcd34d;
+            border: 1px solid #c59b4d;
+        }
+
+        .btn-opalina {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: #fef3c7;
+            border: 1px solid #d4b26f;
+        }
+
+        .btn-brother-foto {
+            background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 55%, #b45309 100%);
+            color: #fef08a;
+            border: 1px solid #fbbf24;
+        }
+
+        .btn-activo {
+            outline: 2px solid #fbbf24;
+            outline-offset: 1px;
+        }
+
+        /* Contenedores de impresión múltiple */
+        #hojasDosCaras,
+        #hojaFoto4R,
+        #hojasOpalina2Caras,
+        #bufferReversoVirtual {
+            display: none;
+        }
+
+        .hoja-carta {
+            width: 215.9mm;
+            height: 279.4mm;
+            background-color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .grid-tarjetas {
+            position: absolute;
+            top: 50.1mm;
+            left: 21.2mm;
+            width: 173.5mm;
+            height: 179.2mm;
+            display: grid;
+            grid-template-columns: 54mm 54mm 54mm;
+            grid-template-rows: 85.6mm 85.6mm;
+            column-gap: 4.75mm;
+            row-gap: 8mm;
+        }
+
+        .celda-tarjeta {
+            position: relative;
+            width: 54mm;
+            height: 85.6mm;
+        }
+
+        .celda-tarjeta.con-borde {
+            outline: 0.2mm dashed #cbd5e1;
+        }
+
+        .celda-tarjeta .cr80-card {
+            width: 54mm;
+            height: 85.6mm;
+            border-radius: 0;
+            box-shadow: none;
+            border: none;
+        }
+
+        /* HOJA OPALINA A 2 CARAS */
+        .hoja-opalina {
+            width: var(--opalina-w, 215.9mm);
+            height: var(--opalina-h, 279.4mm);
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .grid-opalina {
+            display: grid;
+            grid-template-columns: repeat(var(--opalina-cols, 2), 54mm);
+            gap: 6mm 8mm;
+            justify-content: center;
+            align-content: center;
+        }
+
+        .hoja-opalina-reverso .grid-opalina {
+            transform: translateX(var(--opalina-dx, 0mm));
+        }
+
+        .slot-opalina {
+            width: 54mm;
+            height: 85.6mm;
+            position: relative;
+        }
+
+        .slot-opalina.con-borde {
+            outline: 0.25mm dashed #94a3b8;
+        }
+
+        .slot-opalina .cr80-card {
+            width: 54mm;
+            height: 85.6mm;
+            border-radius: 0;
+            box-shadow: none;
+            border: none;
+        }
+
+        .hoja-opalina-reverso .slot-opalina .cr80-card {
+            transform: rotate(var(--opalina-rot-rev, 0deg));
+            transform-origin: center center;
+        }
+
+        /* HOJA PAPEL FOTOGRÁFICO 4R */
+        .pagina-4r {
+            width: 152mm;
+            height: 102mm;
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6mm;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot-4r {
+            width: 54mm;
+            height: 85.6mm;
+            position: relative;
+            outline: 0.2mm dashed #94a3b8;
+        }
+
+        .slot-4r .cr80-card {
+            width: 54mm;
+            height: 85.6mm;
+            border-radius: 0;
+            box-shadow: none;
+            border: none;
         }
 
         .qr-nitido img,
@@ -54,15 +282,13 @@
             image-rendering: crisp-edges;
         }
 
+        /* IMPRESIÓN */
         @media print {
-            @page {
-                size: 54mm 85.6mm;
-                margin: 0;
-            }
             .no-print {
                 display: none !important;
             }
-            body {
+
+            body.modo-simple {
                 width: 54mm !important;
                 height: 85.6mm !important;
                 margin: 0 !important;
@@ -71,7 +297,14 @@
                 overflow: hidden !important;
                 display: block !important;
             }
-            #areaImpresion {
+
+            body.modo-simple #hojasDosCaras,
+            body.modo-simple #hojaFoto4R,
+            body.modo-simple #hojasOpalina2Caras {
+                display: none !important;
+            }
+
+            body.modo-simple #areaImpresion {
                 position: fixed !important;
                 top: 0 !important;
                 left: 0 !important;
@@ -80,7 +313,8 @@
                 margin: 0 !important;
                 padding: 0 !important;
             }
-            .cr80-card {
+
+            body.modo-simple .cr80-card {
                 width: 54mm !important;
                 height: 85.6mm !important;
                 border-radius: 0 !important;
@@ -88,199 +322,462 @@
                 border: none !important;
                 margin: 0 !important;
             }
+
+            body.modo-dos-caras {
+                width: 215.9mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                display: block !important;
+            }
+
+            body.modo-dos-caras #areaImpresion,
+            body.modo-dos-caras #hojaFoto4R,
+            body.modo-dos-caras #hojasOpalina2Caras {
+                display: none !important;
+            }
+
+            body.modo-dos-caras #hojasDosCaras {
+                display: block !important;
+            }
+
+            body.modo-dos-caras .hoja-carta {
+                width: 215.9mm !important;
+                height: 279.4mm !important;
+                margin: 0 !important;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            body.modo-dos-caras .hoja-carta:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            body.modo-foto-4r {
+                width: 152mm !important;
+                height: 102mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: hidden !important;
+                display: block !important;
+            }
+
+            body.modo-foto-4r #areaImpresion,
+            body.modo-foto-4r #hojasDosCaras,
+            body.modo-foto-4r #hojasOpalina2Caras {
+                display: none !important;
+            }
+
+            body.modo-foto-4r #hojaFoto4R {
+                display: block !important;
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 152mm !important;
+                height: 102mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            body.modo-opalina-2caras,
+            body.modo-brother-opalina-220 {
+                width: var(--opalina-w, 215.9mm) !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                display: block !important;
+            }
+
+            body.modo-opalina-2caras #areaImpresion,
+            body.modo-opalina-2caras #hojasDosCaras,
+            body.modo-opalina-2caras #hojaFoto4R,
+            body.modo-brother-opalina-220 #areaImpresion,
+            body.modo-brother-opalina-220 #hojasDosCaras,
+            body.modo-brother-opalina-220 #hojaFoto4R {
+                display: none !important;
+            }
+
+            body.modo-opalina-2caras #hojasOpalina2Caras,
+            body.modo-brother-opalina-220 #hojasOpalina2Caras {
+                display: block !important;
+            }
+
+            body.modo-opalina-2caras .hoja-opalina,
+            body.modo-brother-opalina-220 .hoja-opalina {
+                width: var(--opalina-w, 215.9mm) !important;
+                height: var(--opalina-h, 279.4mm) !important;
+                margin: 0 !important;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            body.modo-opalina-2caras .hoja-opalina:last-child,
+            body.modo-brother-opalina-220 .hoja-opalina:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            body.solo-frentes-hoja .hoja-opalina-reverso {
+                display: none !important;
+            }
+
+            body.solo-reversos-hoja .hoja-opalina-frente {
+                display: none !important;
+            }
+
+            body.modo-opalina-2caras .cr80-card {
+                filter: contrast(1.18) saturate(1.32) brightness(0.96) !important;
+            }
+
+            body.modo-brother-opalina-220 .cr80-card {
+                filter: contrast(1.24) saturate(1.42) brightness(0.95) !important;
+            }
+
+            body.modo-brother-opalina-220 .cr80-card img {
+                filter: contrast(1.08) saturate(1.14) !important;
+            }
+        }
+    </style>
+    <style id="estiloPaginaDinamico">
+        @page {
+            size: 54mm 85.6mm;
+            margin: 0;
         }
     </style>
 </head>
-<body>
+<body class="modo-simple">
 
-    <!-- Barra Superior -->
-    <div class="no-print" style="width: 54mm; display: flex; justify-content: flex-start; margin-bottom: 12px;">
-        <a id="linkAnverso" href="credencial.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
-            ⬅ Ver Anverso
+    <!-- Barra de Navegación -->
+    <div class="no-print" style="width: 54mm; display: flex; justify-content: space-between; gap: 6px; margin-bottom: 12px;">
+        <a href="index.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+            ⬅ Padrón
+        </a>
+        <button id="btnToggleVistaVirtual" type="button" onclick="window.alternarVistaVirtual()" style="font-size: 10px; background: #064e3b; color: #a7f3d0; border: 1px solid rgba(52,211,153,0.45); padding: 6px 8px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+            📱 Virtual
+        </button>
+        <a id="linkReverso" href="reverso.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+            Reverso ➡
         </a>
     </div>
 
-    <div class="no-print" style="font-size: 10px; font-weight: 800; color: #fcd34d; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 10px;">
-        REVERSO VERTICAL OFICIAL
-    </div>
-
-    <!-- ÁREA DE IMPRESIÓN CR-80 -->
+    <!-- ÁREA DE IMPRESIÓN / CREDENCIAL VIRTUAL -->
     <div id="areaImpresion">
-        <div class="cr80-card">
+        <div id="tarjetaPrincipal" class="cr80-card">
 
-            <!-- Fondo Guilloche Institucional -->
+            <!-- 1. DISEÑO DE FONDO REAL (SVG SIN CÍRCULO + MARCA DE AGUA CETIS 116) -->
             <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
                 <defs>
-                    <linearGradient id="bgGradRev" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" stop-color="#fdfbf7"/>
                         <stop offset="50%" stop-color="#f5efe2"/>
                         <stop offset="100%" stop-color="#ebe1cd"/>
                     </linearGradient>
-                    <pattern id="gridGuillocheRev" width="12" height="12" patternUnits="userSpaceOnUse">
+                    <pattern id="gridGuilloche" width="12" height="12" patternUnits="userSpaceOnUse">
                         <path d="M 12 0 L 0 12 M 0 0 L 12 12" fill="none" stroke="#c59b4d" stroke-width="0.35" stroke-opacity="0.22"/>
                     </pattern>
                 </defs>
-                <rect width="204" height="323" fill="url(#bgGradRev)"/>
-                <rect width="204" height="323" fill="url(#gridGuillocheRev)"/>
-                <circle cx="102" cy="162" r="56" fill="none" stroke="#c59b4d" stroke-width="0.55" stroke-dasharray="3,2" stroke-opacity="0.35"/>
+                <rect width="204" height="323" fill="url(#bgGrad)"/>
+                <rect width="204" height="323" fill="url(#gridGuilloche)"/>
+                <path d="M -10 75 Q 60 55 120 80 T 215 65 L 215 323 L -10 323 Z" fill="#c59b4d" fill-opacity="0.08"/>
+                <path d="M 0 185 L 55 323 L 0 323 Z" fill="#c59b4d" fill-opacity="0.12"/>
             </svg>
 
-            <!-- Marca de agua central -->
-            <img src="logo116.png" alt="" style="position: absolute; top: 28mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.07; z-index: 1; pointer-events: none;">
+            <!-- Escudo Marca de Agua Central CETis 116 -->
+            <img src="logo116.png" alt="" style="position: absolute; top: 29mm; left: 12mm; width: 30mm; height: 30mm; object-fit: contain; opacity: 0.09; z-index: 1; pointer-events: none;">
 
-            <!-- Contenido Principal -->
+            <!-- 2. CONTENIDO ESTRUCTURADO EN NUEVA DISTRIBUCIÓN -->
             <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between;">
 
-                <!-- 1. PERIODOS / SEMESTRES SEP (ARRIBA) -->
-                <div style="padding: 1.8mm 2mm 0 2mm;">
-                    <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; overflow: hidden;">
-                        <div style="background-color: #4a0e1e; color: #fcd34d; font-size: 4.5pt; font-weight: 900; text-align: center; padding: 0.8mm 1mm; letter-spacing: 0.35px; text-transform: uppercase;">
-                            PERIODOS / SEMESTRES SEP
-                        </div>
-                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <div>
+                    <!-- ENCABEZADO INSTITUCIONAL -->
+                    <div id="cardHeader" style="width: 54mm; height: 13.5mm; background-color: #4a0e1e; border-bottom: 0.8mm solid #c59b4d; padding: 1.2mm 1.8mm; transition: background-color 0.3s ease;">
+                        <table style="width: 100%; height: 100%; border-collapse: collapse;">
                             <tr>
-                                <td style="width: 50%; padding: 0.9mm 0.8mm; text-align: center; border-right: 0.25mm solid #cbd5e1;">
-                                    <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase;">1ER PERIODO</div>
-                                    <div style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.25mm;">SEP 26 / ENE 27</div>
-                                </td>
-                                <td style="width: 50%; padding: 0.9mm 0.8mm; text-align: center;">
-                                    <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase;">2DO PERIODO</div>
-                                    <div style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.25mm;">FEB 27 / AGO 27</div>
-                                </td>
-                            </tr>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- BLOQUE INFERIOR DESPLAZADO HACIA ABAJO: FIRMA ALUMNO + DIRECCIÓN + DIRECTOR/QR -->
-                <div style="padding: 0 2mm 1.3mm 2mm; display: flex; flex-direction: column; gap: 1.4mm;">
-
-                    <!-- 2. FIRMA DEL ALUMNO Y SELLO OFICIAL -->
-                    <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1.1mm 1.5mm;">
-                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
-                            <tr>
-                                <td style="width: 68%; vertical-align: bottom; text-align: center; padding-right: 1.5mm; border-right: 0.25mm dashed #cbd5e1;">
-                                    <div id="contenedorFirmaAlumno" style="height: 11.2mm; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                                        <img id="imgFirmaAlumno" src="" alt="Firma Alumno" style="max-height: 10.6mm; max-width: 100%; object-fit: contain; display: none; opacity: 1;">
-                                    </div>
-                                    <div style="border-top: 0.3mm solid #0f172a; padding-top: 0.35mm; font-size: 4.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px;">
-                                        FIRMA DEL ALUMNO
+                                <td style="width: 9mm; vertical-align: middle; text-align: left;">
+                                    <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d;">
+                                        <img src="logo-dgti.png" alt="DGETI" style="width: 100%; height: 100%; object-fit: contain; display: block;">
                                     </div>
                                 </td>
-                                <td style="width: 32%; vertical-align: middle; text-align: center; padding-left: 1mm;">
-                                    <img src="sello-reverso.png" alt="Sello Oficial" style="width: 14.5mm; height: 14.5mm; object-fit: contain; display: block; margin: 0 auto;">
+                                <td style="vertical-align: middle; text-align: center; padding: 0 1mm;">
+                                    <div style="font-size: 5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.35px; line-height: 1.2;">SEP • SEMS • DGETI</div>
+                                    <div style="font-size: 8.5pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.2; margin-top: 0.2mm;">CETis No. 116</div>
+                                    <div style="font-size: 5pt; color: #fecdd3; font-style: italic; line-height: 1.2;">"Antonia Nava de Catalán"</div>
+                                </td>
+                                <td style="width: 9mm; vertical-align: middle; text-align: right;">
+                                    <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
+                                        <img src="logo116.png" alt="CETis 116" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                    </div>
                                 </td>
                             </tr>
                         </table>
                     </div>
 
-                    <!-- 3. DIRECCIÓN DEL PLANTEL -->
-                    <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1mm 1.4mm; text-align: center;">
-                        <div style="font-size: 4.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.25px;">
-                            DIRECCIÓN DEL PLANTEL
+                    <!-- NOMBRE Y ESPECIALIDAD -->
+                    <div style="padding: 1.15mm 2.1mm 0 2.1mm;">
+                        <div style="text-align: center; margin-bottom: 0.55mm;">
+                            <span id="badgeAcreditado" style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.5pt; font-weight: 900; padding: 0.45mm 2.5mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.3px; line-height: 1.25; vertical-align: middle;">
+                                ESTUDIANTE ACREDITADO
+                            </span>
                         </div>
-                        <div style="font-size: 4.6pt; font-weight: 800; color: #0f172a; text-transform: uppercase; line-height: 1.2; margin-top: 0.25mm;">
-                            BLDV. VICENTE GUERRERO L1 CD. RENACIMIENTO CP. 39715
+
+                        <div id="cardNombre" style="text-align: center; font-size: 6.6pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.2; min-height: 4.8mm; max-height: 6.8mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; overflow: hidden; margin-bottom: 0.65mm;">
+                            CARGANDO...
+                        </div>
+
+                        <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.6mm 1.3mm; text-align: center; margin-bottom: 1.3mm;">
+                            <div style="font-size: 4.1pt; color: #e2e8f0; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; line-height: 1.2;">
+                                ESPECIALIDAD
+                            </div>
+                            <div id="cardEspecialidad" style="font-size: 5.1pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.25; margin-top: 0.15mm;">
+                                -
+                            </div>
+                        </div>
+
+                        <!-- BLOQUE INTERMEDIO: FOTO A LA IZQUIERDA Y DATOS A LA DERECHA -->
+                        <div style="display: flex; gap: 1.35mm; align-items: stretch; margin-bottom: 1.3mm;">
+                            <!-- Foto del Alumno (Izquierda) -->
+                            <div style="width: 19.6mm; height: 25.4mm; background-color: #e2e8f0; border: 0.5mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.6mm; overflow: hidden; box-shadow: 0 1.5px 4px rgba(0,0,0,0.15); flex-shrink: 0;">
+                                <img id="cardFoto" src="" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">
+                            </div>
+
+                            <!-- Tabla de Datos (Derecha) -->
+                            <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; background-color: #ffffff; border: 0.3mm solid #cbd5e1; border-radius: 1.6mm; padding: 0.8mm 1.3mm;">
+                                <div style="border-bottom: 0.2mm solid #e2e8f0; padding-bottom: 0.3mm;">
+                                    <div style="font-size: 4.05pt; font-weight: 900; color: #475569; text-transform: uppercase; line-height: 1.2;">NO. CONTROL:</div>
+                                    <div id="cardMatricula" style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.2;">-</div>
+                                </div>
+                                <div style="border-bottom: 0.2mm solid #e2e8f0; padding: 0.3mm 0;">
+                                    <div style="font-size: 4.05pt; font-weight: 900; color: #475569; text-transform: uppercase; line-height: 1.2;">SEMESTRE / GRUPO:</div>
+                                    <div id="cardSemestreGrupo" style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.2;">-</div>
+                                </div>
+                                <div style="border-bottom: 0.2mm solid #e2e8f0; padding: 0.3mm 0;">
+                                    <div style="font-size: 4.05pt; font-weight: 900; color: #475569; text-transform: uppercase; line-height: 1.2;">TURNO:</div>
+                                    <div id="cardTurno" style="font-size: 5.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.2;">-</div>
+                                </div>
+                                <div style="padding-top: 0.3mm;">
+                                    <div style="font-size: 4.05pt; font-weight: 900; color: #475569; text-transform: uppercase; line-height: 1.2;">TIPO DE SANGRE:</div>
+                                    <div id="cardSangre" style="font-size: 5.5pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.2;">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOQUE CURP + FOLIO DE SEGURIDAD -->
+                        <div style="background-color: #ffffff; border: 0.3mm solid #cbd5e1; border-radius: 1.5mm; padding: 0.8mm 1.4mm; display: flex; flex-direction: column; gap: 0.35mm;">
+                            <div style="display: flex; align-items: center; justify-content: flex-start; gap: 1.2mm;">
+                                <span style="font-size: 4.2pt; font-weight: 900; color: #475569; text-transform: uppercase; line-height: 1.2; white-space: nowrap;">CURP:</span>
+                                <span id="cardCurp" style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.1px; line-height: 1.2; white-space: nowrap;">-</span>
+                            </div>
+                            <div style="display: flex; align-items: center; justify-content: space-between; border-top: 0.2mm dashed #cbd5e1; padding-top: 0.3mm;">
+                                <span style="font-size: 4pt; font-weight: 900; color: #475569; text-transform: uppercase; line-height: 1.2; white-space: nowrap;">SEGURIDAD:</span>
+                                <span id="cardFolioSeguridad" class="folio-etiqueta">FOLIO:000000</span>
+                            </div>
                         </div>
                     </div>
-
-                    <!-- 4. DIRECTOR DEL PLANTEL CON FIRMA ENCIMADA Y VERIFY QR -->
-                    <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
-                        <tr>
-                            <td style="width: 68%; padding-right: 1.2mm; vertical-align: bottom;">
-                                <div style="height: 23.2mm; background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1.4mm 1.2mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden;">
-                                    <!-- Bloque de Nombre con firma.png encimada -->
-                                    <div style="position: relative; width: 100%; min-height: 8.4mm; display: flex; align-items: center; justify-content: center;">
-                                        <div style="position: relative; z-index: 1; font-size: 5.4pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; letter-spacing: 0.15px;">
-                                            LIC. JOSÉ MARCELO OLEA
-                                        </div>
-                                        <img src="firma.png" alt="Firma Director" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -52%); width: 22.5mm; height: 9.2mm; object-fit: contain; z-index: 2; pointer-events: none; mix-blend-mode: multiply;">
-                                    </div>
-                                    <!-- Cargo -->
-                                    <div style="position: relative; z-index: 3; width: 92%; border-top: 0.25mm solid #0f172a; padding-top: 0.35mm; font-size: 4.3pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.1;">
-                                        DIRECTOR DEL PLANTEL
-                                    </div>
-                                    <!-- SEP • SEMS • DGETI debajo de DIRECTOR DEL PLANTEL -->
-                                    <div style="position: relative; z-index: 3; font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.25px; margin-top: 0.4mm; line-height: 1.1;">
-                                        SEP • SEMS • DGETI
-                                    </div>
-                                </div>
-                            </td>
-                            <td style="width: 32%; vertical-align: bottom;">
-                                <div style="height: 23.2mm; background-color: rgba(255, 255, 255, 0.96); border: 0.35mm solid #c59b4d; border-radius: 1.6mm; padding: 1.1mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
-                                    <div style="font-size: 4.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.4mm;">
-                                        VERIFY
-                                    </div>
-                                    <div id="qrAlumno" class="qr-nitido" style="width: 13.8mm; height: 13.8mm; background: #ffffff; padding: 0.3mm; border: 0.2mm solid #94a3b8; border-radius: 0.8mm; overflow: hidden;"></div>
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
-
                 </div>
 
-                <!-- PIE DE REVERSO FIJO AL FONDO -->
-                <div style="width: 54mm; height: 4.8mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm;">
-                    <table style="width: 100%; height: 100%; border-collapse: collapse;">
-                        <tr>
-                            <td style="text-align: left; vertical-align: middle; font-size: 4.8pt; color: #ffffff; font-weight: 800; letter-spacing: 0.2px;">
-                                SISTEMA ESCOLARIZADO
-                            </td>
-                            <td style="text-align: right; vertical-align: middle; font-size: 4.8pt; color: #fcd34d; font-weight: 900;">
-                                SEP 2026
-                            </td>
-                        </tr>
-                    </table>
+                <!-- PIE DE CREDENCIAL FIJO AL FONDO -->
+                <div id="cardFooter" style="width: 54mm; height: 5.6mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.1mm; display: flex; align-items: center; justify-content: space-between; transition: background-color 0.3s ease;">
+                    <span style="font-size: 5pt; color: #ffffff; font-weight: 800; line-height: 1.2; white-space: nowrap;">
+                        VIGENCIA: <strong style="color: #fcd34d; font-weight: 900;">2026 - 2027</strong>
+                    </span>
+                    <span style="font-size: 5pt; color: #f8fafc; font-family: monospace; font-weight: 800; line-height: 1.2; white-space: nowrap;">
+                        C.C.T. 12DCT0007F
+                    </span>
                 </div>
 
+            </div>
+
+            <!-- 3. CAPA ANTI-EDICIÓN IA / MARCA DE AGUA DIGITAL -->
+            <div class="capa-seguridad-virtual" aria-hidden="true">
+                <div id="tramaSeguridadFrente" class="trama-diagonal"></div>
+                <div id="relojVivoFrente" class="reloj-vivo-virtual">00:00:00</div>
             </div>
         </div>
     </div>
 
-    <!-- Botón de Impresión -->
-    <div class="no-print" style="margin-top: 14px; width: 54mm;">
-        <button type="button" onclick="window.print()" class="btn-gold" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; border: none; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
-            🖨️ Imprimir Reverso Vertical
+    <!-- Buffer oculto para generar reverso PNG si se desea -->
+    <div id="bufferReversoVirtual"></div>
+
+    <!-- Panel Inteligente y Botones de Impresión + PNG Virtual -->
+    <div class="no-print" style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center; width: 66mm; max-width: 100%;">
+        <div id="infoImpresionInteligente" style="width: 100%; background: #0f172a; color: #e2e8f0; border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 8px 10px; font-size: 10px; line-height: 1.35;">
+            <div style="font-weight: 900; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
+                ⚡ Modo Inteligente: <span id="etiquetaDispositivo">Listo</span>
+            </div>
+            <div id="textoGuiaImpresion" style="color: #cbd5e1; margin-top: 2px;">
+                Elige de 1 a 6 credenciales por hoja según los alumnos requeridos.
+            </div>
+        </div>
+
+        <button id="btnDescargarPngFrente" type="button" onclick="window.descargarCredencialPng('frente')" class="btn-virtual-png" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+            📥 Descargar Credencial Virtual PNG (Frente)
         </button>
+
+        <button id="btnDescargarPngAmbos" type="button" onclick="window.descargarCredencialPng('ambos')" style="width: 100%; font-weight: 900; padding: 9px 12px; border-radius: 12px; background: #134e4a; color: #ccfbf1; border: 1px solid #2dd4bf; cursor: pointer; font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px; box-shadow: 0 8px 16px rgba(0,0,0,0.35);">
+            🪪 Descargar PNG Frente + Reverso
+        </button>
+
+        <button id="btnSimple" type="button" onclick="window.imprimirSimple()" class="btn-gold" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; border: none; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+            🖨️ Imprimir Anverso Vertical
+        </button>
+        <button id="btnDosCaras" type="button" onclick="window.imprimirDosCaras()" class="btn-dos-caras" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+            🖨️ Imprimir Lote (2 Caras)
+        </button>
+        <button id="btnFoto4R" type="button" onclick="window.imprimirPapelFotografico()" class="btn-foto-4r" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+            📸 Imprimir Papel Fotográfico 4R
+        </button>
+
+        <div style="width: 100%; background: #0f172a; border: 1px solid rgba(212, 178, 111, 0.45); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px;">
+            <label for="cantidadCredenciales" style="font-size: 9px; font-weight: 800; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
+                Cantidad a Imprimir en la Hoja (1 a 6 Máx.):
+            </label>
+            <select id="cantidadCredenciales" style="width: 100%; background: #1e293b; color: #fef08a; border: 1px solid #d97706; border-radius: 8px; padding: 6px 8px; font-size: 10.5px; font-weight: 800; outline: none;">
+                <option value="1">1 credencial (1 alumno)</option>
+                <option value="2" selected>2 credenciales (2 alumnos)</option>
+                <option value="3">3 credenciales (3 alumnos)</option>
+                <option value="4">4 credenciales (4 alumnos)</option>
+                <option value="5">5 credenciales (5 alumnos)</option>
+                <option value="6">6 credenciales (6 alumnos • lote completo)</option>
+            </select>
+
+            <label for="medidaOpalina" style="font-size: 9px; font-weight: 800; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
+                Medida de Hoja Opalina (2 Caras):
+            </label>
+            <select id="medidaOpalina" style="width: 100%; background: #1e293b; color: #ffffff; border: 1px solid #475569; border-radius: 8px; padding: 6px 8px; font-size: 10px; font-weight: 700; outline: none;">
+                <option value="215.9mm|279.4mm|letter portrait" selected>Carta (21.59 x 27.94 cm)</option>
+                <option value="215.9mm|355.6mm|legal portrait">Oficio / Legal (21.59 x 35.56 cm)</option>
+                <option value="139.7mm|215.9mm|139.7mm 215.9mm">Media Carta (13.97 x 21.59 cm)</option>
+                <option value="210mm|297mm|A4 portrait">A4 (21.0 x 29.7 cm)</option>
+            </select>
+
+            <label for="giroOpalina" style="font-size: 9px; font-weight: 800; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
+                Sentido de Volteo / Reverso:
+            </label>
+            <select id="giroOpalina" style="width: 100%; background: #1e293b; color: #ffffff; border: 1px solid #475569; border-radius: 8px; padding: 6px 8px; font-size: 10px; font-weight: 700; outline: none;">
+                <option value="0deg" selected>0° Normal (reverso derecho al voltear hoja)</option>
+                <option value="180deg">Girar reverso 180° (solo si sale boca abajo)</option>
+            </select>
+
+            <label for="ajusteHorizontalOpalina" style="font-size: 9px; font-weight: 800; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.3px;">
+                Ajuste Horizontal Reverso:
+            </label>
+            <select id="ajusteHorizontalOpalina" style="width: 100%; background: #1e293b; color: #ffffff; border: 1px solid #475569; border-radius: 8px; padding: 6px 8px; font-size: 10px; font-weight: 700; outline: none;">
+                <option value="0mm" selected>Centrado exacto (0 mm)</option>
+                <option value="-3mm">Mover reverso -3 mm (izquierda)</option>
+                <option value="3mm">Mover reverso +3 mm (derecha)</option>
+            </select>
+
+            <button id="btnOpalina2Caras" type="button" onclick="window.imprimirHojaOpalina2Caras()" class="btn-opalina" style="width: 100%; font-weight: 900; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 8px 16px rgba(0,0,0,0.35);">
+                📄 Imprimir Opalina (2 Caras)
+            </button>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                <button id="btnSoloFrentesHoja" type="button" onclick="window.imprimirSoloFrentesHoja()" style="width: 100%; font-weight: 800; padding: 8px 6px; border-radius: 9px; background: #1e293b; color: #fde68a; border: 1px solid #d4b26f; cursor: pointer; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.2px;">
+                    1️⃣ Frente Hoja
+                </button>
+                <button id="btnSoloReversosHoja" type="button" onclick="window.imprimirSoloReversosHoja()" style="width: 100%; font-weight: 800; padding: 8px 6px; border-radius: 9px; background: #4a0e1e; color: #fcd34d; border: 1px solid #fbbf24; cursor: pointer; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.2px;">
+                    2️⃣ Voltear y Reverso
+                </button>
+            </div>
+
+            <button id="btnBrotherOpalina220" type="button" onclick="window.imprimirBrotherOpalina220Foto()" class="btn-brother-foto" style="width: 100%; font-weight: 900; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.35px; box-shadow: 0 8px 18px rgba(0,0,0,0.45);">
+                🖨️ Brother MFC-T930DW • Opalina 220g Foto Nítido
+            </button>
+        </div>
     </div>
 
-    <script>
-        window.pintarQrReverso = function (valorIdentificador) {
-            const qrEl = document.getElementById("qrAlumno");
-            if (!qrEl) return;
+    <div id="hojasDosCaras"></div>
+    <div id="hojaFoto4R"></div>
+    <div id="hojasOpalina2Caras"></div>
 
-            const limpioId = String(valorIdentificador || "").trim();
-            const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
-            const urlVerificacion = limpioId
-                ? `${baseUrl}verificar.html?id=${encodeURIComponent(limpioId)}&tipo=alumno`
-                : `${baseUrl}verificar.html?plantel=CETIS116`;
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { doc, getDoc, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-            qrEl.innerHTML = "";
+        const STORAGE_MODO_KEY = "cetis116_ultimo_modo_impresion";
+        const STORAGE_CANTIDAD_KEY = "cetis116_cantidad_por_hoja";
+        const STORAGE_OPALINA_KEY = "cetis116_medida_opalina";
+        const STORAGE_OPALINA_GIRO_KEY = "cetis116_giro_opalina_v2";
+        const STORAGE_OPALINA_DX_KEY = "cetis116_dx_opalina";
+        const STORAGE_LOTE_SELECCIONADOS_KEY = "cetis116_lote_seleccionados_ids";
+        const STORAGE_ULTIMO_ALUMNO_KEY = "cetis116_ultimo_alumno_id";
+        const STORAGE_ULTIMA_FIRMA_KEY = "cetis116_ultima_firma_alumno";
 
-            if (typeof window.QRCode === "function") {
-                try {
-                    new window.QRCode(qrEl, {
-                        text: urlVerificacion,
-                        width: 240,
-                        height: 240,
-                        colorDark: "#0f172a",
-                        colorLight: "#ffffff",
-                        correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 1
-                    });
-                    return;
-                } catch (_) {}
+        let alumnoActualData = null;
+        let alumnoActualId = "";
+
+        document.addEventListener("contextmenu", (e) => {
+            if (e.target.closest("#areaImpresion")) {
+                e.preventDefault();
             }
+        });
 
-            const imgFallback = document.createElement("img");
-            imgFallback.alt = "QR Verificación";
-            imgFallback.style.width = "100%";
-            imgFallback.style.height = "100%";
-            imgFallback.style.objectFit = "contain";
-            imgFallback.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=${encodeURIComponent(urlVerificacion)}`;
-            qrEl.appendChild(imgFallback);
+        function actualizarRelojVirtual() {
+            const el = document.getElementById("relojVivoFrente");
+            if (!el) return;
+            const ahora = new Date();
+            el.textContent = ahora.toLocaleTimeString("es-MX", { hour12: false });
+        }
+
+        setInterval(actualizarRelojVirtual, 1000);
+        actualizarRelojVirtual();
+
+        window.alternarVistaVirtual = function() {
+            document.body.classList.toggle("modo-virtual-activo");
+            const activa = document.body.classList.contains("modo-virtual-activo");
+            actualizarGuiaImpresion(
+                activa
+                    ? "Modo Virtual activo: muestra reloj en vivo y micro-trama; descarga el PNG con sello de emisión."
+                    : "Elige de 1 a 6 credenciales por hoja según los alumnos requeridos."
+            );
         };
 
-        window.normalizarFirmaSrc = function (valor) {
+        function obtenerCantidadSeleccionada() {
+            const sel = document.getElementById("cantidadCredenciales");
+            const num = parseInt(sel ? sel.value : "2", 10);
+            if (!Number.isFinite(num) || num < 1) return 1;
+            return Math.min(6, num);
+        }
+
+        function generarCodigoSeguridad(id, matricula) {
+            const base = `${id || "0"}|${matricula || "0"}|12DCT0007F`;
+            let hash = 2166136261;
+            for (let i = 0; i < base.length; i++) {
+                hash ^= base.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return (hash >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 6);
+        }
+
+        function poblarCapaSeguridad(matricula, id) {
+            const tramaEl = document.getElementById("tramaSeguridadFrente");
+            const folioEl = document.getElementById("cardFolioSeguridad");
+            const codigo = generarCodigoSeguridad(id, matricula);
+            const etiqueta = `${matricula || "CETIS116"} • 12DCT0007F • FOLIO:${codigo}`;
+
+            if (folioEl) {
+                folioEl.textContent = `FOLIO:${codigo}`;
+            }
+
+            if (tramaEl) {
+                tramaEl.innerHTML = Array.from({ length: 24 }, () =>
+                    `<div class="trama-item">${escaparHtml(etiqueta)}</div>`
+                ).join("");
+            }
+        }
+
+        function escaparHtml(texto) {
+            return String(texto || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function normalizarImagenSrc(valor, fallbackMime = "image/jpeg") {
             const limpio = String(valor || "").trim();
             if (!limpio) return "";
             if (
@@ -291,10 +788,10 @@
             ) {
                 return limpio;
             }
-            return `data:image/png;base64,${limpio}`;
-        };
+            return `data:${fallbackMime};base64,${limpio}`;
+        }
 
-        window.extraerFirmaAlumno = function (data) {
+        function resolverFirmaAlumnoSrc(data) {
             if (!data || typeof data !== "object") return "";
             const candidatos = [
                 data.firmaBase64,
@@ -303,147 +800,925 @@
                 data.firmaEstudiante,
                 data.firma_estudiante,
                 data.firmaDigital,
+                data.firma_digital,
                 data.firma,
                 data.rubrica,
                 data.datos?.firmaBase64,
                 data.datos?.firmaAlumno,
+                data.datos?.firma_alumno,
                 data.datos?.firma
             ];
             for (const item of candidatos) {
                 if (typeof item === "string" && item.trim()) {
-                    return window.normalizarFirmaSrc(item);
+                    return normalizarImagenSrc(item, "image/png");
                 }
             }
             return "";
-        };
+        }
 
-        window.aplicarFirmaDirecta = function (srcResuelto) {
-            const imgFirma = document.getElementById("imgFirmaAlumno");
-            if (!imgFirma) return;
+        function obtenerColoresSemestre(semestreNum) {
+            if (semestreNum === 1 || semestreNum === 2) {
+                return "#64748b";
+            } else if (semestreNum === 3 || semestreNum === 4) {
+                return "#1e3a8a";
+            }
+            return "#4a0e1e";
+        }
 
-            const limpio = window.normalizarFirmaSrc(srcResuelto);
-            if (!limpio) {
-                imgFirma.removeAttribute("src");
-                imgFirma.style.display = "none";
-                return;
+        function pintarTarjetaPrincipal(data, alumnoId) {
+            const nombreEl = document.getElementById('cardNombre');
+            const espEl = document.getElementById('cardEspecialidad');
+            const semGrupoEl = document.getElementById('cardSemestreGrupo');
+            const matEl = document.getElementById('cardMatricula');
+            const curpEl = document.getElementById('cardCurp');
+            const turnoEl = document.getElementById('cardTurno');
+            const sangreEl = document.getElementById('cardSangre');
+            const fotoEl = document.getElementById('cardFoto');
+            const headerEl = document.getElementById('cardHeader');
+            const footerEl = document.getElementById('cardFooter');
+
+            if (nombreEl) nombreEl.innerText = data.nombreCompleto || 'SIN NOMBRE';
+            if (espEl) espEl.innerText = data.especialidad || '-';
+
+            const semestreNum = parseInt(data.semestre) || 1;
+            const grupoStr = data.grupo || 'A';
+            if (semGrupoEl) semGrupoEl.innerText = `${semestreNum}° "${grupoStr}"`;
+
+            if (matEl) matEl.innerText = data.matricula || '-';
+            if (curpEl) curpEl.innerText = data.curp || '-';
+            if (turnoEl) turnoEl.innerText = (data.turno || '').trim().toUpperCase() || '-';
+            if (sangreEl) sangreEl.innerText = (data.tipoSangre || '').trim().toUpperCase() || '-';
+
+            const fotoSrc = normalizarImagenSrc(data.fotoBase64 || data.foto || "", "image/jpeg");
+            if (fotoEl) {
+                fotoEl.src = fotoSrc || "";
             }
 
-            imgFirma.onerror = function () {
-                imgFirma.style.display = "none";
-            };
-            imgFirma.onload = function () {
-                imgFirma.style.display = "block";
-            };
-            imgFirma.src = limpio;
-            imgFirma.style.display = "block";
-        };
-
-        window.pintarFirmaAlumno = function (data, alumnoId = "") {
-            const srcResuelto = window.extraerFirmaAlumno(data);
-            if (srcResuelto) {
+            const firmaSrc = resolverFirmaAlumnoSrc(data);
+            if (firmaSrc && alumnoId) {
                 try {
-                    if (alumnoId) {
-                        localStorage.setItem("cetis116_ultima_firma_alumno", JSON.stringify({ id: alumnoId, firma: srcResuelto }));
+                    localStorage.setItem(STORAGE_ULTIMA_FIRMA_KEY, JSON.stringify({ id: alumnoId, firma: firmaSrc }));
+                } catch (_) {}
+            }
+
+            const colorSemestre = obtenerColoresSemestre(semestreNum);
+            if (headerEl) headerEl.style.backgroundColor = colorSemestre;
+            if (footerEl) footerEl.style.backgroundColor = colorSemestre;
+
+            poblarCapaSeguridad(data.matricula, alumnoId);
+        }
+
+        function crearAnversoHtml(data, alumnoId = "") {
+            const nombre = escaparHtml((data.nombreCompleto || "").toUpperCase());
+            const especialidad = escaparHtml((data.especialidad || "").toUpperCase());
+            const semestreNum = parseInt(data.semestre) || 1;
+            const grupoStr = escaparHtml(data.grupo || "A");
+            const semestreGrupo = `${semestreNum}° "${grupoStr}"`;
+            const matriculaRaw = data.matricula || "";
+            const matricula = escaparHtml(matriculaRaw);
+            const curp = escaparHtml((data.curp || "").toUpperCase());
+            const turno = escaparHtml((data.turno || "").trim().toUpperCase() || "-");
+            const sangre = escaparHtml((data.tipoSangre || "").trim().toUpperCase() || "-");
+            const fotoSrc = escaparHtml(normalizarImagenSrc(data.fotoBase64 || data.foto || "", "image/jpeg"));
+            const colorInstitucional = obtenerColoresSemestre(semestreNum);
+            const codigoFolio = generarCodigoSeguridad(alumnoId, matriculaRaw);
+            const tramaTexto = escaparHtml(`${matriculaRaw || "CETIS116"} • 12DCT0007F • FOLIO:${codigoFolio}`);
+            const tramaItems = Array.from({ length: 24 }, () => `<div class="trama-item">${tramaTexto}</div>`).join("");
+
+            return `
+                <div class="cr80-card">
+                    <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bgGradLote" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fdfbf7"/>
+                                <stop offset="50%" stop-color="#f5efe2"/>
+                                <stop offset="100%" stop-color="#ebe1cd"/>
+                            </linearGradient>
+                            <pattern id="gridGuillocheLote" width="12" height="12" patternUnits="userSpaceOnUse">
+                                <path d="M 12 0 L 0 12 M 0 0 L 12 12" fill="none" stroke="#c59b4d" stroke-width="0.35" stroke-opacity="0.22"/>
+                            </pattern>
+                        </defs>
+                        <rect width="204" height="323" fill="url(#bgGradLote)"/>
+                        <rect width="204" height="323" fill="url(#gridGuillocheLote)"/>
+                        <path d="M -10 75 Q 60 55 120 80 T 215 65 L 215 323 L -10 323 Z" fill="#c59b4d" fill-opacity="0.08"/>
+                        <path d="M 0 185 L 55 323 L 0 323 Z" fill="#c59b4d" fill-opacity="0.12"/>
+                    </svg>
+
+                    <img src="logo116.png" alt="" style="position: absolute; top: 29mm; left: 12mm; width: 30mm; height: 30mm; object-fit: contain; opacity: 0.09; z-index: 1; pointer-events: none;">
+
+                    <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <div style="width: 54mm; height: 13.5mm; background-color: ${colorInstitucional}; border-bottom: 0.8mm solid #c59b4d; padding: 1.2mm 1.8mm;">
+                                <table style="width: 100%; height: 100%; border-collapse: collapse;">
+                                    <tr>
+                                        <td style="width: 9mm; vertical-align: middle; text-align: left;">
+                                            <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d;">
+                                                <img src="logo-dgti.png" alt="DGETI" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                            </div>
+                                        </td>
+                                        <td style="vertical-align: middle; text-align: center; padding: 0 1mm;">
+                                            <div style="font-size: 5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.35px; line-height: 1.2;">SEP • SEMS • DGETI</div>
+                                            <div style="font-size: 8.5pt; font-weight: 900; color: #ffffff; letter-spacing: 0.3px; line-height: 1.2; margin-top: 0.2mm;">CETis No. 116</div>
+                                            <div style="font-size: 5pt; color: #fecdd3; font-style: italic; line-height: 1.2;">"Antonia Nava de Catalán"</div>
+                                        </td>
+                                        <td style="width: 9mm; vertical-align: middle; text-align: right;">
+                                            <div style="width: 8.5mm; height: 8.5mm; background-color: #ffffff; border-radius: 1.2mm; padding: 0.5mm; border: 0.3mm solid #c59b4d; margin-left: auto;">
+                                                <img src="logo116.png" alt="CETis 116" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <div style="padding: 1.15mm 2.1mm 0 2.1mm;">
+                                <div style="text-align: center; margin-bottom: 0.55mm;">
+                                    <span style="display: inline-block; background-color: #fef3c7; color: #78350f; border: 0.25mm solid #d97706; font-size: 4.5pt; font-weight: 900; padding: 0.45mm 2.5mm; border-radius: 3mm; text-transform: uppercase; letter-spacing: 0.3px; line-height: 1.25; vertical-align: middle;">
+                                        ESTUDIANTE ACREDITADO
+                                    </span>
+                                </div>
+
+                                <div style="text-align: center; font-size: 6.6pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.2; min-height: 4.8mm; max-height: 6.8mm; display: flex; align-items: center; justify-content: center; word-wrap: break-word; overflow: hidden; margin-bottom: 0.65mm;">
+                                    ${nombre}
+                                </div>
+
+                                <div style="background-color: #1e293b; border: 0.3mm solid #c59b4d; border-radius: 1.2mm; padding: 0.6mm 1.3mm; text-align: center; margin-bottom: 1.3mm;">
+                                    <div style="font-size: 4.1pt; color: #e2e8f0; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; line-height: 1.2;">
+                                        ESPECIALIDAD
+                                    </div>
+                                    <div style="font-size: 5.1pt; color: #fbbf24; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.25; margin-top: 0.15mm;">
+                                        ${especialidad}
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; gap: 1.35mm; align-items: stretch; margin-bottom: 1.3mm;">
+                                    <div style="width: 19.6mm; height: 25.4mm; background-color: #e2e8f0; border: 0.5mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.6mm; overflow: hidden; box-shadow: 0 1.5px 4px rgba(0,0,0,0.15); flex-shrink: 0;">
+                                        ${fotoSrc ? `<img src="${fotoSrc}" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">` : ""}
+                                    </div>
+
+                                    <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; background-color: #ffffff; border: 0.3mm solid #cbd5e1; border-radius: 1.6mm; padding: 0.8mm 1.3mm;">
+                                        <div style="border-bottom: 0.2mm solid #e2e8f0; padding-bottom: 0.3mm;">
+                                            <div style="font-size: 4.05pt; font-weight: 900; color: #475569; text-transform: uppercase; line-height: 1.2;">NO. CONTROL:</div>
+                                            <div style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.2;">${matricula}</div>
+                                        </div>
+                                        <div style="border-bottom: 0.2mm solid #e2e8f0; padding: 0.3mm 0;">
+                                            <div style="font-size: 4.05pt; font-weight: 900; color: #475569; text-transform: uppercase; line-height: 1.2;">SEMESTRE / GRUPO:</div>
+                                            <div style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; line-height: 1.2;">${semestreGrupo}</div>
+                                        </div>
+                                        <div style="border-bottom: 0.2mm solid #e2e8f0; padding: 0.3mm 0;">
+                                            <div style="font-size: 4.05pt; font-weight: 900; color: #475569; text-transform: uppercase; line-height: 1.2;">TURNO:</div>
+                                            <div style="font-size: 5.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.2;">${turno}</div>
+                                        </div>
+                                        <div style="padding-top: 0.3mm;">
+                                            <div style="font-size: 4.05pt; font-weight: 900; color: #475569; text-transform: uppercase; line-height: 1.2;">TIPO DE SANGRE:</div>
+                                            <div style="font-size: 5.5pt; font-weight: 900; color: #be123c; text-transform: uppercase; line-height: 1.2;">${sangre}</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="background-color: #ffffff; border: 0.3mm solid #cbd5e1; border-radius: 1.5mm; padding: 0.8mm 1.4mm; display: flex; flex-direction: column; gap: 0.35mm;">
+                                    <div style="display: flex; align-items: center; justify-content: flex-start; gap: 1.2mm;">
+                                        <span style="font-size: 4.2pt; font-weight: 900; color: #475569; text-transform: uppercase; line-height: 1.2; white-space: nowrap;">CURP:</span>
+                                        <span style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; letter-spacing: 0.1px; line-height: 1.2; white-space: nowrap;">${curp}</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; justify-content: space-between; border-top: 0.2mm dashed #cbd5e1; padding-top: 0.3mm;">
+                                        <span style="font-size: 4pt; font-weight: 900; color: #475569; text-transform: uppercase; line-height: 1.2; white-space: nowrap;">SEGURIDAD:</span>
+                                        <span class="folio-etiqueta">FOLIO:${codigoFolio}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="width: 54mm; height: 5.6mm; background-color: ${colorInstitucional}; border-top: 0.5mm solid #c59b4d; padding: 0 2.1mm; display: flex; align-items: center; justify-content: space-between;">
+                            <span style="font-size: 5pt; color: #ffffff; font-weight: 800; line-height: 1.2; white-space: nowrap;">
+                                VIGENCIA: <strong style="color: #fcd34d; font-weight: 900;">2026 - 2027</strong>
+                            </span>
+                            <span style="font-size: 5pt; color: #f8fafc; font-family: monospace; font-weight: 800; line-height: 1.2; white-space: nowrap;">
+                                C.C.T. 12DCT0007F
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="capa-seguridad-virtual" aria-hidden="true">
+                        <div class="trama-diagonal">${tramaItems}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function detectarEntornoImpresion() {
+            const ua = navigator.userAgent || "";
+            const esMovil = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || window.innerWidth < 768;
+            const sistema = /Android/i.test(ua)
+                ? "Android"
+                : /iPhone|iPad|iPod/i.test(ua)
+                    ? "iOS"
+                    : /Mac/i.test(ua)
+                        ? "macOS"
+                        : /Win/i.test(ua)
+                            ? "Windows"
+                            : "Equipo";
+
+            const tipoEquipo = esMovil ? "Móvil" : "Escritorio";
+            const etiqueta = document.getElementById("etiquetaDispositivo");
+            if (etiqueta) {
+                etiqueta.innerText = `${tipoEquipo} (${sistema}) • Brother MFC-T930DW`;
+            }
+
+            const selectCantidad = document.getElementById("cantidadCredenciales");
+            const cantGuardada = localStorage.getItem(STORAGE_CANTIDAD_KEY);
+            if (selectCantidad && cantGuardada) {
+                const existeCant = Array.from(selectCantidad.options).some(opt => opt.value === cantGuardada);
+                if (existeCant) selectCantidad.value = cantGuardada;
+            }
+
+            const selectOpalina = document.getElementById("medidaOpalina");
+            const medidaGuardada = localStorage.getItem(STORAGE_OPALINA_KEY);
+            if (selectOpalina && medidaGuardada) {
+                const existe = Array.from(selectOpalina.options).some(opt => opt.value === medidaGuardada);
+                if (existe) selectOpalina.value = medidaGuardada;
+            }
+
+            const selectGiro = document.getElementById("giroOpalina");
+            const giroGuardado = localStorage.getItem(STORAGE_OPALINA_GIRO_KEY);
+            if (selectGiro && giroGuardado) {
+                const existeGiro = Array.from(selectGiro.options).some(opt => opt.value === giroGuardado);
+                if (existeGiro) selectGiro.value = giroGuardado;
+            } else if (selectGiro) {
+                selectGiro.value = "0deg";
+            }
+
+            const selectDx = document.getElementById("ajusteHorizontalOpalina");
+            const dxGuardado = localStorage.getItem(STORAGE_OPALINA_DX_KEY);
+            if (selectDx && dxGuardado) {
+                const existeDx = Array.from(selectDx.options).some(opt => opt.value === dxGuardado);
+                if (existeDx) selectDx.value = dxGuardado;
+            }
+
+            const modoGuardado = localStorage.getItem(STORAGE_MODO_KEY) || "simple";
+            resaltarBotonGuardado(modoGuardado);
+        }
+
+        function resaltarBotonGuardado(modo) {
+            const mapaBotones = {
+                "simple": "btnSimple",
+                "dos-caras": "btnDosCaras",
+                "foto-4r": "btnFoto4R",
+                "opalina-2caras": "btnOpalina2Caras",
+                "solo-frentes": "btnSoloFrentesHoja",
+                "solo-reversos": "btnSoloReversosHoja",
+                "brother-opalina-220": "btnBrotherOpalina220"
+            };
+            Object.values(mapaBotones).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove("btn-activo");
+            });
+            const activo = document.getElementById(mapaBotones[modo]);
+            if (activo) activo.classList.add("btn-activo");
+        }
+
+        function actualizarGuiaImpresion(mensaje) {
+            const guia = document.getElementById("textoGuiaImpresion");
+            if (guia && mensaje) {
+                guia.innerText = mensaje;
+            }
+        }
+
+        function crearReversoHtml(data, qrId) {
+            const direccion = escaparHtml((data.direccionPlantel || "BLDV. VICENTE GUERRERO L1 CD. RENACIMIENTO CP. 39715").toUpperCase());
+            const firmaAlumnoSrc = escaparHtml(resolverFirmaAlumnoSrc(data));
+
+            return `
+                <div class="cr80-card">
+                    <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bgGradRev2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fdfbf7"/>
+                                <stop offset="50%" stop-color="#f5efe2"/>
+                                <stop offset="100%" stop-color="#ebe1cd"/>
+                            </linearGradient>
+                            <pattern id="gridGuillocheRev2" width="12" height="12" patternUnits="userSpaceOnUse">
+                                <path d="M 12 0 L 0 12 M 0 0 L 12 12" fill="none" stroke="#c59b4d" stroke-width="0.35" stroke-opacity="0.22"/>
+                            </pattern>
+                        </defs>
+                        <rect width="204" height="323" fill="url(#bgGradRev2)"/>
+                        <rect width="204" height="323" fill="url(#gridGuillocheRev2)"/>
+                        <circle cx="102" cy="162" r="56" fill="none" stroke="#c59b4d" stroke-width="0.55" stroke-dasharray="3,2" stroke-opacity="0.35"/>
+                    </svg>
+                    <img src="logo116.png" alt="" style="position: absolute; top: 28mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.07; z-index: 1; pointer-events: none;">
+
+                    <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div style="padding: 1.8mm 2mm 0 2mm;">
+                            <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; overflow: hidden;">
+                                <div style="background-color: #4a0e1e; color: #fcd34d; font-size: 4.5pt; font-weight: 900; text-align: center; padding: 0.8mm 1mm; letter-spacing: 0.35px; text-transform: uppercase;">
+                                    PERIODOS / SEMESTRES SEP
+                                </div>
+                                <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                                    <tr>
+                                        <td style="width: 50%; padding: 0.9mm 0.8mm; text-align: center; border-right: 0.25mm solid #cbd5e1;">
+                                            <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase;">1ER PERIODO</div>
+                                            <div style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.25mm;">SEP 26 / ENE 27</div>
+                                        </td>
+                                        <td style="width: 50%; padding: 0.9mm 0.8mm; text-align: center;">
+                                            <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase;">2DO PERIODO</div>
+                                            <div style="font-size: 5.5pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.25mm;">FEB 27 / AGO 27</div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div style="padding: 0 2mm 1.3mm 2mm; display: flex; flex-direction: column; gap: 1.4mm;">
+                            <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1.1mm 1.5mm;">
+                                <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                                    <tr>
+                                        <td style="width: 68%; vertical-align: bottom; text-align: center; padding-right: 1.5mm; border-right: 0.25mm dashed #cbd5e1;">
+                                            <div style="height: 11.2mm; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                                ${firmaAlumnoSrc ? `<img src="${firmaAlumnoSrc}" alt="Firma Alumno" style="max-height: 10.6mm; max-width: 100%; object-fit: contain; display: block; opacity: 1;">` : ""}
+                                            </div>
+                                            <div style="border-top: 0.3mm solid #0f172a; padding-top: 0.35mm; font-size: 4.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px;">
+                                                FIRMA DEL ALUMNO
+                                            </div>
+                                        </td>
+                                        <td style="width: 32%; vertical-align: middle; text-align: center; padding-left: 1mm;">
+                                            <img src="sello-reverso.png" alt="Sello Oficial" style="width: 14.5mm; height: 14.5mm; object-fit: contain; display: block; margin: 0 auto;">
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1mm 1.4mm; text-align: center;">
+                                <div style="font-size: 4.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.25px;">
+                                    DIRECCIÓN DEL PLANTEL
+                                </div>
+                                <div style="font-size: 4.6pt; font-weight: 800; color: #0f172a; text-transform: uppercase; line-height: 1.2; margin-top: 0.25mm;">
+                                    ${direccion}
+                                </div>
+                            </div>
+
+                            <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                                <tr>
+                                    <td style="width: 68%; padding-right: 1.2mm; vertical-align: bottom;">
+                                        <div style="height: 23.2mm; background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1mm 1.2mm 1.2mm 1.2mm; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; position: relative; overflow: hidden;">
+                                            <!-- Firma arriba sin tapar el nombre -->
+                                            <div style="width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0;">
+                                                <img src="firma.png" alt="Firma Director" style="max-width: 21.5mm; max-height: 8.2mm; object-fit: contain; display: block; pointer-events: none; mix-blend-mode: multiply;">
+                                            </div>
+                                            <!-- Nombre pegado a la línea negra -->
+                                            <div style="width: 100%; font-size: 5.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.05; letter-spacing: 0.15px; padding-bottom: 0.45mm;">
+                                                LIC. JOSÉ MARCELO OLEA
+                                            </div>
+                                            <div style="width: 92%; border-top: 0.25mm solid #0f172a; padding-top: 0.35mm; font-size: 4.3pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.1;">
+                                                DIRECTOR DEL PLANTEL
+                                            </div>
+                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.25px; margin-top: 0.35mm; line-height: 1.1;">
+                                                SEP • SEMS • DGETI
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="width: 32%; vertical-align: bottom;">
+                                        <div style="height: 23.2mm; background-color: rgba(255, 255, 255, 0.96); border: 0.35mm solid #c59b4d; border-radius: 1.6mm; padding: 1.1mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                                            <div style="font-size: 4.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.4mm;">
+                                                VERIFY
+                                            </div>
+                                            <div id="${qrId}" class="qr-nitido" style="width: 13.8mm; height: 13.8mm; background: #ffffff; padding: 0.3mm; border: 0.2mm solid #94a3b8; border-radius: 0.8mm; overflow: hidden;"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="width: 54mm; height: 5.5mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm; display: flex; align-items: center; justify-content: space-between;">
+                            <span style="font-size: 4.8pt; color: #ffffff; font-weight: 800; letter-spacing: 0.2px; line-height: 1.1; white-space: nowrap;">
+                                SISTEMA ESCOLARIZADO
+                            </span>
+                            <span style="font-size: 4.8pt; color: #fcd34d; font-weight: 900; line-height: 1.1; white-space: nowrap;">
+                                SEP 2026
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderizarQr(qrId, idRegistro) {
+            const qrEl = document.getElementById(qrId);
+            if (!qrEl || !idRegistro) return;
+            qrEl.innerHTML = "";
+            const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
+            const urlVerificacion = `${baseUrl}verificar.html?id=${encodeURIComponent(idRegistro)}&tipo=alumno`;
+            new QRCode(qrEl, {
+                text: urlVerificacion,
+                width: 240,
+                height: 240,
+                colorDark: "#0f172a",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        async function obtenerLoteHastaSeisAlumnos(dataPrincipal, idPrincipal) {
+            const params = new URLSearchParams(window.location.search);
+            const esModoSeleccionados = params.get("lote") === "seleccionados";
+
+            let idsCandidatos = idPrincipal ? [idPrincipal] : [];
+            if (esModoSeleccionados || idsCandidatos.length === 0) {
+                try {
+                    const raw = localStorage.getItem(STORAGE_LOTE_SELECCIONADOS_KEY);
+                    const parsed = raw ? JSON.parse(raw) : [];
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        idsCandidatos = idsCandidatos.concat(parsed);
+                    }
+                } catch (err) {
+                    console.warn("No se pudo leer el lote de seleccionados:", err);
+                }
+            }
+
+            const idsUnicos = [...new Set(idsCandidatos.filter(Boolean))].slice(0, 6);
+            const lote = [];
+
+            for (const idItem of idsUnicos) {
+                if (idItem === idPrincipal && dataPrincipal) {
+                    lote.push({ id: idPrincipal, data: dataPrincipal });
+                } else {
+                    try {
+                        const snap = await getDoc(doc(db, "estudiantes_credenciales", idItem));
+                        if (snap.exists()) {
+                            lote.push({ id: snap.id, data: snap.data() });
+                        }
+                    } catch (err) {
+                        console.warn("Error cargando alumno del lote:", idItem, err);
+                    }
+                }
+            }
+
+            if (lote.length < 6) {
+                try {
+                    const snapExtra = await getDocs(query(collection(db, "estudiantes_credenciales"), limit(6)));
+                    for (const d of snapExtra.docs) {
+                        if (!lote.some(item => item.id === d.id)) {
+                            lote.push({ id: d.id, data: d.data() });
+                        }
+                        if (lote.length >= 6) break;
                     }
                 } catch (_) {}
-                window.aplicarFirmaDirecta(srcResuelto);
+            }
+
+            if (lote.length > 0) return lote.slice(0, 6);
+            if (dataPrincipal && idPrincipal) return [{ id: idPrincipal, data: dataPrincipal }];
+            return [];
+        }
+
+        async function esperarImagenesListas(rootEl = document) {
+            const imgs = Array.from(rootEl.querySelectorAll("img"));
+            await Promise.all(imgs.map(img => {
+                if (!img.src || img.complete) return Promise.resolve();
+                return new Promise(resolve => {
+                    img.addEventListener("load", resolve, { once: true });
+                    img.addEventListener("error", resolve, { once: true });
+                });
+            }));
+        }
+
+        function estamparMetadatosPng(canvas, data, id, ladoTexto) {
+            const ahora = new Date();
+            const fechaStr = ahora.toLocaleDateString("es-MX");
+            const codigo = generarCodigoSeguridad(id, data?.matricula);
+            const pieExtra = `CETIS 116 • ${ladoTexto} • ${fechaStr} • FOLIO:${codigo}`;
+
+            const out = document.createElement("canvas");
+            const margenInferior = 36;
+            out.width = canvas.width;
+            out.height = canvas.height + margenInferior;
+
+            const ctx = out.getContext("2d");
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(0, 0, out.width, out.height);
+            ctx.drawImage(canvas, 0, 0);
+
+            const tamFuente = Math.max(11, Math.min(16, Math.round(out.width / 46)));
+            ctx.fillStyle = "#fcd34d";
+            ctx.font = `bold ${tamFuente}px monospace`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(pieExtra, out.width / 2, canvas.height + margenInferior / 2);
+
+            return out;
+        }
+
+        window.descargarCredencialPng = async function(modoDescarga = "frente") {
+            if (!alumnoActualData || !alumnoActualId) {
+                actualizarGuiaImpresion("Espera a que cargue la credencial del alumno antes de descargar PNG.");
                 return;
             }
 
-            try {
-                const rawGuardada = localStorage.getItem("cetis116_ultima_firma_alumno");
-                if (rawGuardada) {
-                    const parsed = JSON.parse(rawGuardada);
-                    if (parsed?.firma && (!alumnoId || parsed.id === alumnoId)) {
-                        window.aplicarFirmaDirecta(parsed.firma);
-                        return;
-                    }
-                }
-            } catch (_) {}
+            if (typeof html2canvas !== "function") {
+                actualizarGuiaImpresion("No se cargó la librería de exportación PNG. Revisa tu conexión.");
+                return;
+            }
 
-            window.aplicarFirmaDirecta("");
+            const btnFrente = document.getElementById("btnDescargarPngFrente");
+            const btnAmbos = document.getElementById("btnDescargarPngAmbos");
+            if (btnFrente) btnFrente.disabled = true;
+            if (btnAmbos) btnAmbos.disabled = true;
+
+            const teniaModoVirtual = document.body.classList.contains("modo-virtual-activo");
+            document.body.classList.remove("modo-virtual-activo");
+
+            const buffer = document.getElementById("bufferReversoVirtual");
+
+            try {
+                actualizarGuiaImpresion("Generando PNG con folio y micro-trama...");
+                poblarCapaSeguridad(alumnoActualData.matricula, alumnoActualId);
+                await esperarImagenesListas(document.getElementById("tarjetaPrincipal"));
+
+                const canvasFrenteRaw = await html2canvas(document.getElementById("tarjetaPrincipal"), {
+                    scale: 3,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: "#fcfaf5"
+                });
+                const canvasFrente = estamparMetadatosPng(canvasFrenteRaw, alumnoActualData, alumnoActualId, "FRENTE");
+
+                let canvasFinal = canvasFrente;
+
+                if (modoDescarga === "ambos") {
+                    buffer.style.display = "block";
+                    buffer.style.position = "fixed";
+                    buffer.style.left = "-9999px";
+                    buffer.innerHTML = crearReversoHtml(alumnoActualData, "qrBufferVirtualPng");
+                    renderizarQr("qrBufferVirtualPng", alumnoActualId);
+                    await esperarImagenesListas(buffer);
+
+                    const tarjetaReverso = buffer.querySelector(".cr80-card");
+                    const canvasReversoRaw = await html2canvas(tarjetaReverso, {
+                        scale: 3,
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: "#fcfaf5"
+                    });
+                    const canvasReverso = estamparMetadatosPng(canvasReversoRaw, alumnoActualData, alumnoActualId, "REVERSO");
+
+                    const combinada = document.createElement("canvas");
+                    const separador = 18;
+                    combinada.width = canvasFrente.width + separador + canvasReverso.width;
+                    combinada.height = Math.max(canvasFrente.height, canvasReverso.height);
+                    const cctx = combinada.getContext("2d");
+                    cctx.fillStyle = "#070b14";
+                    cctx.fillRect(0, 0, combinada.width, combinada.height);
+                    cctx.drawImage(canvasFrente, 0, 0);
+                    cctx.drawImage(canvasReverso, canvasFrente.width + separador, 0);
+
+                    canvasFinal = combinada;
+                }
+
+                const matriculaLimpia = String(alumnoActualData.matricula || alumnoActualId).replace(/[^a-zA-Z0-9_-]/g, "");
+                const sufijo = modoDescarga === "ambos" ? "2caras" : "virtual";
+                const enlace = document.createElement("a");
+                enlace.download = `credencial_cetis116_${matriculaLimpia}_${sufijo}.png`;
+                enlace.href = canvasFinal.toDataURL("image/png");
+                enlace.click();
+
+                actualizarGuiaImpresion(`PNG descargado (${sufijo}) con folio y trama anti-alteración.`);
+            } catch (err) {
+                console.error("Error al generar PNG:", err);
+                actualizarGuiaImpresion("No se pudo generar el PNG.");
+            } finally {
+                if (buffer) {
+                    buffer.innerHTML = "";
+                    buffer.style.display = "none";
+                }
+                if (teniaModoVirtual) {
+                    document.body.classList.add("modo-virtual-activo");
+                }
+                if (btnFrente) btnFrente.disabled = false;
+                if (btnAmbos) btnAmbos.disabled = false;
+            }
         };
 
-        document.addEventListener("DOMContentLoaded", () => {
-            const params = new URLSearchParams(window.location.search);
-            const idInicial = params.get("id") || params.get("matricula") || "";
-            if (idInicial) {
-                const linkAnverso = document.getElementById("linkAnverso");
-                if (linkAnverso) {
-                    linkAnverso.href = `credencial.html?id=${encodeURIComponent(idInicial)}`;
+        async function prepararFormatosImpresion(data, alumnoId) {
+            const cantidadReq = obtenerCantidadSeleccionada();
+            localStorage.setItem(STORAGE_CANTIDAD_KEY, String(cantidadReq));
+
+            const poolAlumnos = await obtenerLoteHastaSeisAlumnos(data, alumnoId);
+            const loteActivo = [];
+            for (let i = 0; i < cantidadReq; i++) {
+                if (poolAlumnos[i]) {
+                    loteActivo.push(poolAlumnos[i]);
+                } else {
+                    loteActivo.push({ id: alumnoId, data });
                 }
             }
-            window.pintarQrReverso(idInicial);
-        });
-    </script>
 
-    <script type="module">
-        import { db } from "./firebase-config.js";
-        import { doc, getDoc, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+            const celdasFrente = Array.from({ length: 6 }, (_, i) => {
+                if (i >= cantidadReq || !loteActivo[i]) return `<div class="celda-tarjeta"></div>`;
+                return `<div class="celda-tarjeta con-borde">${crearAnversoHtml(loteActivo[i].data, loteActivo[i].id)}</div>`;
+            });
 
-        async function buscarDocumentoAlumno(identificador) {
-            const limpio = String(identificador || "").trim();
-
-            if (limpio) {
-                const snapById = await getDoc(doc(db, "estudiantes_credenciales", limpio));
-                if (snapById.exists()) {
-                    return { id: snapById.id, data: snapById.data() || {} };
+            const ordenDorso = [2, 1, 0, 5, 4, 3];
+            const celdasDorso = ordenDorso.map((idxOriginal, pos) => {
+                if (idxOriginal >= cantidadReq || !loteActivo[idxOriginal]) {
+                    return `<div class="celda-tarjeta"></div>`;
                 }
+                const qrId = `qrLote6_${pos}`;
+                return `<div class="celda-tarjeta con-borde">${crearReversoHtml(loteActivo[idxOriginal].data, qrId)}</div>`;
+            });
 
+            const contenedorCarta = document.getElementById("hojasDosCaras");
+            contenedorCarta.innerHTML = `
+                <div class="hoja-carta">
+                    <div class="grid-tarjetas">
+                        ${celdasFrente.join("")}
+                    </div>
+                </div>
+                <div class="hoja-carta">
+                    <div class="grid-tarjetas">
+                        ${celdasDorso.join("")}
+                    </div>
+                </div>
+            `;
+
+            ordenDorso.forEach((idxOriginal, pos) => {
+                if (idxOriginal < cantidadReq && loteActivo[idxOriginal]) {
+                    renderizarQr(`qrLote6_${pos}`, loteActivo[idxOriginal].id);
+                }
+            });
+
+            const anversoPrincipalHtml = crearAnversoHtml(data, alumnoId);
+            const contenedor4R = document.getElementById("hojaFoto4R");
+            const qr4RId = "qrFoto4RAlumno";
+            const reverso4RHtml = crearReversoHtml(data, qr4RId);
+
+            contenedor4R.innerHTML = `
+                <div class="pagina-4r">
+                    <div class="slot-4r">${anversoPrincipalHtml}</div>
+                    <div class="slot-4r">${reverso4RHtml}</div>
+                </div>
+            `;
+            renderizarQr(qr4RId, alumnoId);
+
+            const colsOpalina = cantidadReq === 1 ? 1 : cantidadReq <= 4 ? 2 : 3;
+            document.documentElement.style.setProperty("--opalina-cols", String(colsOpalina));
+
+            const slotsFrenteOp = loteActivo.map(item =>
+                `<div class="slot-opalina con-borde">${crearAnversoHtml(item.data, item.id)}</div>`
+            );
+
+            const slotsReversoOp = [];
+            for (let inicio = 0; inicio < loteActivo.length; inicio += colsOpalina) {
+                const fila = loteActivo.slice(inicio, inicio + colsOpalina);
+                const filaInvertida = [...fila].reverse();
+                filaInvertida.forEach((item, offset) => {
+                    const qrId = `qrOpRev_${inicio}_${offset}`;
+                    slotsReversoOp.push(`<div class="slot-opalina con-borde">${crearReversoHtml(item.data, qrId)}</div>`);
+                });
+            }
+
+            const contenedorOpalina = document.getElementById("hojasOpalina2Caras");
+            contenedorOpalina.innerHTML = `
+                <div class="hoja-opalina hoja-opalina-frente">
+                    <div class="grid-opalina">
+                        ${slotsFrenteOp.join("")}
+                    </div>
+                </div>
+                <div class="hoja-opalina hoja-opalina-reverso">
+                    <div class="grid-opalina">
+                        ${slotsReversoOp.join("")}
+                    </div>
+                </div>
+            `;
+
+            for (let inicio = 0; inicio < loteActivo.length; inicio += colsOpalina) {
+                const fila = loteActivo.slice(inicio, inicio + colsOpalina);
+                const filaInvertida = [...fila].reverse();
+                filaInvertida.forEach((item, offset) => {
+                    renderizarQr(`qrOpRev_${inicio}_${offset}`, item.id);
+                });
+            }
+
+            const sinFoto = loteActivo.filter(item => !normalizarImagenSrc(item.data.fotoBase64 || item.data.foto || "", "image/jpeg")).length;
+            const avisoFoto = sinFoto > 0 ? ` (${sinFoto} sin foto en Firestore)` : "";
+            actualizarGuiaImpresion(
+                `Conteo activo: ${cantidadReq} credencial(es) por hoja en 2 caras${avisoFoto}.`
+            );
+
+            await esperarImagenesListas();
+        }
+
+        function configurarReglaPagina(cssPage) {
+            const styleTag = document.getElementById("estiloPaginaDinamico");
+            if (styleTag) {
+                styleTag.textContent = `@page { ${cssPage} }`;
+            }
+        }
+
+        function aplicarParametrosOpalina() {
+            const selectOpalina = document.getElementById("medidaOpalina");
+            const selectGiro = document.getElementById("giroOpalina");
+            const selectDx = document.getElementById("ajusteHorizontalOpalina");
+
+            const valorSel = selectOpalina ? selectOpalina.value : "215.9mm|279.4mm|letter portrait";
+            const textoMedida = selectOpalina ? selectOpalina.options[selectOpalina.selectedIndex].text : "Carta";
+            const [anchoMm, altoMm, reglaPage] = valorSel.split("|");
+
+            const rotRev = selectGiro ? selectGiro.value : "0deg";
+            const dxRev = selectDx ? selectDx.value : "0mm";
+
+            localStorage.setItem(STORAGE_OPALINA_KEY, valorSel);
+            localStorage.setItem(STORAGE_OPALINA_GIRO_KEY, rotRev);
+            localStorage.setItem(STORAGE_OPALINA_DX_KEY, dxRev);
+
+            document.documentElement.style.setProperty("--opalina-w", anchoMm);
+            document.documentElement.style.setProperty("--opalina-h", altoMm);
+            document.documentElement.style.setProperty("--opalina-rot-rev", rotRev);
+            document.documentElement.style.setProperty("--opalina-dx", dxRev);
+
+            return { textoMedida, rotRev, dxRev, reglaPage };
+        }
+
+        document.getElementById("cantidadCredenciales")?.addEventListener("change", async () => {
+            if (alumnoActualData && alumnoActualId) {
+                await prepararFormatosImpresion(alumnoActualData, alumnoActualId);
+            }
+        });
+
+        window.imprimirSimple = function() {
+            localStorage.setItem(STORAGE_MODO_KEY, "simple");
+            resaltarBotonGuardado("simple");
+            actualizarGuiaImpresion("CR-80 (54x85.6 mm): usa Escala 100% / Tamaño real y Gráficos de fondo.");
+            configurarReglaPagina("size: 54mm 85.6mm; margin: 0;");
+            document.body.className = "modo-simple";
+            window.print();
+        };
+
+        window.imprimirDosCaras = async function() {
+            if (alumnoActualData && alumnoActualId) {
+                await prepararFormatosImpresion(alumnoActualData, alumnoActualId);
+            }
+            const cant = obtenerCantidadSeleccionada();
+            localStorage.setItem(STORAGE_MODO_KEY, "dos-caras");
+            resaltarBotonGuardado("dos-caras");
+            actualizarGuiaImpresion(`Lote a 2 caras (${cant} credencial(es)): imprime frente y reverso a Escala 100%.`);
+            configurarReglaPagina("size: letter portrait; margin: 0;");
+            document.body.className = "modo-dos-caras";
+            window.print();
+        };
+
+        window.imprimirPapelFotografico = function() {
+            localStorage.setItem(STORAGE_MODO_KEY, "foto-4r");
+            resaltarBotonGuardado("foto-4r");
+            actualizarGuiaImpresion("Papel 4R (10.2 x 15.2 cm): elige 4x6\"/4R Horizontal y Papel Fotográfico Brillante.");
+            configurarReglaPagina("size: 152mm 102mm; margin: 0;");
+            document.body.className = "modo-foto-4r";
+            window.print();
+        };
+
+        window.imprimirHojaOpalina2Caras = async function() {
+            if (alumnoActualData && alumnoActualId) {
+                await prepararFormatosImpresion(alumnoActualData, alumnoActualId);
+            }
+            const cant = obtenerCantidadSeleccionada();
+            const { textoMedida, rotRev, dxRev, reglaPage } = aplicarParametrosOpalina();
+            localStorage.setItem(STORAGE_MODO_KEY, "opalina-2caras");
+            resaltarBotonGuardado("opalina-2caras");
+
+            actualizarGuiaImpresion(`${cant} Credencial(es) Opalina (${textoMedida}, giro ${rotRev}, dx ${dxRev}): Escala 100%.`);
+            configurarReglaPagina(`size: ${reglaPage}; margin: 0;`);
+            document.body.className = "modo-opalina-2caras";
+            window.print();
+        };
+
+        window.imprimirSoloFrentesHoja = async function() {
+            if (alumnoActualData && alumnoActualId) {
+                await prepararFormatosImpresion(alumnoActualData, alumnoActualId);
+            }
+            const cant = obtenerCantidadSeleccionada();
+            const { textoMedida, reglaPage } = aplicarParametrosOpalina();
+            localStorage.setItem(STORAGE_MODO_KEY, "solo-frentes");
+            resaltarBotonGuardado("solo-frentes");
+
+            actualizarGuiaImpresion(
+                `Paso 1 (Frentes • ${cant} credencial(es) en ${textoMedida}): imprime esta cara; luego voltea la hoja y pulsa "2️⃣ Voltear y Reverso".`
+            );
+            configurarReglaPagina(`size: ${reglaPage}; margin: 0;`);
+            document.body.className = "modo-opalina-2caras solo-frentes-hoja";
+            window.print();
+        };
+
+        window.imprimirSoloReversosHoja = async function() {
+            if (alumnoActualData && alumnoActualId) {
+                await prepararFormatosImpresion(alumnoActualData, alumnoActualId);
+            }
+            const cant = obtenerCantidadSeleccionada();
+            const { textoMedida, rotRev, dxRev, reglaPage } = aplicarParametrosOpalina();
+            localStorage.setItem(STORAGE_MODO_KEY, "solo-reversos");
+            resaltarBotonGuardado("solo-reversos");
+
+            actualizarGuiaImpresion(
+                `Paso 2 (Reversos • ${cant} credencial(es) en ${textoMedida}, giro ${rotRev}, dx ${dxRev}): coloca la hoja ya volteada en la bandeja.`
+            );
+            configurarReglaPagina(`size: ${reglaPage}; margin: 0;`);
+            document.body.className = "modo-opalina-2caras solo-reversos-hoja";
+            window.print();
+        };
+
+        window.imprimirBrotherOpalina220Foto = async function() {
+            if (alumnoActualData && alumnoActualId) {
+                await prepararFormatosImpresion(alumnoActualData, alumnoActualId);
+            }
+            const cant = obtenerCantidadSeleccionada();
+            const { textoMedida, rotRev, dxRev, reglaPage } = aplicarParametrosOpalina();
+            localStorage.setItem(STORAGE_MODO_KEY, "brother-opalina-220");
+            resaltarBotonGuardado("brother-opalina-220");
+
+            actualizarGuiaImpresion(
+                `Brother MFC-T930DW • ${cant} credencial(es) Opalina 220g Foto Nítido (${textoMedida}, giro ${rotRev}, dx ${dxRev}): bandeja trasera, Papel Fotográfico Mate / Grueso, Calidad Mejor, Escala 100%.`
+            );
+            configurarReglaPagina(`size: ${reglaPage}; margin: 0;`);
+            document.body.className = "modo-brother-opalina-220";
+            window.print();
+        };
+
+        window.addEventListener("afterprint", () => {
+            configurarReglaPagina("size: 54mm 85.6mm; margin: 0;");
+            document.body.className = "modo-simple";
+        });
+
+        async function resolverAlumnoInicial() {
+            const params = new URLSearchParams(window.location.search);
+            const idParam = (params.get('id') || '').trim();
+            const matriculaParam = (params.get('matricula') || '').trim();
+
+            if (idParam) {
+                const snapById = await getDoc(doc(db, "estudiantes_credenciales", idParam));
+                if (snapById.exists()) {
+                    return { id: snapById.id, data: snapById.data() };
+                }
+            }
+
+            const matriculaBusqueda = matriculaParam || idParam;
+            if (matriculaBusqueda) {
                 const qMat = query(
                     collection(db, "estudiantes_credenciales"),
-                    where("matricula", "==", limpio),
+                    where("matricula", "==", matriculaBusqueda),
                     limit(1)
                 );
                 const snapMat = await getDocs(qMat);
                 if (!snapMat.empty) {
-                    const d = snapMat.docs[0];
-                    return { id: d.id, data: d.data() || {} };
+                    const first = snapMat.docs[0];
+                    return { id: first.id, data: first.data() };
+                }
+            }
+
+            const ultimoId = localStorage.getItem(STORAGE_ULTIMO_ALUMNO_KEY);
+            if (ultimoId) {
+                const snapUltimo = await getDoc(doc(db, "estudiantes_credenciales", ultimoId));
+                if (snapUltimo.exists()) {
+                    return { id: snapUltimo.id, data: snapUltimo.data() };
                 }
             }
 
             const snapPrimero = await getDocs(query(collection(db, "estudiantes_credenciales"), limit(1)));
             if (!snapPrimero.empty) {
-                const d = snapPrimero.docs[0];
-                return { id: d.id, data: d.data() || {} };
+                const first = snapPrimero.docs[0];
+                return { id: first.id, data: first.data() };
             }
 
             return null;
         }
 
-        async function cargarReverso() {
-            const params = new URLSearchParams(window.location.search);
-            const paramId = (params.get("id") || "").trim();
-            const paramMat = (params.get("matricula") || "").trim();
-            const alumnoId = paramId || paramMat || localStorage.getItem("cetis116_ultimo_alumno_id") || "";
-
-            const linkAnverso = document.getElementById("linkAnverso");
-            if (linkAnverso && alumnoId) {
-                linkAnverso.href = `credencial.html?id=${encodeURIComponent(alumnoId)}`;
-            }
-
-            window.pintarQrReverso(alumnoId);
+        async function cargarCredencialVertical() {
+            detectarEntornoImpresion();
 
             try {
-                const encontrado = await buscarDocumentoAlumno(alumnoId);
-                if (encontrado) {
-                    const { id, data } = encontrado;
-                    const claveQr = data.matricula || data.id || id;
-                    if (linkAnverso) {
-                        linkAnverso.href = `credencial.html?id=${encodeURIComponent(id)}`;
-                    }
-                    window.pintarQrReverso(claveQr);
-                    window.pintarFirmaAlumno(data, id);
-                } else {
-                    window.pintarFirmaAlumno({}, alumnoId);
+                const encontrado = await resolverAlumnoInicial();
+
+                if (!encontrado) {
+                    document.getElementById('cardNombre').innerText = 'SIN REGISTRO';
+                    actualizarGuiaImpresion("No se encontró alumno en estudiantes_credenciales. Selecciona uno desde el Padrón.");
+                    return;
                 }
+
+                const { id: alumnoId, data } = encontrado;
+                alumnoActualId = alumnoId;
+                alumnoActualData = data;
+                localStorage.setItem(STORAGE_ULTIMO_ALUMNO_KEY, alumnoId);
+
+                const linkRev = document.getElementById('linkReverso');
+                if (linkRev) {
+                    const matQuery = data.matricula ? `&matricula=${encodeURIComponent(data.matricula)}` : "";
+                    linkRev.href = `reverso.html?id=${encodeURIComponent(alumnoId)}${matQuery}`;
+                }
+
+                pintarTarjetaPrincipal(data, alumnoId);
+                await prepararFormatosImpresion(data, alumnoId);
             } catch (error) {
-                console.error("Error cargando datos en reverso:", error);
-                window.pintarFirmaAlumno({}, alumnoId);
+                console.error("Error al cargar credencial:", error);
+                document.getElementById('cardNombre').innerText = 'ERROR DE CARGA';
+                actualizarGuiaImpresion(`Error al consultar Firestore (${error?.code || error?.message || "red"}).`);
             }
         }
 
-        cargarReverso();
+        cargarCredencialVertical();
     </script>
 </body>
 </html>
