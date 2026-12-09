@@ -419,6 +419,14 @@
                 break-after: auto;
             }
 
+            body.solo-frentes-hoja .hoja-opalina-reverso {
+                display: none !important;
+            }
+
+            body.solo-reversos-hoja .hoja-opalina-frente {
+                display: none !important;
+            }
+
             body.modo-opalina-2caras .cr80-card {
                 filter: contrast(1.18) saturate(1.32) brightness(0.96) !important;
             }
@@ -443,13 +451,13 @@
 
     <!-- Barra de Navegación -->
     <div class="no-print" style="width: 54mm; display: flex; justify-content: space-between; gap: 6px; margin-bottom: 12px;">
-        <a href="index.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+        <a href="./index.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
             ⬅ Padrón
         </a>
         <button id="btnToggleVistaVirtual" type="button" onclick="window.alternarVistaVirtual()" style="font-size: 10px; background: #064e3b; color: #a7f3d0; border: 1px solid rgba(52,211,153,0.45); padding: 6px 8px; border-radius: 8px; font-weight: bold; cursor: pointer;">
             📱 Virtual
         </button>
-        <a id="linkReverso" href="reverso.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+        <a id="linkReverso" href="./reverso.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
             Reverso ➡
         </a>
     </div>
@@ -665,6 +673,15 @@
                 📄 Imprimir Opalina (2 Caras)
             </button>
 
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                <button id="btnSoloFrentesHoja" type="button" onclick="window.imprimirSoloFrentesHoja()" style="width: 100%; font-weight: 800; padding: 8px 6px; border-radius: 9px; background: #1e293b; color: #fde68a; border: 1px solid #d4b26f; cursor: pointer; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.2px;">
+                    1️⃣ Frente Hoja
+                </button>
+                <button id="btnSoloReversosHoja" type="button" onclick="window.imprimirSoloReversosHoja()" style="width: 100%; font-weight: 800; padding: 8px 6px; border-radius: 9px; background: #4a0e1e; color: #fcd34d; border: 1px solid #fbbf24; cursor: pointer; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.2px;">
+                    2️⃣ Voltear y Reverso
+                </button>
+            </div>
+
             <button id="btnBrotherOpalina220" type="button" onclick="window.imprimirBrotherOpalina220Foto()" class="btn-brother-foto" style="width: 100%; font-weight: 900; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.35px; box-shadow: 0 8px 18px rgba(0,0,0,0.45);">
                 🖨️ Brother MFC-T930DW • Opalina 220g Foto Nítido
             </button>
@@ -690,6 +707,31 @@
 
         let alumnoActualData = null;
         let alumnoActualId = "";
+
+        function actualizarEnlaceReverso(alumnoId = "", matricula = "") {
+            const linkRev = document.getElementById("linkReverso");
+            if (!linkRev) return;
+
+            const idLimpio = String(alumnoId || "").trim();
+            const matLimpia = String(matricula || "").trim();
+            const search = new URLSearchParams();
+            if (idLimpio) search.set("id", idLimpio);
+            if (matLimpia) search.set("matricula", matLimpia);
+
+            const destino = `./reverso.html${search.toString() ? `?${search.toString()}` : ""}`;
+            linkRev.href = destino;
+            linkRev.onclick = function (event) {
+                event.preventDefault();
+                try {
+                    if (idLimpio) {
+                        localStorage.setItem(STORAGE_ULTIMO_ALUMNO_KEY, idLimpio);
+                    }
+                } catch (_) {}
+                window.location.href = destino;
+            };
+        }
+
+        actualizarEnlaceReverso("", "");
 
         document.addEventListener("contextmenu", (e) => {
             if (e.target.closest("#areaImpresion")) {
@@ -1047,6 +1089,8 @@
                 "dos-caras": "btnDosCaras",
                 "foto-4r": "btnFoto4R",
                 "opalina-2caras": "btnOpalina2Caras",
+                "solo-frentes": "btnSoloFrentesHoja",
+                "solo-reversos": "btnSoloReversosHoja",
                 "brother-opalina-220": "btnBrotherOpalina220"
             };
             Object.values(mapaBotones).forEach(id => {
@@ -1139,17 +1183,17 @@
                             <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                                 <tr>
                                     <td style="width: 68%; padding-right: 1.2mm; vertical-align: bottom;">
-                                        <div style="height: 23.2mm; background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1.4mm 1.2mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden;">
-                                            <div style="position: relative; width: 100%; min-height: 8.4mm; display: flex; align-items: center; justify-content: center;">
-                                                <div style="position: relative; z-index: 1; font-size: 5.4pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.1; letter-spacing: 0.15px;">
-                                                    LIC. JOSÉ MARCELO OLEA
-                                                </div>
-                                                <img src="firma.png" alt="Firma Director" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -52%); width: 22.5mm; height: 9.2mm; object-fit: contain; z-index: 2; pointer-events: none; mix-blend-mode: multiply;">
+                                        <div style="height: 23.2mm; background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1mm 1.2mm 1.2mm 1.2mm; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; position: relative; overflow: hidden;">
+                                            <div style="width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0;">
+                                                <img src="firma.png" alt="Firma Director" style="max-width: 21.5mm; max-height: 8.2mm; object-fit: contain; display: block; pointer-events: none; mix-blend-mode: multiply;">
                                             </div>
-                                            <div style="position: relative; z-index: 3; width: 92%; border-top: 0.25mm solid #0f172a; padding-top: 0.35mm; font-size: 4.3pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.1;">
+                                            <div style="width: 100%; font-size: 5.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.05; letter-spacing: 0.15px; padding-bottom: 0.45mm;">
+                                                LIC. JOSÉ MARCELO OLEA
+                                            </div>
+                                            <div style="width: 92%; border-top: 0.25mm solid #0f172a; padding-top: 0.35mm; font-size: 4.3pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.1;">
                                                 DIRECTOR DEL PLANTEL
                                             </div>
-                                            <div style="position: relative; z-index: 3; font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.25px; margin-top: 0.4mm; line-height: 1.1;">
+                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.25px; margin-top: 0.35mm; line-height: 1.1;">
                                                 SEP • SEMS • DGETI
                                             </div>
                                         </div>
@@ -1566,6 +1610,40 @@
             window.print();
         };
 
+        window.imprimirSoloFrentesHoja = async function() {
+            if (alumnoActualData && alumnoActualId) {
+                await prepararFormatosImpresion(alumnoActualData, alumnoActualId);
+            }
+            const cant = obtenerCantidadSeleccionada();
+            const { textoMedida, reglaPage } = aplicarParametrosOpalina();
+            localStorage.setItem(STORAGE_MODO_KEY, "solo-frentes");
+            resaltarBotonGuardado("solo-frentes");
+
+            actualizarGuiaImpresion(
+                `Paso 1 (Frentes • ${cant} credencial(es) en ${textoMedida}): imprime esta cara; luego voltea la hoja y pulsa "2️⃣ Voltear y Reverso".`
+            );
+            configurarReglaPagina(`size: ${reglaPage}; margin: 0;`);
+            document.body.className = "modo-opalina-2caras solo-frentes-hoja";
+            window.print();
+        };
+
+        window.imprimirSoloReversosHoja = async function() {
+            if (alumnoActualData && alumnoActualId) {
+                await prepararFormatosImpresion(alumnoActualData, alumnoActualId);
+            }
+            const cant = obtenerCantidadSeleccionada();
+            const { textoMedida, rotRev, dxRev, reglaPage } = aplicarParametrosOpalina();
+            localStorage.setItem(STORAGE_MODO_KEY, "solo-reversos");
+            resaltarBotonGuardado("solo-reversos");
+
+            actualizarGuiaImpresion(
+                `Paso 2 (Reversos • ${cant} credencial(es) en ${textoMedida}, giro ${rotRev}, dx ${dxRev}): coloca la hoja ya volteada en la bandeja.`
+            );
+            configurarReglaPagina(`size: ${reglaPage}; margin: 0;`);
+            document.body.className = "modo-opalina-2caras solo-reversos-hoja";
+            window.print();
+        };
+
         window.imprimirBrotherOpalina220Foto = async function() {
             if (alumnoActualData && alumnoActualId) {
                 await prepararFormatosImpresion(alumnoActualData, alumnoActualId);
@@ -1648,11 +1726,7 @@
                 alumnoActualData = data;
                 localStorage.setItem(STORAGE_ULTIMO_ALUMNO_KEY, alumnoId);
 
-                const linkRev = document.getElementById('linkReverso');
-                if (linkRev) {
-                    const matQuery = data.matricula ? `&matricula=${encodeURIComponent(data.matricula)}` : "";
-                    linkRev.href = `reverso.html?id=${encodeURIComponent(alumnoId)}${matQuery}`;
-                }
+                actualizarEnlaceReverso(alumnoId, data.matricula);
 
                 pintarTarjetaPrincipal(data, alumnoId);
                 await prepararFormatosImpresion(data, alumnoId);
