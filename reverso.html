@@ -160,8 +160,8 @@
                         <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                             <tr>
                                 <td style="width: 68%; vertical-align: bottom; text-align: center; padding-right: 1.5mm; border-right: 0.25mm dashed #cbd5e1;">
-                                    <div style="height: 11.2mm; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                                        <img id="imgFirmaAlumno" src="" alt="Firma Alumno" style="max-height: 10.6mm; max-width: 100%; object-fit: contain; display: none;">
+                                    <div id="contenedorFirmaAlumno" style="height: 11.2mm; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                        <img id="imgFirmaAlumno" src="" alt="Firma Alumno" style="max-height: 10.6mm; max-width: 100%; object-fit: contain; display: none; opacity: 1;">
                                     </div>
                                     <div style="border-top: 0.3mm solid #0f172a; padding-top: 0.35mm; font-size: 4.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px;">
                                         FIRMA DEL ALUMNO
@@ -280,6 +280,64 @@
             qrEl.appendChild(imgFallback);
         };
 
+        window.normalizarFirmaSrc = function (valor) {
+            const limpio = String(valor || "").trim();
+            if (!limpio) return "";
+            if (
+                limpio.startsWith("data:image/") ||
+                limpio.startsWith("http://") ||
+                limpio.startsWith("https://") ||
+                limpio.startsWith("blob:")
+            ) {
+                return limpio;
+            }
+            return `data:image/png;base64,${limpio}`;
+        };
+
+        window.extraerFirmaAlumno = function (data) {
+            if (!data || typeof data !== "object") return "";
+            const candidatos = [
+                data.firmaBase64,
+                data.firmaAlumno,
+                data.firma_alumno,
+                data.firmaEstudiante,
+                data.firma_estudiante,
+                data.firmaDigital,
+                data.firma,
+                data.rubrica,
+                data.datos?.firmaBase64,
+                data.datos?.firmaAlumno,
+                data.datos?.firma
+            ];
+            for (const item of candidatos) {
+                if (typeof item === "string" && item.trim()) {
+                    return window.normalizarFirmaSrc(item);
+                }
+            }
+            return "";
+        };
+
+        window.pintarFirmaAlumno = function (data) {
+            const imgFirma = document.getElementById("imgFirmaAlumno");
+            if (!imgFirma) return;
+
+            const srcResuelto = window.extraerFirmaAlumno(data);
+            if (!srcResuelto) {
+                imgFirma.removeAttribute("src");
+                imgFirma.style.display = "none";
+                return;
+            }
+
+            imgFirma.onerror = function () {
+                imgFirma.style.display = "none";
+            };
+            imgFirma.onload = function () {
+                imgFirma.style.display = "block";
+            };
+            imgFirma.src = srcResuelto;
+            imgFirma.style.display = "block";
+        };
+
         document.addEventListener("DOMContentLoaded", () => {
             const params = new URLSearchParams(window.location.search);
             const idInicial = params.get("id") || params.get("matricula") || "";
@@ -294,11 +352,36 @@
     </script>
 
     <script type="module">
-        import { db, doc, getDoc } from "./firebase-config.js";
+        import { db, doc, getDoc, collection, query, where, limit, getDocs } from "./firebase-config.js";
+
+        async function buscarDocumentoAlumno(identificador) {
+            const limpio = String(identificador || "").trim();
+            if (!limpio) return null;
+
+            const snapById = await getDoc(doc(db, "estudiantes_credenciales", limpio));
+            if (snapById.exists()) {
+                return { id: snapById.id, data: snapById.data() || {} };
+            }
+
+            const qMat = query(
+                collection(db, "estudiantes_credenciales"),
+                where("matricula", "==", limpio),
+                limit(1)
+            );
+            const snapMat = await getDocs(qMat);
+            if (!snapMat.empty) {
+                const d = snapMat.docs[0];
+                return { id: d.id, data: d.data() || {} };
+            }
+
+            return null;
+        }
 
         async function cargarReverso() {
             const params = new URLSearchParams(window.location.search);
-            const alumnoId = (params.get("id") || params.get("matricula") || "").trim();
+            const paramId = (params.get("id") || "").trim();
+            const paramMat = (params.get("matricula") || "").trim();
+            const alumnoId = paramId || paramMat || localStorage.getItem("cetis116_ultimo_alumno_id") || "";
 
             if (!alumnoId) {
                 window.pintarQrReverso("");
@@ -313,18 +396,12 @@
             window.pintarQrReverso(alumnoId);
 
             try {
-                const docSnap = await getDoc(doc(db, "estudiantes_credenciales", alumnoId));
-                if (docSnap.exists()) {
-                    const data = docSnap.data() || {};
-                    const claveQr = data.matricula || data.id || alumnoId;
+                const encontrado = await buscarDocumentoAlumno(alumnoId);
+                if (encontrado) {
+                    const { id, data } = encontrado;
+                    const claveQr = data.matricula || data.id || id;
                     window.pintarQrReverso(claveQr);
-
-                    const firmaSrc = data.firmaBase64 || data.firmaAlumno || data.firma || "";
-                    const imgFirma = document.getElementById("imgFirmaAlumno");
-                    if (imgFirma && firmaSrc) {
-                        imgFirma.src = firmaSrc;
-                        imgFirma.style.display = "block";
-                    }
+                    window.pintarFirmaAlumno(data);
                 }
             } catch (error) {
                 console.error("Error cargando datos en reverso:", error);
