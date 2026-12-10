@@ -7,11 +7,80 @@
     
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body {
-            background-color: #070b14;
-            color: #0f172a;
-            font-family: Arial, Helvetica, sans-serif;
+        :root {
+            --bg-canvas: #0b0e14;
+            --bg-panel: #121722;
+            --bg-card: #161c28;
+            --bg-btn-sec: #1b2230;
+            --border-subtle: rgba(148, 163, 184, 0.16);
         }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 86% 4%, rgba(153, 27, 27, 0.18), transparent 40%),
+                radial-gradient(circle at 12% 18%, rgba(217, 119, 6, 0.09), transparent 36%),
+                var(--bg-canvas);
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .panel-dark {
+            background: rgba(18, 23, 34, 0.94);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+        }
+
+        .header-dark {
+            background: linear-gradient(135deg, rgba(30, 38, 54, 0.96), rgba(18, 23, 34, 0.97));
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+        }
+
+        .btn-hero-emerald {
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.24), rgba(6, 95, 70, 0.34));
+            border: 1.5px solid rgba(16, 185, 129, 0.75);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 16px rgba(16, 185, 129, 0.14);
+            transition: transform 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+        }
+        .btn-hero-emerald:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.07);
+        }
+
+        .btn-hero-amber {
+            background: linear-gradient(180deg, rgba(217, 119, 6, 0.24), rgba(146, 64, 14, 0.34));
+            border: 1.5px solid rgba(245, 158, 11, 0.78);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 16px rgba(245, 158, 11, 0.14);
+            transition: transform 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+        }
+        .btn-hero-amber:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.07);
+        }
+
+        .btn-sec-dark {
+            background: var(--bg-btn-sec);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            transition: background 0.14s ease, border-color 0.14s ease;
+        }
+        .btn-sec-dark:hover {
+            background: #232c3e;
+            border-color: rgba(148, 163, 184, 0.42);
+        }
+
+        .btn-exit-dark {
+            background: linear-gradient(180deg, rgba(153, 27, 27, 0.38), rgba(127, 29, 29, 0.45));
+            border: 1px solid rgba(248, 113, 113, 0.42);
+            transition: filter 0.14s ease;
+        }
+        .btn-exit-dark:hover {
+            filter: brightness(1.1);
+        }
+
         .btn-gold {
             background: linear-gradient(135deg, #d4b26f 0%, #c59b4d 100%);
             color: #1a1205;
@@ -19,9 +88,11 @@
         .btn-gold:hover {
             background: linear-gradient(135deg, #e0c283 0%, #d1a95b 100%);
         }
+
         .app-card-shadow {
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
         }
+
         @keyframes modalPop {
             0% { transform: scale(0.85); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
@@ -29,9 +100,31 @@
         .modal-anim {
             animation: modalPop 0.25s ease-out;
         }
+
+        .metric-card-ui {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+        }
+        .metric-card-ui:hover {
+            transform: translateY(-1px);
+            border-color: rgba(245, 158, 11, 0.55);
+        }
         .stat-card-active {
-            border-color: #f59e0b !important;
-            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+            border-color: #10b981 !important;
+            box-shadow: 0 0 0 1.5px rgba(16, 185, 129, 0.35), 0 8px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .mini-ring {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            border: 3px solid #10b981;
+            border-right-color: rgba(16, 185, 129, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
         }
 
         /* Semáforo por semestre */
@@ -99,8 +192,12 @@
 
         window.addEventListener("DOMContentLoaded", () => {
             const display = document.getElementById("userEmailDisplay");
+            const rolBadge = document.getElementById("userRolBadge");
             if (display && sesionActiva) {
-                display.innerText = `Sesión: ${sesionActiva} • Rol: ${rolActivo.toUpperCase()}`;
+                display.innerText = sesionActiva;
+            }
+            if (rolBadge) {
+                rolBadge.innerText = rolActivo.toUpperCase();
             }
             const btnAdmin = document.getElementById("btnAdminNav");
             if (btnAdmin && !tienePermisoAdmin) {
@@ -115,112 +212,193 @@
 </head>
 <body class="min-h-screen flex flex-col items-center p-3 md:p-6">
 
-    <!-- ENCABEZADO INSTITUCIONAL -->
-    <header class="w-full max-w-6xl bg-[#4a0e1e] text-white border-b-4 border-[#c59b4d] rounded-2xl app-card-shadow p-4 mb-4 flex flex-col items-center text-center gap-3">
-        <div class="w-12 h-12 bg-white rounded-xl p-1 flex items-center justify-center shadow border border-amber-400">
+    <!-- ENCABEZADO COMPACTO CON IDENTIDAD Y SESIÓN -->
+    <header class="w-full max-w-6xl header-dark rounded-2xl p-3.5 md:p-4 mb-3 flex items-center gap-3.5">
+        <div class="w-13 h-13 md:w-14 md:h-14 rounded-full bg-white p-1 flex items-center justify-center shadow border-2 border-amber-400/75 shrink-0">
             <img src="logo116.png" alt="CETis 116" class="w-full h-full object-contain">
         </div>
-        <div>
-            <p class="text-[9px] font-extrabold tracking-widest text-amber-300 uppercase">CETis 116 - Antonia Nava de Catalán</p>
-            <h1 class="text-base md:text-lg font-black tracking-wider uppercase text-white mt-0.5">Gestión de Credenciales</h1>
-            <p id="userEmailDisplay" class="text-[10px] text-amber-200/90 font-mono tracking-wide mt-0.5">Sesión Activa</p>
-        </div>
-        <div class="flex items-center justify-center gap-2 pt-2 border-t border-amber-500/30 w-full flex-wrap">
-            <a href="padron-redis.html" class="bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-400/50 px-4 py-1.5 rounded-xl text-[10px] font-black uppercase transition shadow cursor-pointer flex items-center gap-1.5">
-                <span>🗂️</span> Padrón REDI
-            </a>
-            <a href="registro_personal.html" class="bg-amber-500 hover:bg-amber-400 text-[#1a1205] px-4 py-1.5 rounded-xl text-[10px] font-black uppercase transition shadow cursor-pointer flex items-center gap-1.5">
-                <span>👔</span> Credencial Docente
-            </a>
-            <a href="personal.html" class="bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-4 py-1.5 rounded-xl text-[10px] font-extrabold uppercase transition shadow cursor-pointer flex items-center gap-1.5">
-                <span>📋</span> Padrón Docente
-            </a>
-            <a id="btnAdminNav" href="admin_cuentas.html" class="bg-amber-500 hover:bg-amber-400 text-[#1a1205] px-4 py-1.5 rounded-xl text-[10px] font-black uppercase transition shadow cursor-pointer flex items-center gap-1.5">
-                <span>⚙️</span> Admin
-            </a>
-            <button type="button" onclick="window.cargarPadron(true)" class="bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-4 py-1.5 rounded-xl text-[10px] font-extrabold uppercase transition shadow cursor-pointer flex items-center gap-1.5">
-                <span>🔄</span> Sincronizar
-            </button>
-            <button type="button" onclick="window.recargarForzado()" title="Limpiar caché local y recargar versión más reciente" class="bg-indigo-950/90 hover:bg-indigo-900 text-amber-200 border border-amber-500/40 px-3.5 py-1.5 rounded-xl text-[10px] font-extrabold uppercase transition shadow cursor-pointer flex items-center gap-1.5">
-                <span>⚡</span> Recargar Versión
-            </button>
-            <button type="button" onclick="cerrarSesionDirecto()" class="bg-rose-950/80 hover:bg-rose-900 text-amber-300 border border-amber-500/40 px-4 py-1.5 rounded-xl text-[10px] font-extrabold uppercase transition shadow cursor-pointer flex items-center gap-1.5">
-                <span>🚪</span> Salir
-            </button>
+        <div class="min-w-0 flex-1">
+            <p class="text-[10px] md:text-[11px] font-bold tracking-wide text-slate-300 truncate">
+                CETis No. 116 • Antonia Nava de Catalán
+            </p>
+            <h1 class="text-[15px] md:text-xl font-black tracking-tight uppercase text-white leading-tight mt-0.5">
+                Gestión de Credenciales
+            </h1>
+            <div class="text-[10.5px] text-slate-400 mt-1 flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center gap-1 truncate max-w-full">
+                    <span class="text-amber-400">👤</span>
+                    <span id="userEmailDisplay" class="font-mono text-slate-300 truncate">Sesión Activa</span>
+                </span>
+                <span class="text-slate-600">•</span>
+                <span id="userRolBadge" class="bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[9.5px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
+                    ADMIN
+                </span>
+            </div>
         </div>
     </header>
 
-    <!-- PANEL DE ESTADÍSTICAS INTERACTIVO -->
-    <div class="w-full max-w-6xl grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
-        <button type="button" onclick="window.filtrarPorTarjeta('TODOS')" id="card-TODOS" class="stat-card-active text-left bg-slate-900 border border-amber-500/30 hover:border-amber-400 rounded-2xl p-3.5 text-white flex items-center justify-between shadow-lg transition cursor-pointer">
-            <div>
-                <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Padrón Activo</p>
-                <p id="statTotal" class="text-lg font-black text-amber-300 font-mono mt-0.5">0</p>
+    <!-- TIRA RÁPIDA DE RESUMEN -->
+    <div class="w-full max-w-6xl panel-dark rounded-xl px-3.5 py-2 mb-3 flex items-center justify-between gap-2 flex-wrap text-[11px] font-bold">
+        <span class="text-emerald-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+            Padrón Activo: <strong id="stripTotal" class="font-mono text-white">0</strong>
+        </span>
+        <span class="text-slate-700 hidden sm:inline">|</span>
+        <span class="text-amber-400 flex items-center gap-1.5">
+            <span>⚡</span>
+            Pendientes PVC: <strong id="stripPendiente" class="font-mono text-white">0</strong>
+        </span>
+        <span class="text-slate-700 hidden sm:inline">|</span>
+        <span class="text-emerald-300 flex items-center gap-1.5">
+            <span>✔</span>
+            Entregadas: <strong id="stripEntregadas" class="font-mono text-white">0</strong>
+        </span>
+    </div>
+
+    <!-- PANEL ACCIONES DEL SISTEMA -->
+    <section class="w-full max-w-6xl panel-dark rounded-2xl p-3.5 md:p-4 mb-3">
+        <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-300 mb-3">
+            <span class="text-amber-400">⚡</span>
+            <span>Acciones del Sistema</span>
+        </div>
+
+        <!-- 2 ACCIONES PRINCIPALES DESTACADAS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5">
+            <a href="padron-redis.html" class="btn-hero-emerald rounded-2xl p-3.5 text-center text-white flex flex-col items-center justify-center cursor-pointer no-underline">
+                <span class="text-xl mb-1">📁</span>
+                <span class="text-sm font-black tracking-tight">Padrón REDI</span>
+                <span class="text-[10.5px] text-emerald-200/90 mt-0.5">Consultar &amp; Validar Alumnos</span>
+            </a>
+
+            <a href="registro_personal.html" class="btn-hero-amber rounded-2xl p-3.5 text-center text-white flex flex-col items-center justify-center cursor-pointer no-underline">
+                <span class="text-xl mb-1">🪪</span>
+                <span class="text-sm font-black tracking-tight">Credencial Docente</span>
+                <span class="text-[10.5px] text-amber-200/90 mt-0.5">Generar Docentes</span>
+            </a>
+        </div>
+
+        <!-- BOTONES SECUNDARIOS -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <a href="personal.html" class="btn-sec-dark rounded-xl py-2.5 px-3 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer no-underline">
+                <span>📋</span>
+                <span>Padrón Docente</span>
+            </a>
+            <a id="btnAdminNav" href="admin_cuentas.html" class="btn-sec-dark rounded-xl py-2.5 px-3 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer no-underline">
+                <span>⚙️</span>
+                <span>Config Admin</span>
+            </a>
+            <button type="button" onclick="window.cargarPadron(true)" class="btn-sec-dark rounded-xl py-2.5 px-3 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>🔄</span>
+                <span>Sincronizar Datos</span>
+            </button>
+            <button type="button" onclick="window.recargarForzado()" title="Limpiar caché local y recargar versión más reciente" class="btn-sec-dark rounded-xl py-2.5 px-3 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                <span class="text-amber-400">⚡</span>
+                <span>Recargar Versión</span>
+            </button>
+        </div>
+
+        <button type="button" onclick="cerrarSesionDirecto()" class="btn-exit-dark w-full mt-2 rounded-xl py-2.5 px-3 text-rose-200 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🚪</span>
+            <span>Cerrar Sesión / Salir</span>
+        </button>
+    </section>
+
+    <!-- PANEL DE ESTADÍSTICAS INTERACTIVO (2x3 EN MÓVIL / 6 COLUMNAS EN DESKTOP) -->
+    <div class="w-full max-w-6xl grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-3">
+        <button type="button" onclick="window.filtrarPorTarjeta('TODOS')" id="card-TODOS" class="stat-card-active metric-card-ui text-left rounded-2xl p-3.5 text-white flex flex-col justify-between cursor-pointer">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <p class="text-[10px] uppercase font-extrabold text-slate-400 tracking-wider">Padrón Activo</p>
+                    <p id="statTotal" class="text-2xl font-black text-emerald-400 font-mono mt-1">0</p>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center shrink-0">
+                    <div class="mini-ring text-emerald-300">👥</div>
+                </div>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-base">👥</div>
+            <p class="text-[10.5px] text-slate-400 mt-2">Alumnos en sistema</p>
         </button>
 
-        <button type="button" onclick="window.filtrarPorTarjeta('Pendiente')" id="card-Pendiente" class="text-left bg-slate-900 border border-amber-500/30 hover:border-amber-400 rounded-2xl p-3.5 text-white flex items-center justify-between shadow-lg transition cursor-pointer">
-            <div>
-                <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Pendientes PVC</p>
-                <p id="statPendiente" class="text-lg font-black text-amber-400 font-mono mt-0.5">0</p>
+        <button type="button" onclick="window.filtrarPorTarjeta('Pendiente')" id="card-Pendiente" class="metric-card-ui text-left rounded-2xl p-3.5 text-white flex flex-col justify-between cursor-pointer">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <p class="text-[10px] uppercase font-extrabold text-slate-400 tracking-wider">Pendientes PVC</p>
+                    <div class="flex items-center gap-1.5 mt-1">
+                        <p id="statPendiente" class="text-2xl font-black text-amber-400 font-mono">0</p>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+                    </div>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-amber-400 text-base shrink-0">🖨️</div>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-base">🖨️</div>
+            <p class="text-[10.5px] text-slate-400 mt-2">Por imprimir</p>
         </button>
 
-        <button type="button" onclick="window.filtrarPorTarjeta('Lista para entrega')" id="card-Lista para entrega" class="text-left bg-slate-900 border border-amber-500/30 hover:border-amber-400 rounded-2xl p-3.5 text-white flex items-center justify-between shadow-lg transition cursor-pointer">
-            <div>
-                <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Listas Entrega</p>
-                <p id="statListas" class="text-lg font-black text-sky-400 font-mono mt-0.5">0</p>
+        <button type="button" onclick="window.filtrarPorTarjeta('Lista para entrega')" id="card-Lista para entrega" class="metric-card-ui text-left rounded-2xl p-3.5 text-white flex flex-col justify-between cursor-pointer">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <p class="text-[10px] uppercase font-extrabold text-slate-400 tracking-wider">Listas Entrega</p>
+                    <p id="statListas" class="text-2xl font-black text-sky-400 font-mono mt-1">0</p>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-sky-400 text-base shrink-0">🪪</div>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 text-base">🪪</div>
+            <div class="w-full h-1 rounded-full bg-slate-800 overflow-hidden mt-2.5">
+                <span class="block h-full w-2/5 bg-slate-500 rounded-full"></span>
+            </div>
         </button>
 
-        <button type="button" onclick="window.filtrarPorTarjeta('Entregada')" id="card-Entregada" class="text-left bg-slate-900 border border-amber-500/30 hover:border-amber-400 rounded-2xl p-3.5 text-white flex items-center justify-between shadow-lg transition cursor-pointer">
-            <div>
-                <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Entregadas</p>
-                <p id="statEntregadas" class="text-lg font-black text-emerald-400 font-mono mt-0.5">0</p>
+        <button type="button" onclick="window.filtrarPorTarjeta('Entregada')" id="card-Entregada" class="metric-card-ui text-left rounded-2xl p-3.5 text-white flex flex-col justify-between cursor-pointer">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <p class="text-[10px] uppercase font-extrabold text-slate-400 tracking-wider">Entregadas</p>
+                    <p id="statEntregadas" class="text-2xl font-black text-emerald-400 font-mono mt-1">0</p>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400 text-base shrink-0">✅</div>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-base">✅</div>
+            <p class="text-[10.5px] text-slate-400 mt-2">Completadas</p>
         </button>
 
-        <button type="button" onclick="window.filtrarPorTarjeta('REPOSICION')" id="card-REPOSICION" class="text-left bg-slate-900 border border-amber-500/30 hover:border-amber-400 rounded-2xl p-3.5 text-white flex items-center justify-between shadow-lg transition cursor-pointer">
-            <div>
-                <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Reposiciones</p>
-                <p id="statReposiciones" class="text-lg font-black text-orange-400 font-mono mt-0.5">0</p>
+        <button type="button" onclick="window.filtrarPorTarjeta('REPOSICION')" id="card-REPOSICION" class="metric-card-ui text-left rounded-2xl p-3.5 text-white flex flex-col justify-between cursor-pointer">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <p class="text-[10px] uppercase font-extrabold text-slate-400 tracking-wider">Reposiciones</p>
+                    <p id="statReposiciones" class="text-2xl font-black text-amber-400 font-mono mt-1">0</p>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400 text-base shrink-0">🔁</div>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-orange-400 text-base">🔁</div>
+            <p class="text-[10.5px] text-slate-400 mt-2">Duplicados/Extravíos</p>
         </button>
 
-        <button type="button" onclick="window.filtrarPorTarjeta('DUPLICADOS')" id="card-DUPLICADOS" title="Ver matrículas duplicadas" class="text-left bg-slate-900 border border-amber-500/30 hover:border-rose-400 rounded-2xl p-3.5 text-white flex items-center justify-between shadow-lg transition cursor-pointer">
-            <div>
-                <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Duplicados</p>
-                <p id="statDuplicados" class="text-lg font-black text-rose-400 font-mono mt-0.5">0</p>
+        <button type="button" onclick="window.filtrarPorTarjeta('DUPLICADOS')" id="card-DUPLICADOS" title="Ver matrículas duplicadas" class="metric-card-ui text-left rounded-2xl p-3.5 text-white flex flex-col justify-between cursor-pointer">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <p class="text-[10px] uppercase font-extrabold text-slate-400 tracking-wider">Duplicados</p>
+                    <p id="statDuplicados" class="text-2xl font-black text-rose-400 font-mono mt-1">0</p>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/35 flex items-center justify-center text-amber-400 text-base shrink-0">⚠️</div>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 text-base">⚠️</div>
+            <p class="text-[10.5px] text-slate-400 mt-2">Casos detectados</p>
         </button>
     </div>
 
     <!-- BANDEJA DE SOLICITUDES ENTRANTES DE ALUMNOS -->
-    <section id="panelSolicitudesAlumnos" class="w-full max-w-6xl bg-slate-900 border-2 border-amber-500/45 rounded-2xl app-card-shadow p-4 mb-4 text-white">
+    <section id="panelSolicitudesAlumnos" class="w-full max-w-6xl panel-dark rounded-2xl p-4 mb-4 text-white">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
             <div>
-                <h2 class="text-sm font-black uppercase text-amber-300 tracking-wider flex items-center gap-2">
-                    <span>📥</span> Solicitudes de Alumnos por Validar (<span id="contadorSolicitudes" class="font-mono">0</span>)
+                <h2 class="text-xs md:text-sm font-black uppercase text-slate-100 tracking-wider flex items-center gap-2">
+                    <span class="text-amber-400">🪪</span> Solicitudes de Alumnos por Credenciales (<span id="contadorSolicitudes" class="font-mono text-amber-300">0</span>)
                 </h2>
                 <p class="text-[11px] text-slate-400 mt-0.5">
-                    El sistema comprueba en <strong>Padrón REDI</strong> (<span id="contadorRediInfo" class="font-mono text-emerald-400">0</span> registros) que el alumno esté inscrito y vigente antes de cargar su credencial.
+                    Comprobación automática en <strong>Padrón REDI</strong> (<span id="contadorRediInfo" class="font-mono text-emerald-400">0</span> registros) antes de cargar a la plataforma.
                 </p>
             </div>
-            <button type="button" onclick="window.cargarSolicitudesPendientes(true)" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase transition cursor-pointer self-start sm:self-auto">
+            <button type="button" onclick="window.cargarSolicitudesPendientes(true)" class="btn-sec-dark text-amber-300 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase cursor-pointer self-start sm:self-auto">
                 🔄 Actualizar Solicitudes
             </button>
         </div>
 
         <!-- VALIDACIÓN DIRECTA DE MATRÍCULA CONTRA PADRÓN REDI -->
-        <div class="mb-3 bg-slate-800/80 border border-slate-700 rounded-xl p-2.5 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-            <input id="inpValidarRediPanel" type="text" maxlength="18" placeholder="Verificar matrícula en Padrón REDI..." class="flex-1 bg-slate-900 border border-slate-600 focus:border-amber-400 rounded-lg px-3 py-1.5 text-xs font-mono text-white uppercase outline-none">
-            <button id="btnValidarRediPanel" type="button" class="bg-amber-500 hover:bg-amber-400 text-[#1a1205] font-black text-[10px] px-3.5 py-2 rounded-lg uppercase tracking-wider cursor-pointer transition">
+        <div class="mb-3 bg-[#161c28] border border-slate-800 rounded-xl p-2.5 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+            <input id="inpValidarRediPanel" type="text" maxlength="18" placeholder="Verificar matrícula en Padrón REDI..." class="flex-1 bg-[#0b0e14] border border-slate-700 focus:border-amber-400 rounded-lg px-3 py-1.5 text-xs font-mono text-white uppercase outline-none">
+            <button id="btnValidarRediPanel" type="button" class="btn-gold font-black text-[10px] px-3.5 py-2 rounded-lg uppercase tracking-wider cursor-pointer transition">
                 🔍 Validar Matrícula
             </button>
         </div>
@@ -232,35 +410,37 @@
     </section>
 
     <!-- PANEL DE ACCIONES Y EXPORTACIÓN -->
-    <div class="w-full max-w-6xl bg-white rounded-2xl app-card-shadow p-4 mb-4 border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-3">
+    <div class="w-full max-w-6xl panel-dark rounded-2xl p-4 mb-4 flex flex-col md:flex-row justify-between items-center gap-3 text-white">
         <div class="text-center md:text-left">
-            <h2 class="text-sm font-black text-slate-900 uppercase tracking-tight">Directorio de Estudiantes • C.C.T. 12DCT0007F</h2>
-            <p class="text-[11px] text-slate-500">Semáforo: <span class="font-bold text-slate-600">Gris (1°-2°)</span> • <span class="font-bold text-blue-600">Azul (3°-4°)</span> • <span class="font-bold text-[#4a0e1e]">Guinda (5°-6°)</span> • Atajo: <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-[10px] font-mono">/</kbd> o <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-[10px] font-mono">Ctrl+K</kbd></p>
+            <h2 class="text-sm font-black text-white uppercase tracking-tight">Directorio de Estudiantes • C.C.T. 12DCT0007F</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">
+                Semáforo: <span class="font-bold text-slate-300">Gris (1°-2°)</span> • <span class="font-bold text-sky-400">Azul (3°-4°)</span> • <span class="font-bold text-rose-400">Guinda (5°-6°)</span> • Atajo: <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] font-mono text-amber-300">/</kbd> o <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] font-mono text-amber-300">Ctrl+K</kbd>
+            </p>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto flex-wrap justify-center">
-            <button type="button" onclick="window.importarDesdePadronRedi()" class="bg-sky-700 hover:bg-sky-800 text-white font-extrabold px-3.5 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+            <button type="button" onclick="window.importarDesdePadronRedi()" class="bg-sky-700 hover:bg-sky-600 text-white font-extrabold px-3.5 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
                 <span>📥</span> Importar de REDI
             </button>
-            <button type="button" onclick="window.exportarCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold px-3.5 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+            <button type="button" onclick="window.exportarCSV()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold px-3.5 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
                 <span>📊</span> Exportar Excel
             </button>
-            <button id="btnBorrarTodosPadron" type="button" onclick="window.eliminarTodosRegistros()" class="bg-rose-700 hover:bg-rose-800 text-white font-extrabold px-3.5 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+            <button id="btnBorrarTodosPadron" type="button" onclick="window.eliminarTodosRegistros()" class="bg-rose-700 hover:bg-rose-600 text-white font-extrabold px-3.5 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
                 <span>🗑️</span> Borrar Todos
             </button>
-            <a id="btnNuevoRegistro" href="registro.html" class="btn-gold font-extrabold px-4 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
+            <a id="btnNuevoRegistro" href="registro.html" class="btn-gold font-extrabold px-4 py-2 rounded-xl shadow transition duration-200 text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer no-underline">
                 <span>➕</span> Nuevo Registro
             </a>
         </div>
     </div>
 
     <!-- BARRA DE BÚSQUEDA, FILTROS Y ORDENAMIENTO -->
-    <div class="w-full max-w-6xl bg-white rounded-2xl app-card-shadow p-4 mb-4 border border-slate-200">
+    <div class="w-full max-w-6xl panel-dark rounded-2xl p-4 mb-4">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
             <div class="md:col-span-3 relative">
-                <input type="text" id="inputBusqueda" oninput="window.aplicarFiltros()" placeholder="Buscar nombre, matrícula o carrera (/ o Ctrl+K)..." class="w-full bg-slate-50 border border-slate-300 focus:border-[#4a0e1e] focus:ring-1 focus:ring-[#4a0e1e] rounded-xl px-3 py-2 text-xs text-slate-800 outline-none">
+                <input type="text" id="inputBusqueda" oninput="window.aplicarFiltros()" placeholder="Buscar nombre, matrícula o carrera (/ o Ctrl+K)..." class="w-full bg-[#0b0e14] border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none">
             </div>
             <div class="md:col-span-2">
-                <select id="filtroSemestre" onchange="window.aplicarFiltros()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none">
+                <select id="filtroSemestre" onchange="window.aplicarFiltros()" class="w-full bg-[#161c28] border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 outline-none">
                     <option value="">Todos los Sem.</option>
                     <option value="1">1° Semestre</option>
                     <option value="2">2° Semestre</option>
@@ -271,12 +451,12 @@
                 </select>
             </div>
             <div class="md:col-span-2">
-                <select id="filtroEspecialidad" onchange="window.aplicarFiltros()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none">
+                <select id="filtroEspecialidad" onchange="window.aplicarFiltros()" class="w-full bg-[#161c28] border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 outline-none">
                     <option value="">Especialidad (Todas)</option>
                 </select>
             </div>
             <div class="md:col-span-1">
-                <select id="filtroVigencia" onchange="window.aplicarFiltros()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-xs font-bold text-slate-700 outline-none">
+                <select id="filtroVigencia" onchange="window.aplicarFiltros()" class="w-full bg-[#161c28] border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 outline-none">
                     <option value="">Vigencia</option>
                     <option value="Vigente">Vigente</option>
                     <option value="Reposición emitida">Reposición</option>
@@ -284,7 +464,7 @@
                 </select>
             </div>
             <div class="md:col-span-2">
-                <select id="filtroEstatus" onchange="window.aplicarFiltros()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none">
+                <select id="filtroEstatus" onchange="window.aplicarFiltros()" class="w-full bg-[#161c28] border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 outline-none">
                     <option value="">Estatus / Limpieza</option>
                     <option value="Pendiente">Pendiente</option>
                     <option value="En impresión PVC">En impresión PVC</option>
@@ -299,23 +479,23 @@
                 </select>
             </div>
             <div class="md:col-span-2 flex gap-1.5">
-                <select id="ordenTabla" onchange="window.aplicarFiltros()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none">
+                <select id="ordenTabla" onchange="window.aplicarFiltros()" class="w-full bg-[#161c28] border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 outline-none">
                     <option value="nombre_asc">A → Z (Nombre)</option>
                     <option value="nombre_desc">Z → A (Nombre)</option>
                     <option value="semestre_asc">Semestre ↑</option>
                     <option value="matricula_asc">Matrícula ↑</option>
                 </select>
-                <button type="button" onclick="window.limpiarFiltros()" title="Limpiar filtros" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 rounded-xl text-xs font-black cursor-pointer">✖</button>
+                <button type="button" onclick="window.limpiarFiltros()" title="Limpiar filtros" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 rounded-xl text-xs font-black cursor-pointer">✖</button>
             </div>
         </div>
 
         <!-- BARRA DE ACCIONES EN LOTE + BORRADO MÚLTIPLE -->
-        <div id="barraLote" style="display: none;" class="mt-3 pt-3 border-t border-slate-200 flex flex-col lg:flex-row items-center justify-between gap-2 bg-amber-50 border border-amber-300 rounded-xl p-2.5">
+        <div id="barraLote" style="display: none;" class="mt-3 pt-3 border-t border-slate-800 flex flex-col lg:flex-row items-center justify-between gap-2 bg-amber-500/10 border border-amber-400/40 rounded-xl p-2.5">
             <div class="flex items-center gap-2 flex-wrap justify-center lg:justify-start">
-                <p class="text-xs font-black text-[#4a0e1e]">
+                <p class="text-xs font-black text-amber-300">
                     <span id="contadorSeleccionados">0</span> alumno(s) seleccionado(s)
                 </p>
-                <button type="button" onclick="window.seleccionarTodosVisibles()" class="bg-white hover:bg-amber-100 text-slate-800 border border-amber-400 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase cursor-pointer">
+                <button type="button" onclick="window.seleccionarTodosVisibles()" class="bg-slate-900 hover:bg-slate-800 text-amber-200 border border-amber-400/40 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase cursor-pointer">
                     Seleccionar todos (<span id="totalVisiblesSel">0</span>)
                 </button>
             </div>
@@ -326,29 +506,29 @@
                 <button type="button" onclick="window.imprimirLoteSeleccionadosDosCaras()" class="bg-[#4a0e1e] hover:bg-rose-900 text-amber-300 border border-amber-400/50 px-3 py-1.5 rounded-lg text-[11px] font-black uppercase cursor-pointer flex items-center gap-1">
                     <span>📄</span> Imprimir 6 (2 Caras)
                 </button>
-                <select id="estatusLoteSelect" class="bg-white border border-amber-400 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-800 outline-none">
+                <select id="estatusLoteSelect" class="bg-slate-900 border border-amber-400/50 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-white outline-none">
                     <option value="Pendiente">Marcar como: Pendiente</option>
                     <option value="En impresión PVC">Marcar como: En impresión PVC</option>
                     <option value="Lista para entrega">Marcar como: Lista para entrega</option>
                     <option value="Entregada">Marcar como: Entregada</option>
                 </select>
-                <button type="button" onclick="window.aplicarEstatusLote()" class="bg-[#4a0e1e] hover:bg-rose-900 text-amber-300 px-3 py-1.5 rounded-lg text-[11px] font-black uppercase cursor-pointer">Aplicar Lote</button>
+                <button type="button" onclick="window.aplicarEstatusLote()" class="btn-gold px-3 py-1.5 rounded-lg text-[11px] font-black uppercase cursor-pointer">Aplicar Lote</button>
                 <button id="btnBorrarSeleccionados" type="button" onclick="window.eliminarSeleccionados()" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-[11px] font-black uppercase cursor-pointer flex items-center gap-1">
                     <span>🗑️</span> Borrar Seleccionados
                 </button>
-                <button type="button" onclick="window.deseleccionarTodos()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase cursor-pointer">Cancelar</button>
+                <button type="button" onclick="window.deseleccionarTodos()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase cursor-pointer">Cancelar</button>
             </div>
         </div>
     </div>
 
     <!-- TABLA DE ESTUDIANTES -->
-    <div class="w-full max-w-6xl bg-white rounded-2xl app-card-shadow overflow-hidden border border-slate-200 flex-grow mb-4">
-        <div class="p-3 bg-slate-900 text-amber-300 font-bold text-xs uppercase tracking-wider flex flex-col sm:flex-row justify-between items-center gap-2">
+    <div class="w-full max-w-6xl bg-white rounded-2xl app-card-shadow overflow-hidden border border-slate-700/60 flex-grow mb-4">
+        <div class="p-3 bg-[#121722] text-amber-300 font-bold text-xs uppercase tracking-wider flex flex-col sm:flex-row justify-between items-center gap-2 border-b border-slate-800">
             <div class="flex items-center gap-2">
                 <span>Listado General de Alumnos</span>
                 <span id="ultimaSyncBadge" class="text-[10px] font-mono text-slate-400 font-normal"></span>
             </div>
-            <span id="totalAlumnosBadge" class="bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded text-[10px] font-mono">Cargando padrón...</span>
+            <span id="totalAlumnosBadge" class="bg-amber-400/15 text-amber-300 border border-amber-400/35 px-2.5 py-0.5 rounded text-[10px] font-mono">Cargando padrón...</span>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse tabla-responsiva">
@@ -364,7 +544,7 @@
                         <th class="p-3">Sem / Grupo</th>
                         <th class="p-3">Vigencia QR</th>
                         <th class="p-3">Estatus PVC</th>
-                        <th class="p-3 text-center">Acciones de Emisión & Gestión</th>
+                        <th class="p-3 text-center">Acciones de Emisión &amp; Gestión</th>
                     </tr>
                 </thead>
                 <tbody id="tablaEstudiantes" class="divide-y divide-slate-200 text-xs text-slate-800">
@@ -408,7 +588,7 @@
         </div>
     </div>
 
-    <footer class="w-full max-w-6xl text-center text-slate-400 text-[10px] py-3 border-t border-slate-800">
+    <footer class="w-full max-w-6xl text-center text-slate-400 text-[10px] py-3 border-t border-slate-800/80">
         <p>CETis No. 116 • C.C.T. 12DCT0007F • Acapulco, Guerrero</p>
         <p class="text-amber-400/80 mt-0.5">Plataforma Inteligente de Credencialización • By J.F.A.M</p>
     </footer>
@@ -873,10 +1053,10 @@
                     const infoFoto = analizarFoto(s);
 
                     const card = document.createElement("div");
-                    card.className = `bg-slate-800/95 border ${enRediVigente ? "border-slate-700 hover:border-amber-500/60" : "border-rose-500/70"} rounded-xl p-3 flex flex-col justify-between gap-2.5 transition`;
+                    card.className = `bg-[#161c28] border ${enRediVigente ? "border-slate-800 hover:border-amber-500/60" : "border-rose-500/70"} rounded-xl p-3 flex flex-col justify-between gap-2.5 transition`;
                     card.innerHTML = `
                         <div class="flex gap-3 items-start">
-                            <img src="${escaparHtml(s.fotoBase64 || '')}" alt="Foto alumno" class="w-16 h-20 object-cover rounded-lg border-2 border-amber-400 bg-slate-700 shrink-0">
+                            <img src="${escaparHtml(s.fotoBase64 || '')}" alt="Foto alumno" class="w-16 h-20 object-cover rounded-lg border-2 border-amber-400 bg-slate-800 shrink-0">
                             <div class="text-[11px] space-y-0.5 min-w-0 flex-1">
                                 <div class="font-black text-white uppercase leading-tight break-words">${escaparHtml(s.nombreCompleto || 'Sin Nombre')}</div>
                                 <div class="text-amber-300 font-bold text-[10px] uppercase">${escaparHtml(s.especialidad || '')}</div>
@@ -1071,6 +1251,13 @@
             document.getElementById('statEntregadas').innerText = entregadas;
             document.getElementById('statReposiciones').innerText = reposiciones;
             document.getElementById('statDuplicados').innerText = duplicados;
+
+            const stripTotal = document.getElementById('stripTotal');
+            const stripPendiente = document.getElementById('stripPendiente');
+            const stripEntregadas = document.getElementById('stripEntregadas');
+            if (stripTotal) stripTotal.innerText = total;
+            if (stripPendiente) stripPendiente.innerText = pendientes;
+            if (stripEntregadas) stripEntregadas.innerText = entregadas;
         }
 
         function poblarSelectEspecialidades() {
