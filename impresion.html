@@ -403,6 +403,10 @@
                     </select>
                 </div>
             </div>
+
+            <div id="resumenLoteActivo" style="margin-top: 8px; background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 6px 9px; font-size: 10px; color: #cbd5e1;">
+                Lote activo: preparando...
+            </div>
         </div>
 
         <div class="card-panel">
@@ -460,6 +464,7 @@
         <div class="card-panel" style="display: flex; flex-direction: column; gap: 8px;">
             <div class="titulo-seccion" style="margin-bottom: 2px;">
                 <span>🚀 Ejecutar Impresión</span>
+                <span id="estadoEmisionImpresion" style="font-size: 9px; color: #a7f3d0; font-weight: 800;">Conteo listo</span>
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
@@ -486,7 +491,7 @@
 
     <script type="module">
         import { db } from "./firebase-config.js";
-        import { doc, getDoc, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { doc, getDoc, updateDoc, increment, serverTimestamp, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const KEYS = {
             IMPRESORA: "cetis116_imp_perfil",
@@ -497,12 +502,14 @@
             OFFSET_X: "cetis116_imp_dx_mm",
             OFFSET_Y: "cetis116_imp_dy_mm",
             LOTE: "cetis116_lote_seleccionados_ids",
+            COLA: "cetis116_cola_impresion_ids",
             ULTIMO: "cetis116_ultimo_alumno_id"
         };
 
         let alumnoActualData = null;
         let alumnoActualId = "";
         let ladoPreviewActual = "frente";
+        let loteActivoActual = [];
         let offsetX = parseFloat(localStorage.getItem(KEYS.OFFSET_X) || "0") || 0;
         let offsetY = parseFloat(localStorage.getItem(KEYS.OFFSET_Y) || "0") || 0;
 
@@ -879,13 +886,31 @@
             });
         }
 
+        function leerIdsLoteGuardados() {
+            const params = new URLSearchParams(window.location.search);
+            const urlLote = (params.get("lote") || "")
+                .split(",")
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            if (urlLote.length > 0) return urlLote;
+
+            for (const clave of [KEYS.COLA, KEYS.LOTE]) {
+                try {
+                    const raw = localStorage.getItem(clave);
+                    const parsed = raw ? JSON.parse(raw) : [];
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed.map(x => String(x || "").trim()).filter(Boolean);
+                    }
+                } catch (_) {}
+            }
+
+            return [];
+        }
+
         async function obtenerLoteHastaSeisAlumnos(dataPrincipal, idPrincipal) {
-            let idsCandidatos = idPrincipal ? [idPrincipal] : [];
-            try {
-                const raw = localStorage.getItem(KEYS.LOTE);
-                const parsed = raw ? JSON.parse(raw) : [];
-                if (Array.isArray(parsed) && parsed.length > 0) idsCandidatos = idsCandidatos.concat(parsed);
-            } catch (_) {}
+            const idsLote = leerIdsLoteGuardados();
+            let idsCandidatos = idsLote.length > 0 ? [...idsLote] : (idPrincipal ? [idPrincipal] : []);
 
             const idsUnicos = [...new Set(idsCandidatos.filter(Boolean))].slice(0, 6);
             const lote = [];
@@ -912,6 +937,44 @@
             }
 
             return lote.slice(0, 6);
+        }
+
+        async function registrarEmisionesLoteFirestore(loteItems, modoImpresion) {
+            const estadoEl = document.getElementById("estadoEmisionImpresion");
+            const unicos = [];
+            const vistos = new Set();
+
+            for (const item of (loteItems || [])) {
+                if (item?.id && !vistos.has(item.id)) {
+                    vistos.add(item.id);
+                    unicos.push(item);
+                }
+            }
+
+            if (!unicos.length) return;
+
+            let actualizados = 0;
+            for (const item of unicos) {
+                const semNum = parseInt(item.data?.semestre) || 1;
+                const colorHex = obtenerColoresSemestre(semNum);
+                try {
+                    await updateDoc(doc(db, "estudiantes_credenciales", item.id), {
+                        totalEmisiones: increment(1),
+                        ultimaEmision: serverTimestamp(),
+                        ultimoTipoEmision: `impresion_${modoImpresion}`,
+                        colorCredencialEmitida: colorHex,
+                        semestreCredencialEmitida: semNum
+                    });
+                    item.data.totalEmisiones = Number(item.data?.totalEmisiones || 0) + 1;
+                    actualizados++;
+                } catch (err) {
+                    console.warn("No se pudo registrar emisión para", item.id, err);
+                }
+            }
+
+            if (estadoEl) {
+                estadoEl.textContent = `✓ ${actualizados} emisión(es) registrada(s)`;
+            }
         }
 
         async function esperarImagenesListas(rootEl) {
@@ -963,6 +1026,14 @@
             const loteActivo = [];
             for (let i = 0; i < cantidadReq; i++) {
                 loteActivo.push(poolAlumnos[i] || { id: alumnoActualId, data: alumnoActualData });
+            }
+            loteActivoActual = loteActivo;
+
+            const resumenEl = document.getElementById("resumenLoteActivo");
+            if (resumenEl) {
+                const tieneLoteCustom = leerIdsLoteGuardados().length > 0;
+                const nombresResumen = loteActivo.map(x => (x.data?.nombreCompleto || x.data?.matricula || x.id).toString().trim()).slice(0, 3);
+                resumenEl.textContent = `${tieneLoteCustom ? "Lote seleccionado" : "Hoja actual"} (${loteActivo.length}): ${nombresResumen.join(" • ")}${loteActivo.length > 3 ? "..." : ""}`;
             }
 
             const colsOpalina = cantidadReq === 1 ? 1 : cantidadReq <= 4 ? 2 : 3;
@@ -1078,6 +1149,10 @@
 
             document.body.className = clases.join(" ");
             window.print();
+
+            if (modo === "frente" || modo === "reverso" || modo === "ambas") {
+                await registrarEmisionesLoteFirestore(loteActivoActual, modo);
+            }
         };
 
         window.addEventListener("afterprint", () => {
