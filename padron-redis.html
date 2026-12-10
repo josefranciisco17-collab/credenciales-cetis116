@@ -2,73 +2,253 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>Padrón REDI - CETis No. 116</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        :root {
+            --bg-canvas: #0b0e14;
+            --bg-panel: #121722;
+            --bg-card: #161c28;
+            --bg-btn-sec: #1b2230;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 86% 4%, rgba(153, 27, 27, 0.18), transparent 40%),
+                radial-gradient(circle at 12% 18%, rgba(217, 119, 6, 0.09), transparent 36%),
+                var(--bg-canvas);
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .panel-dark {
+            background: rgba(18, 23, 34, 0.94);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+        }
+
+        .header-dark {
+            background: linear-gradient(135deg, rgba(30, 38, 54, 0.96), rgba(18, 23, 34, 0.97));
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+        }
+
+        .logo-badge-header {
+            width: 54px;
+            height: 54px;
+            min-width: 54px;
+            min-height: 54px;
+            max-width: 54px;
+            max-height: 54px;
+            border-radius: 9999px;
+            background: #ffffff;
+            padding: 4px;
+            border: 2px solid rgba(251, 191, 36, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .logo-badge-header img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        @media (min-width: 768px) {
+            .logo-badge-header {
+                width: 64px;
+                height: 64px;
+                min-width: 64px;
+                min-height: 64px;
+                max-width: 64px;
+                max-height: 64px;
+            }
+        }
+
+        .btn-hero-emerald {
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.24), rgba(6, 95, 70, 0.34));
+            border: 1.5px solid rgba(16, 185, 129, 0.75);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 16px rgba(16, 185, 129, 0.14);
+            transition: transform 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+        }
+        .btn-hero-emerald:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.07);
+        }
+
+        .btn-sec-dark {
+            background: var(--bg-btn-sec);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            transition: background 0.14s ease, border-color 0.14s ease;
+        }
+        .btn-sec-dark:hover {
+            background: #232c3e;
+            border-color: rgba(148, 163, 184, 0.42);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4b26f 0%, #c59b4d 100%);
+            color: #1a1205;
+        }
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #e0c283 0%, #d1a95b 100%);
+        }
+
+        .metric-card-ui {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            transition: transform 0.14s ease, border-color 0.14s ease;
+        }
+        .metric-card-ui:hover {
+            transform: translateY(-1px);
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+
+        .mini-ring {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            border: 3px solid #10b981;
+            border-right-color: rgba(16, 185, 129, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+    </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+<body class="min-h-screen flex flex-col items-center p-2.5 sm:p-4 md:p-6">
 
-    <!-- ENCABEZADO -->
-    <header class="bg-gradient-to-r from-[#4a0e1e] via-[#5c1226] to-[#3b0a17] border-b-2 border-[#c59b4d] shadow-xl">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <img src="logo116.png" alt="CETis 116" class="w-11 h-11 rounded-lg bg-white p-1 border border-[#c59b4d] object-contain">
-                <div>
-                    <div class="text-xs font-extrabold tracking-wider text-amber-300 uppercase">SEP • SEMS • DGETI</div>
-                    <h1 class="text-lg sm:text-xl font-black text-white tracking-tight">
-                        Padrón REDI — CETis No. 116
-                    </h1>
-                    <p class="text-xs text-rose-200 italic">"Antonia Nava de Catalán" • Validación de Matrículas Inscritas</p>
+    <!-- ENCABEZADO RESPONSIVO -->
+    <header class="w-full max-w-7xl header-dark rounded-2xl p-3 sm:p-4 mb-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="logo-badge-header shadow">
+                <img src="logo116.png" alt="CETis 116">
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="text-[10px] sm:text-xs font-extrabold tracking-wider text-amber-300 uppercase truncate">
+                    SEP • SEMS • DGETI
                 </div>
+                <h1 class="text-sm sm:text-base md:text-xl font-black text-white tracking-tight uppercase leading-tight mt-0.5">
+                    Padrón REDI — CETis No. 116
+                </h1>
+                <p class="text-[10.5px] sm:text-xs text-slate-300 italic truncate">
+                    "Antonia Nava de Catalán" • Validación de Matrículas Inscritas
+                </p>
             </div>
+        </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-                <a href="index.html" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-bold transition">
-                    ⬅ Credenciales
-                </a>
-                <button id="btnExportarExcel" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow transition">
-                    📊 Exportar (.xlsx)
-                </button>
-            </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="index.html" class="btn-sec-dark px-3.5 py-2 rounded-xl text-amber-300 text-xs font-bold transition no-underline flex items-center gap-1.5">
+                <span>⬅</span>
+                <span>Credenciales</span>
+            </a>
+            <button id="btnExportarExcel" type="button" class="btn-hero-emerald px-3.5 py-2 rounded-xl text-white text-xs font-extrabold shadow transition cursor-pointer flex items-center gap-1.5">
+                <span>📊</span>
+                <span>Exportar (.xlsx)</span>
+            </button>
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- TIRA RÁPIDA DE RESUMEN -->
+    <div class="w-full max-w-7xl panel-dark rounded-xl px-3 py-2 mb-3 flex items-center justify-between gap-2 flex-wrap text-[10.5px] sm:text-[11px] font-bold">
+        <span class="text-amber-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+            Registrados REDI: <strong id="stripRediTotal" class="font-mono text-white">0</strong>
+        </span>
+        <span class="text-slate-700 hidden sm:inline">|</span>
+        <span class="text-emerald-400 flex items-center gap-1.5">
+            <span>✔</span>
+            Inscritos / Vigentes: <strong id="stripRediVigentes" class="font-mono text-white">0</strong>
+        </span>
+        <span class="text-slate-700 hidden sm:inline">|</span>
+        <span class="text-sky-300 flex items-center gap-1.5">
+            <span>🏫</span>
+            Turnos (M/V): <strong id="stripRediTurnos" class="font-mono text-white">0 / 0</strong>
+        </span>
+    </div>
+
+    <main class="w-full max-w-7xl space-y-4 flex-grow">
 
         <!-- MÉTRICAS -->
-        <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                <div class="text-[11px] font-bold uppercase text-slate-400">Total Registrados</div>
-                <div id="statTotal" class="text-2xl font-black text-amber-400 mt-1">0</div>
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
+            <div class="metric-card-ui rounded-2xl p-3.5 flex flex-col justify-between min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider truncate">Total Registrados</div>
+                        <div id="statTotal" class="text-xl sm:text-2xl font-black text-amber-400 font-mono mt-1">0</div>
+                    </div>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center shrink-0">
+                        <div class="mini-ring text-amber-300">📋</div>
+                    </div>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1.5 truncate">Matrículas en padrón</p>
             </div>
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                <div class="text-[11px] font-bold uppercase text-slate-400">Inscritos / Vigentes</div>
-                <div id="statVigentes" class="text-2xl font-black text-emerald-400 mt-1">0</div>
+
+            <div class="metric-card-ui rounded-2xl p-3.5 flex flex-col justify-between min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider truncate">Inscritos / Vigentes</div>
+                        <div id="statVigentes" class="text-xl sm:text-2xl font-black text-emerald-400 font-mono mt-1">0</div>
+                    </div>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400 text-sm sm:text-base shrink-0">✅</div>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1.5 truncate">Habilitados para credencial</p>
             </div>
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                <div class="text-[11px] font-bold uppercase text-slate-400">Matutino / Vespertino</div>
-                <div id="statTurnos" class="text-lg font-black text-sky-300 mt-1">0 / 0</div>
+
+            <div class="metric-card-ui rounded-2xl p-3.5 flex flex-col justify-between min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider truncate">Matutino / Vespertino</div>
+                        <div id="statTurnos" class="text-base sm:text-lg font-black text-sky-300 font-mono mt-1 truncate">0 / 0</div>
+                    </div>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-sky-400 text-sm sm:text-base shrink-0">🕒</div>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1.5 truncate">Distribución por turno</p>
             </div>
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                <div class="text-[11px] font-bold uppercase text-slate-400">Especialidades</div>
-                <div id="statEspecialidades" class="text-2xl font-black text-rose-300 mt-1">0</div>
+
+            <div class="metric-card-ui rounded-2xl p-3.5 flex flex-col justify-between min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider truncate">Especialidades</div>
+                        <div id="statEspecialidades" class="text-xl sm:text-2xl font-black text-rose-300 font-mono mt-1">0</div>
+                    </div>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-500/15 border border-rose-500/35 flex items-center justify-center text-rose-300 text-sm sm:text-base shrink-0">🎓</div>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1.5 truncate">Carreras técnicas activas</p>
             </div>
         </section>
 
         <!-- IMPORTAR REDI + ALTA/EDICIÓN INDIVIDUAL -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
             <!-- IMPORTACIÓN MASIVA -->
-            <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 shadow-lg flex flex-col justify-between space-y-4">
+            <div class="panel-dark rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 min-w-0">
                 <div>
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <h2 class="text-base font-black text-amber-300 uppercase tracking-wide">
-                            📥 Importar Listado REDI (Excel / CSV / PDF / ZIP)
+                    <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                        <h2 class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                            <span>📥</span>
+                            <span>Importar Listado REDI (Excel / CSV / PDF / ZIP)</span>
                         </h2>
-                        <button id="btnDescargarPlantilla" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 font-semibold">
+                        <button id="btnDescargarPlantilla" type="button" class="btn-sec-dark text-[11px] px-2.5 py-1 rounded-lg text-amber-200 font-semibold cursor-pointer">
                             Descargar Plantilla
                         </button>
                     </div>
@@ -76,15 +256,15 @@
                         Selecciona el archivo REDI (<code class="text-amber-300">.xlsx</code>, <code class="text-amber-300">.xls</code>, <code class="text-amber-300">.csv</code>, <code class="text-amber-300">.pdf</code> o <code class="text-amber-300">.zip</code> con PDFs adentro). Se detectan automáticamente No. de Control, Nombre, CURP, Especialidad, Semestre, Grupo, Turno y Estatus.
                     </p>
 
-                    <button id="btnElegirArchivoRedi" type="button" class="mt-4 w-full flex flex-col items-center justify-center border-2 border-dashed border-amber-500/40 hover:border-amber-400 rounded-xl p-5 bg-slate-950/60 cursor-pointer transition">
+                    <button id="btnElegirArchivoRedi" type="button" class="mt-4 w-full flex flex-col items-center justify-center border-2 border-dashed border-amber-500/45 hover:border-amber-400 rounded-xl p-5 bg-[#0b0e14]/75 cursor-pointer transition">
                         <span class="text-2xl mb-1">📂</span>
-                        <span class="text-xs font-bold text-amber-200">Elegir archivo REDI (Excel, CSV, PDF o ZIP)</span>
-                        <span id="nombreArchivoSel" class="text-[11px] text-slate-400 mt-1">Ningún archivo seleccionado</span>
+                        <span class="text-xs font-bold text-amber-200 text-center">Elegir archivo REDI (Excel, CSV, PDF o ZIP)</span>
+                        <span id="nombreArchivoSel" class="text-[11px] text-slate-400 mt-1 text-center break-all">Ningún archivo seleccionado</span>
                     </button>
                     <input id="inputArchivoRedi" type="file" accept="*/*" class="hidden">
 
                     <!-- BARRA DE ESTADO DE CARGA / 100% / ERROR -->
-                    <div id="contenedorBarraEstado" class="hidden mt-3 bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+                    <div id="contenedorBarraEstado" class="hidden mt-3 bg-[#0b0e14] border border-slate-800 rounded-xl p-3 space-y-2">
                         <div class="flex items-center justify-between gap-2 text-xs">
                             <span id="textoEstadoBarra" class="font-bold text-amber-200 break-words">Cargando...</span>
                             <span id="porcentajeBarra" class="font-mono font-black text-amber-400 shrink-0">0%</span>
@@ -95,25 +275,26 @@
                     </div>
                 </div>
 
-                <div id="panelPreviewImport" class="hidden space-y-3 bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+                <div id="panelPreviewImport" class="hidden space-y-3 bg-[#0b0e14]/90 border border-slate-800 rounded-xl p-3.5">
                     <div class="flex items-center justify-between text-xs">
                         <span class="text-slate-300">Matrículas válidas detectadas:</span>
-                        <span id="contadorDetectados" class="font-black text-emerald-400 text-sm">0</span>
+                        <span id="contadorDetectados" class="font-black text-emerald-400 font-mono text-sm">0</span>
                     </div>
                     <div id="muestraPreview" class="text-[11px] text-slate-400 max-h-24 overflow-y-auto space-y-1 font-mono"></div>
-                    <button id="btnConfirmarImportacion" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs uppercase tracking-wide shadow">
+                    <button id="btnConfirmarImportacion" type="button" class="btn-gold w-full py-2.5 rounded-xl font-black text-xs uppercase tracking-wide shadow cursor-pointer">
                         🚀 Sincronizar con Firebase
                     </button>
                 </div>
             </div>
 
             <!-- ALTA / EDICIÓN INDIVIDUAL -->
-            <form id="formMatriculaIndividual" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3">
+            <form id="formMatriculaIndividual" class="panel-dark rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-base font-black text-white uppercase tracking-wide">
-                        ✍️ Alta / Edición Individual
+                    <h2 class="text-xs sm:text-sm font-black text-white uppercase tracking-wider flex items-center gap-1.5">
+                        <span>✍️</span>
+                        <span>Alta / Edición Individual</span>
                     </h2>
-                    <button id="btnLimpiarForm" type="button" class="text-[11px] text-slate-400 hover:text-white underline">
+                    <button id="btnLimpiarForm" type="button" class="text-[11px] text-slate-400 hover:text-amber-300 underline cursor-pointer">
                         Limpiar
                     </button>
                 </div>
@@ -121,23 +302,23 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">No. de Control *</label>
-                        <input id="inpMatricula" type="text" required maxlength="18" placeholder="24312061160658" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-amber-300 focus:border-amber-400 outline-none uppercase">
+                        <input id="inpMatricula" type="text" required maxlength="18" placeholder="24312061160658" class="w-full px-3 py-2 rounded-xl bg-[#0b0e14] border border-slate-700 text-sm font-mono text-amber-300 focus:border-amber-400 outline-none uppercase">
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">CURP *</label>
-                        <input id="inpCurp" type="text" required maxlength="18" placeholder="ROJM091113MGRBLYA0" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white focus:border-amber-400 outline-none uppercase">
+                        <input id="inpCurp" type="text" required maxlength="18" placeholder="ROJM091113MGRBLYA0" class="w-full px-3 py-2 rounded-xl bg-[#0b0e14] border border-slate-700 text-sm font-mono text-white focus:border-amber-400 outline-none uppercase">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Nombre Completo *</label>
-                    <input id="inpNombre" type="text" required placeholder="MAYTE ALEXANDRA ROBLES JULIAN" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-amber-400 outline-none uppercase">
+                    <input id="inpNombre" type="text" required placeholder="MAYTE ALEXANDRA ROBLES JULIAN" class="w-full px-3 py-2 rounded-xl bg-[#0b0e14] border border-slate-700 text-sm text-white focus:border-amber-400 outline-none uppercase">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Especialidad *</label>
-                        <input id="inpEspecialidad" type="text" list="listaEspecialidadesCetis" required placeholder="LABORATORISTA CLINICO" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-amber-400 outline-none uppercase">
+                        <input id="inpEspecialidad" type="text" list="listaEspecialidadesCetis" required placeholder="LABORATORISTA CLINICO" class="w-full px-3 py-2 rounded-xl bg-[#0b0e14] border border-slate-700 text-sm text-white focus:border-amber-400 outline-none uppercase">
                         <datalist id="listaEspecialidadesCetis">
                             <option value="LABORATORISTA CLINICO">
                             <option value="PROGRAMACION">
@@ -152,7 +333,7 @@
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Sem.</label>
-                            <select id="inpSemestre" class="w-full px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none">
+                            <select id="inpSemestre" class="w-full px-2 py-2 rounded-xl bg-[#161c28] border border-slate-700 text-sm text-white outline-none">
                                 <option value="1">1°</option>
                                 <option value="2">2°</option>
                                 <option value="3">3°</option>
@@ -163,11 +344,11 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Grupo</label>
-                            <input id="inpGrupo" type="text" maxlength="2" value="A" class="w-full px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-center font-bold text-white uppercase outline-none">
+                            <input id="inpGrupo" type="text" maxlength="2" value="A" class="w-full px-2 py-2 rounded-xl bg-[#0b0e14] border border-slate-700 text-sm text-center font-bold text-white uppercase outline-none">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Turno</label>
-                            <select id="inpTurno" class="w-full px-1.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+                            <select id="inpTurno" class="w-full px-1.5 py-2 rounded-xl bg-[#161c28] border border-slate-700 text-xs text-white outline-none">
                                 <option value="MATUTINO">MAT</option>
                                 <option value="VESPERTINO">VESP</option>
                             </select>
@@ -178,11 +359,11 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Generación</label>
-                        <input id="inpGeneracion" type="text" placeholder="2024 - 2027" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 outline-none">
+                        <input id="inpGeneracion" type="text" placeholder="2024 - 2027" class="w-full px-3 py-2 rounded-xl bg-[#0b0e14] border border-slate-700 text-xs text-slate-200 outline-none">
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Estatus REDI</label>
-                        <select id="inpEstatus" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+                        <select id="inpEstatus" class="w-full px-3 py-2 rounded-xl bg-[#161c28] border border-slate-700 text-xs text-white outline-none">
                             <option value="INSCRITO">INSCRITO</option>
                             <option value="REINSCRITO">REINSCRITO</option>
                             <option value="BAJA TEMPORAL">BAJA TEMPORAL</option>
@@ -191,20 +372,20 @@
                     </div>
                 </div>
 
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-[#4a0e1e] hover:bg-[#641429] border border-[#c59b4d] text-amber-300 font-black text-xs uppercase tracking-wider shadow transition">
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-[#4a0e1e] hover:bg-[#641429] border border-[#c59b4d] text-amber-300 font-black text-xs uppercase tracking-wider shadow transition cursor-pointer">
                     💾 Guardar en Padrón REDI
                 </button>
             </form>
         </section>
 
         <!-- BUSCADOR Y TABLA -->
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
+        <section class="panel-dark rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div class="flex-1">
-                    <input id="buscadorRedi" type="text" placeholder="🔍 Buscar por No. Control, Nombre, CURP o Especialidad..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-amber-400 outline-none">
+                    <input id="buscadorRedi" type="text" placeholder="🔍 Buscar por No. Control, Nombre, CURP o Especialidad..." class="w-full px-4 py-2.5 rounded-xl bg-[#0b0e14] border border-slate-700 text-sm text-white focus:border-amber-400 outline-none">
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <select id="filtroSemestre" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 outline-none">
+                    <select id="filtroSemestre" class="px-3 py-2 rounded-xl bg-[#161c28] border border-slate-700 text-xs font-bold text-slate-200 outline-none">
                         <option value="">Todos los semestres</option>
                         <option value="1">1° Semestre</option>
                         <option value="2">2° Semestre</option>
@@ -213,7 +394,7 @@
                         <option value="5">5° Semestre</option>
                         <option value="6">6° Semestre</option>
                     </select>
-                    <select id="filtroTurno" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 outline-none">
+                    <select id="filtroTurno" class="px-3 py-2 rounded-xl bg-[#161c28] border border-slate-700 text-xs font-bold text-slate-200 outline-none">
                         <option value="">Todos los turnos</option>
                         <option value="MATUTINO">Matutino</option>
                         <option value="VESPERTINO">Vespertino</option>
@@ -224,7 +405,7 @@
             <div class="overflow-x-auto rounded-xl border border-slate-800">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-slate-950 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
+                        <tr class="bg-[#0b0e14] text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
                             <th class="py-3 px-3">No. Control</th>
                             <th class="py-3 px-3">Nombre Completo</th>
                             <th class="py-3 px-3">CURP</th>
@@ -234,7 +415,7 @@
                             <th class="py-3 px-3 text-right">Acciones</th>
                         </tr>
                     </thead>
-                    <tbody id="tablaMatriculasBody" class="divide-y divide-slate-800/80 text-xs">
+                    <tbody id="tablaMatriculasBody" class="divide-y divide-slate-800/80 text-xs bg-[#161c28]/70">
                         <tr>
                             <td colspan="7" class="py-8 text-center text-slate-400">Cargando padrón REDI...</td>
                         </tr>
@@ -243,6 +424,11 @@
             </div>
         </section>
     </main>
+
+    <footer class="w-full max-w-7xl text-center text-slate-400 text-[10px] py-3 mt-4 border-t border-slate-800/80">
+        <p>CETis No. 116 • C.C.T. 12DCT0007F • Acapulco, Guerrero</p>
+        <p class="text-amber-400/80 mt-0.5">Plataforma Inteligente de Credencialización • By J.F.A.M</p>
+    </footer>
 
     <div id="toastAviso" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 border border-amber-400 text-amber-200 text-xs font-bold shadow-2xl"></div>
 
@@ -357,18 +543,25 @@
 
             window.actualizarEstadisticas = function () {
                 const lista = window.registrosRedi || [];
-                document.getElementById("statTotal").textContent = lista.length;
-                document.getElementById("statVigentes").textContent =
-                    lista.filter(r => window.esEstatusVigente(r.estatus)).length;
-
+                const total = lista.length;
+                const vigentes = lista.filter(r => window.esEstatusVigente(r.estatus)).length;
                 const matCount = lista.filter(r => window.normalizarTexto(r.turno).includes("MAT")).length;
                 const vespCount = lista.filter(r => window.normalizarTexto(r.turno).includes("VESP")).length;
-                document.getElementById("statTurnos").textContent = `${matCount} / ${vespCount}`;
-
                 const especialidadesUnicas = new Set(
                     lista.map(r => (r.especialidad || "").trim().toUpperCase()).filter(Boolean)
                 );
+
+                document.getElementById("statTotal").textContent = total;
+                document.getElementById("statVigentes").textContent = vigentes;
+                document.getElementById("statTurnos").textContent = `${matCount} / ${vespCount}`;
                 document.getElementById("statEspecialidades").textContent = especialidadesUnicas.size;
+
+                const stripTotal = document.getElementById("stripRediTotal");
+                const stripVigentes = document.getElementById("stripRediVigentes");
+                const stripTurnos = document.getElementById("stripRediTurnos");
+                if (stripTotal) stripTotal.textContent = total;
+                if (stripVigentes) stripVigentes.textContent = vigentes;
+                if (stripTurnos) stripTurnos.textContent = `${matCount} / ${vespCount}`;
             };
 
             window.renderizarTabla = function (mensajeVacio = "No se encontraron registros con los filtros seleccionados.") {
@@ -429,10 +622,10 @@
                                         Bloqueado
                                     </span>
                                 `}
-                                <button type="button" onclick="window.cargarParaEditar('${mat}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[11px]">
+                                <button type="button" onclick="window.cargarParaEditar('${mat}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[11px] cursor-pointer">
                                     ✏️
                                 </button>
-                                <button type="button" onclick="window.eliminarMatricula('${mat}')" class="px-2 py-1 rounded-lg bg-rose-950 hover:bg-rose-800 text-rose-300 font-bold text-[11px]">
+                                <button type="button" onclick="window.eliminarMatricula('${mat}')" class="px-2 py-1 rounded-lg bg-rose-950 hover:bg-rose-800 text-rose-300 font-bold text-[11px] cursor-pointer">
                                     🗑️
                                 </button>
                             </td>
