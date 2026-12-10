@@ -142,11 +142,11 @@
             display: none;
         }
 
-        /* Validador de Folios */
-        .validador-panel {
+        /* Paneles de Control y Validación */
+        .panel-oscuro {
             width: 100%;
             max-width: 360px;
-            margin-top: 16px;
+            margin-top: 14px;
             background: #0f172a;
             color: #f8fafc;
             border: 1px solid rgba(245, 158, 11, 0.35);
@@ -155,22 +155,29 @@
             box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
         }
 
-        .validador-input {
-            flex: 1;
+        .validador-input,
+        .select-oscuro {
             background: #070b14;
             color: #fef08a;
             border: 1px solid rgba(251, 191, 36, 0.4);
             border-radius: 9px;
             padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .validador-input {
+            flex: 1;
             font-family: monospace;
             font-size: 13px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 1px;
-            outline: none;
         }
 
-        .validador-input:focus {
+        .validador-input:focus,
+        .select-oscuro:focus {
             border-color: #fbbf24;
             box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2);
         }
@@ -193,6 +200,33 @@
             opacity: 0.6;
             cursor: not-allowed;
         }
+
+        .lote-lista {
+            max-height: 195px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 8px;
+            padding-right: 2px;
+        }
+
+        .lote-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #070b14;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 9px;
+            padding: 7px 9px;
+            font-size: 11px;
+        }
+
+        .lote-item.seleccionado {
+            border-color: rgba(251, 191, 36, 0.65);
+            background: rgba(30, 41, 59, 0.75);
+        }
     </style>
 </head>
 <body>
@@ -208,6 +242,10 @@
         <a id="linkReverso" href="./reverso.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-weight: bold;">
             Reverso ➡
         </a>
+    </div>
+
+    <!-- Alerta Automática de Cambio de Semestre / Color -->
+    <div id="alertaCambioSemestre" style="display: none; width: 100%; max-width: 360px; margin-bottom: 10px; background: rgba(120, 53, 15, 0.35); border: 1px solid rgba(251, 191, 36, 0.65); color: #fef08a; border-radius: 10px; padding: 8px 12px; font-size: 11px; line-height: 1.35;">
     </div>
 
     <!-- CREDENCIAL CR-80 -->
@@ -344,10 +382,14 @@
 
     <div id="bufferReversoVirtual"></div>
 
-    <!-- Solo Descarga PNG + Botón Imprimir -->
+    <!-- Descarga PNG + Contador de Emisiones + Imprimir -->
     <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center; width: 64mm; max-width: 100%;">
         <div id="estadoPng" style="width: 100%; background: #0f172a; color: #cbd5e1; border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 10px; padding: 6px 10px; font-size: 10px; text-align: center;">
             Credencial lista para exportar en PNG.
+        </div>
+
+        <div id="badgeHistorialEmision" style="width: 100%; background: #0f172a; color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 10px; padding: 6px 10px; font-size: 10px; text-align: center; font-weight: 800;">
+            Emisiones registradas: 0 (1.ª emisión pendiente)
         </div>
 
         <button id="btnDescargarPngFrente" type="button" onclick="window.descargarCredencialPng('frente')" class="btn-virtual-png" style="width: 100%; font-weight: 900; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
@@ -364,7 +406,7 @@
     </div>
 
     <!-- Validador de Folios de Seguridad -->
-    <section id="validadorFoliosPanel" class="validador-panel" aria-label="Validador de folios de seguridad">
+    <section id="validadorFoliosPanel" class="panel-oscuro" aria-label="Validador de folios de seguridad">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
             <span style="font-size: 11px; font-weight: 900; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.4px;">
                 🔎 Validador de Folio de Seguridad
@@ -391,16 +433,56 @@
         </div>
     </section>
 
+    <!-- Cola de Impresión por Lote o Grupo -->
+    <section id="colaImpresionPanel" class="panel-oscuro" aria-label="Cola de impresión por grupo o especialidad">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
+            <span style="font-size: 11px; font-weight: 900; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.4px;">
+                🗂️ Cola de Impresión por Grupo / Lote
+            </span>
+            <span id="contadorSeleccionLote" style="font-size: 10px; color: #34d399; font-family: monospace; font-weight: 800;">0 sel.</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;">
+            <select id="filtroGrupoLote" class="select-oscuro" aria-label="Filtrar por semestre y grupo">
+                <option value="">Todos los grupos</option>
+            </select>
+            <select id="filtroEspecialidadLote" class="select-oscuro" aria-label="Filtrar por especialidad">
+                <option value="">Todas las especialidades</option>
+            </select>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px;">
+            <button id="btnSeleccionarTodosLote" type="button" style="font-size: 10px; background: #1e293b; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 7px; padding: 5px 8px; font-weight: 800; cursor: pointer;">
+                Marcar visibles
+            </button>
+            <button id="btnLimpiarLote" type="button" style="font-size: 10px; background: #1e293b; color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 7px; padding: 5px 8px; font-weight: 800; cursor: pointer;">
+                Limpiar
+            </button>
+            <button id="btnEnviarColaImpresion" type="button" class="validador-btn" style="font-size: 10px; padding: 6px 10px;">
+                🖨️ Abrir lote
+            </button>
+        </div>
+
+        <div id="listaAlumnosLote" class="lote-lista">
+            <div style="font-size: 11px; color: #94a3b8; text-align: center; padding: 10px;">
+                Cargando grupos y alumnos...
+            </div>
+        </div>
+    </section>
+
     <script type="module">
         import { db } from "./firebase-config.js";
-        import { doc, getDoc, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { doc, getDoc, updateDoc, increment, serverTimestamp, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const STORAGE_ULTIMO_ALUMNO_KEY = "cetis116_ultimo_alumno_id";
         const STORAGE_ULTIMA_FIRMA_KEY = "cetis116_ultima_firma_alumno";
+        const STORAGE_COLA_IMPRESION_KEY = "cetis116_cola_impresion_ids";
 
         let alumnoActualData = null;
         let alumnoActualId = "";
         let cacheCredencialesPorFolio = null;
+        let listaTodosAlumnos = [];
+        const seleccionadosLoteIds = new Set();
 
         function actualizarEnlacesAlumno(alumnoId = "", matricula = "") {
             const idLimpio = String(alumnoId || "").trim();
@@ -517,7 +599,6 @@
                 }
             }
 
-            // Si el alumno existe en estudiantes_credenciales sin estatus negativo explícito, se considera inscrito
             return "INSCRITO";
         }
 
@@ -538,12 +619,111 @@
             return generarCodigoSeguridad(id, data?.matricula);
         }
 
+        /* 1. Contador de emisiones y reimpresiones en Firestore */
+        function formatearFechaCorta(fechaVal) {
+            if (!fechaVal) return "";
+            try {
+                const fechaObj = typeof fechaVal.toDate === "function" ? fechaVal.toDate() : new Date(fechaVal);
+                if (Number.isNaN(fechaObj.getTime())) return "";
+                return fechaObj.toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" });
+            } catch (_) {
+                return "";
+            }
+        }
+
+        function actualizarBadgeEmisiones(data) {
+            const el = document.getElementById("badgeHistorialEmision");
+            if (!el) return;
+            const total = Number(data?.totalEmisiones || 0);
+            const fechaStr = formatearFechaCorta(data?.ultimaEmision);
+
+            if (total <= 0) {
+                el.style.color = "#a7f3d0";
+                el.style.borderColor = "rgba(52, 211, 153, 0.35)";
+                el.textContent = "Emisiones registradas: 0 • Lista para 1.ª emisión";
+            } else if (total === 1) {
+                el.style.color = "#fcd34d";
+                el.style.borderColor = "rgba(251, 191, 36, 0.4)";
+                el.textContent = `Emisiones: 1 (1.ª emisión)${fechaStr ? ` • Última: ${fechaStr}` : ""}`;
+            } else {
+                el.style.color = "#fca5a5";
+                el.style.borderColor = "rgba(248, 113, 113, 0.45)";
+                el.textContent = `Emisiones: ${total} (Reposición / Reimpresión)${fechaStr ? ` • Última: ${fechaStr}` : ""}`;
+            }
+        }
+
+        async function registrarEmisionFirestore(alumnoId, modoDescarga) {
+            if (!alumnoId) return;
+            const nuevoTotal = Number(alumnoActualData?.totalEmisiones || 0) + 1;
+            const ahoraIso = new Date().toISOString();
+            const colorActual = obtenerInfoColorSemestre(parseInt(alumnoActualData?.semestre) || 1);
+
+            try {
+                await updateDoc(doc(db, "estudiantes_credenciales", alumnoId), {
+                    totalEmisiones: increment(1),
+                    ultimaEmision: serverTimestamp(),
+                    ultimoTipoEmision: modoDescarga,
+                    colorCredencialEmitida: colorActual.hex,
+                    semestreCredencialEmitida: parseInt(alumnoActualData?.semestre) || 1
+                });
+            } catch (err) {
+                console.warn("No se pudo actualizar contador en Firestore:", err);
+            }
+
+            if (alumnoActualData) {
+                alumnoActualData.totalEmisiones = nuevoTotal;
+                alumnoActualData.ultimaEmision = ahoraIso;
+                alumnoActualData.colorCredencialEmitida = colorActual.hex;
+                alumnoActualData.semestreCredencialEmitida = parseInt(alumnoActualData?.semestre) || 1;
+            }
+            actualizarBadgeEmisiones(alumnoActualData);
+            verificarAlertaCambioSemestre(alumnoActualData);
+            renderizarListaLote();
+        }
+
+        /* 3. Aviso automático de cambio de semestre / color */
+        function obtenerInfoColorSemestre(semestreNum) {
+            if (semestreNum === 1 || semestreNum === 2) {
+                return { hex: "#64748b", nombre: "Gris (1.º - 2.º Semestre)" };
+            }
+            if (semestreNum === 3 || semestreNum === 4) {
+                return { hex: "#1e3a8a", nombre: "Azul (3.º - 4.º Semestre)" };
+            }
+            return { hex: "#4a0e1e", nombre: "Guinda (5.º - 6.º Semestre)" };
+        }
+
+        function verificarAlertaCambioSemestre(data) {
+            const alertaEl = document.getElementById("alertaCambioSemestre");
+            if (!alertaEl || !data) return;
+
+            const semestreActual = parseInt(data.semestre) || 1;
+            const infoActual = obtenerInfoColorSemestre(semestreActual);
+            const colorPrevio = String(data.colorCredencialEmitida || data.colorCredencialAnterior || "").trim().toLowerCase();
+            const semPrevio = parseInt(data.semestreCredencialEmitida || data.semestreAnterior || 0);
+
+            let mensajeAlerta = "";
+            if (colorPrevio && colorPrevio !== infoActual.hex.toLowerCase()) {
+                mensajeAlerta = `⚠️ Cambio de bloque semestral detectado: el alumno ahora cursa ${semestreActual}.º semestre y requiere actualización de franja a color ${infoActual.nombre}.`;
+            } else if (semPrevio && semPrevio < semestreActual && obtenerInfoColorSemestre(semPrevio).hex !== infoActual.hex) {
+                mensajeAlerta = `⚠️ Renovación de color requerida: pasó de ${semPrevio}.º a ${semestreActual}.º semestre (${infoActual.nombre}).`;
+            }
+
+            if (mensajeAlerta) {
+                alertaEl.style.display = "block";
+                alertaEl.textContent = mensajeAlerta;
+            } else {
+                alertaEl.style.display = "none";
+                alertaEl.textContent = "";
+            }
+        }
+
         async function obtenerMapaFolios(forzarRecarga = false) {
             if (cacheCredencialesPorFolio && !forzarRecarga) {
                 return cacheCredencialesPorFolio;
             }
             const snap = await getDocs(collection(db, "estudiantes_credenciales"));
             const mapa = new Map();
+            const todos = [];
 
             snap.forEach((docSnap) => {
                 const id = docSnap.id;
@@ -554,20 +734,24 @@
 
                 if (folioCalculado) mapa.set(folioCalculado, entrada);
                 if (folioRegistro) mapa.set(folioRegistro, entrada);
+                todos.push(entrada);
             });
 
             if (alumnoActualId && alumnoActualData) {
                 const folioActual = generarCodigoSeguridad(alumnoActualId, alumnoActualData.matricula);
                 if (!mapa.has(folioActual)) {
-                    mapa.set(folioActual, {
-                        id: alumnoActualId,
-                        data: alumnoActualData,
-                        folio: folioActual
-                    });
+                    const entradaActual = { id: alumnoActualId, data: alumnoActualData, folio: folioActual };
+                    mapa.set(folioActual, entradaActual);
+                    todos.push(entradaActual);
                 }
             }
 
             cacheCredencialesPorFolio = mapa;
+            listaTodosAlumnos = todos.sort((a, b) =>
+                String(a.data.nombreCompleto || "").localeCompare(String(b.data.nombreCompleto || ""), "es")
+            );
+            poblarFiltrosLote();
+            renderizarListaLote();
             return mapa;
         }
 
@@ -676,6 +860,130 @@
             });
         }
 
+        /* 2. Cola de Impresión por Lote o Grupo */
+        function obtenerClaveGrupo(data) {
+            const sem = parseInt(data?.semestre) || 0;
+            const grp = String(data?.grupo || "").trim().toUpperCase();
+            if (!sem && !grp) return "SIN GRUPO";
+            return `${sem}° "${grp || "A"}"`;
+        }
+
+        function poblarFiltrosLote() {
+            const selGrupo = document.getElementById("filtroGrupoLote");
+            const selEsp = document.getElementById("filtroEspecialidadLote");
+            if (!selGrupo || !selEsp) return;
+
+            const prevGrupo = selGrupo.value;
+            const prevEsp = selEsp.value;
+
+            const grupos = Array.from(new Set(listaTodosAlumnos.map(a => obtenerClaveGrupo(a.data)))).sort();
+            const especialidades = Array.from(new Set(
+                listaTodosAlumnos.map(a => String(a.data.especialidad || "").trim().toUpperCase()).filter(Boolean)
+            )).sort();
+
+            selGrupo.innerHTML = `<option value="">Todos los grupos (${grupos.length})</option>` +
+                grupos.map(g => `<option value="${escaparHtml(g)}">${escaparHtml(g)}</option>`).join("");
+            selEsp.innerHTML = `<option value="">Todas las especialidades</option>` +
+                especialidades.map(e => `<option value="${escaparHtml(e)}">${escaparHtml(e)}</option>`).join("");
+
+            if (grupos.includes(prevGrupo)) selGrupo.value = prevGrupo;
+            if (especialidades.includes(prevEsp)) selEsp.value = prevEsp;
+        }
+
+        function obtenerAlumnosFiltradosLote() {
+            const grupoVal = document.getElementById("filtroGrupoLote")?.value || "";
+            const espVal = document.getElementById("filtroEspecialidadLote")?.value || "";
+            return listaTodosAlumnos.filter(item => {
+                const coincideGrupo = !grupoVal || obtenerClaveGrupo(item.data) === grupoVal;
+                const coincideEsp = !espVal || String(item.data.especialidad || "").trim().toUpperCase() === espVal;
+                return coincideGrupo && coincideEsp;
+            });
+        }
+
+        function actualizarContadorSeleccionLote() {
+            const el = document.getElementById("contadorSeleccionLote");
+            if (el) el.textContent = `${seleccionadosLoteIds.size} sel.`;
+        }
+
+        function renderizarListaLote() {
+            const contenedor = document.getElementById("listaAlumnosLote");
+            if (!contenedor) return;
+
+            const filtrados = obtenerAlumnosFiltradosLote();
+            if (!filtrados.length) {
+                contenedor.innerHTML = `<div style="font-size: 11px; color: #94a3b8; text-align: center; padding: 10px;">Sin alumnos para este filtro.</div>`;
+                actualizarContadorSeleccionLote();
+                return;
+            }
+
+            contenedor.innerHTML = filtrados.map(item => {
+                const marcado = seleccionadosLoteIds.has(item.id);
+                const emisiones = Number(item.data.totalEmisiones || 0);
+                const badgeImpreso = emisiones > 0
+                    ? `<span style="font-size: 9px; color: #86efac; background: rgba(20,83,45,0.45); border: 1px solid rgba(74,222,128,0.4); border-radius: 999px; padding: 1px 6px;">Emitida (${emisiones})</span>`
+                    : `<span style="font-size: 9px; color: #94a3b8; background: rgba(30,41,59,0.7); border: 1px solid rgba(148,163,184,0.25); border-radius: 999px; padding: 1px 6px;">Pendiente</span>`;
+
+                return `
+                    <label class="lote-item ${marcado ? "seleccionado" : ""}" style="cursor: pointer;">
+                        <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                            <input type="checkbox" data-lote-id="${escaparHtml(item.id)}" ${marcado ? "checked" : ""} style="accent-color: #fbbf24; width: 14px; height: 14px; flex-shrink: 0;">
+                            <div style="min-width: 0;">
+                                <div style="font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    ${escaparHtml(item.data.nombreCompleto || "SIN NOMBRE")}
+                                </div>
+                                <div style="font-size: 10px; color: #94a3b8; font-family: monospace;">
+                                    ${escaparHtml(item.data.matricula || "-")} • ${escaparHtml(obtenerClaveGrupo(item.data))}
+                                </div>
+                            </div>
+                        </div>
+                        <div style="flex-shrink: 0;">${badgeImpreso}</div>
+                    </label>
+                `;
+            }).join("");
+
+            contenedor.querySelectorAll("input[data-lote-id]").forEach(chk => {
+                chk.addEventListener("change", (e) => {
+                    const id = e.target.getAttribute("data-lote-id");
+                    if (!id) return;
+                    if (e.target.checked) seleccionadosLoteIds.add(id);
+                    else seleccionadosLoteIds.delete(id);
+                    renderizarListaLote();
+                });
+            });
+
+            actualizarContadorSeleccionLote();
+        }
+
+        document.getElementById("filtroGrupoLote")?.addEventListener("change", renderizarListaLote);
+        document.getElementById("filtroEspecialidadLote")?.addEventListener("change", renderizarListaLote);
+
+        document.getElementById("btnSeleccionarTodosLote")?.addEventListener("click", () => {
+            obtenerAlumnosFiltradosLote().forEach(item => seleccionadosLoteIds.add(item.id));
+            renderizarListaLote();
+        });
+
+        document.getElementById("btnLimpiarLote")?.addEventListener("click", () => {
+            seleccionadosLoteIds.clear();
+            renderizarListaLote();
+        });
+
+        document.getElementById("btnEnviarColaImpresion")?.addEventListener("click", () => {
+            const ids = Array.from(seleccionadosLoteIds);
+            if (!ids.length) {
+                setEstadoPng("Marca al menos un alumno en la cola de impresión.");
+                return;
+            }
+            try {
+                localStorage.setItem(STORAGE_COLA_IMPRESION_KEY, JSON.stringify(ids));
+                localStorage.setItem(STORAGE_ULTIMO_ALUMNO_KEY, ids[0]);
+            } catch (_) {}
+
+            const qs = new URLSearchParams();
+            qs.set("id", ids[0]);
+            qs.set("lote", ids.join(","));
+            window.location.href = `./impresion.html?${qs.toString()}`;
+        });
+
         function poblarCapaSeguridad(matricula, id) {
             const tramaEl = document.getElementById("tramaSeguridadFrente");
             const folioEl = document.getElementById("cardFolioSeguridad");
@@ -739,9 +1047,7 @@
         }
 
         function obtenerColoresSemestre(semestreNum) {
-            if (semestreNum === 1 || semestreNum === 2) return "#64748b";
-            if (semestreNum === 3 || semestreNum === 4) return "#1e3a8a";
-            return "#4a0e1e";
+            return obtenerInfoColorSemestre(semestreNum).hex;
         }
 
         function pintarTarjetaPrincipal(data, alumnoId) {
@@ -774,6 +1080,8 @@
             document.getElementById('cardFooter').style.backgroundColor = colorSemestre;
 
             poblarCapaSeguridad(data.matricula, alumnoId);
+            actualizarBadgeEmisiones(data);
+            verificarAlertaCambioSemestre(data);
         }
 
         function crearReversoHtml(data, qrId) {
@@ -1011,7 +1319,8 @@
                 enlace.href = canvasFinal.toDataURL("image/png");
                 enlace.click();
 
-                setEstadoPng(`PNG descargado (${sufijo}).`);
+                await registrarEmisionFirestore(alumnoActualId, modoDescarga);
+                setEstadoPng(`PNG descargado (${sufijo}) y emisión registrada.`);
             } catch (err) {
                 console.error("Error al generar PNG:", err);
                 setEstadoPng("No se pudo generar el PNG.");
@@ -1072,6 +1381,7 @@
                 if (!encontrado) {
                     document.getElementById('cardNombre').innerText = 'SIN REGISTRO';
                     setEstadoPng("Selecciona un alumno desde el Padrón.");
+                    await obtenerMapaFolios();
                     return;
                 }
 
@@ -1084,6 +1394,7 @@
                 actualizarEnlacesAlumno(alumnoId, data.matricula);
                 pintarTarjetaPrincipal(data, alumnoId);
                 setEstadoPng(`Listo: ${data.matricula || alumnoId}`);
+                await obtenerMapaFolios();
             } catch (error) {
                 console.error("Error al cargar credencial:", error);
                 document.getElementById('cardNombre').innerText = 'ERROR DE CARGA';
