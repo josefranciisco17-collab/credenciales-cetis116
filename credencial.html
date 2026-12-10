@@ -141,6 +141,58 @@
         #bufferReversoVirtual {
             display: none;
         }
+
+        /* Validador de Folios */
+        .validador-panel {
+            width: 100%;
+            max-width: 360px;
+            margin-top: 16px;
+            background: #0f172a;
+            color: #f8fafc;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .validador-input {
+            flex: 1;
+            background: #070b14;
+            color: #fef08a;
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            border-radius: 9px;
+            padding: 8px 10px;
+            font-family: monospace;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            outline: none;
+        }
+
+        .validador-input:focus {
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2);
+        }
+
+        .validador-btn {
+            background: linear-gradient(135deg, #7f1d1d 0%, #4a0e1e 100%);
+            color: #fcd34d;
+            border: 1px solid #c59b4d;
+            border-radius: 9px;
+            padding: 8px 12px;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .validador-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 <body>
@@ -311,6 +363,34 @@
         </a>
     </div>
 
+    <!-- Validador de Folios de Seguridad -->
+    <section id="validadorFoliosPanel" class="validador-panel" aria-label="Validador de folios de seguridad">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
+            <span style="font-size: 11px; font-weight: 900; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.4px;">
+                🔎 Validador de Folio de Seguridad
+            </span>
+            <span style="font-size: 10px; color: #94a3b8; font-family: monospace;">CETis 116</span>
+        </div>
+
+        <form id="formBuscarFolio" style="display: flex; gap: 6px;">
+            <input
+                id="inputFolioBusqueda"
+                type="text"
+                maxlength="16"
+                placeholder="Ej. E3381C o FOLIO:E3381C"
+                autocomplete="off"
+                class="validador-input"
+            >
+            <button id="btnBuscarFolio" type="submit" class="validador-btn">
+                Validar
+            </button>
+        </form>
+
+        <div id="resultadoFolioBox" style="margin-top: 10px; font-size: 11px; color: #cbd5e1; background: #070b14; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 10px; padding: 10px;">
+            Ingresa un folio de seguridad para consultar Nombre Completo, Número de Control, Turno y Estado de inscripción.
+        </div>
+    </section>
+
     <script type="module">
         import { db } from "./firebase-config.js";
         import { doc, getDoc, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -320,6 +400,7 @@
 
         let alumnoActualData = null;
         let alumnoActualId = "";
+        let cacheCredencialesPorFolio = null;
 
         function actualizarEnlacesAlumno(alumnoId = "", matricula = "") {
             const idLimpio = String(alumnoId || "").trim();
@@ -388,6 +469,211 @@
                 hash = Math.imul(hash, 16777619);
             }
             return (hash >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 6);
+        }
+
+        function normalizarFolioEntrada(valor) {
+            return String(valor || "")
+                .trim()
+                .toUpperCase()
+                .replace(/^FOLIO\s*:?\s*/i, "")
+                .replace(/[^A-Z0-9]/g, "");
+        }
+
+        function resolverEstadoInscripcion(data) {
+            if (!data || typeof data !== "object") return "NO INSCRITO";
+
+            const candidatosBool = [
+                data.inscrito,
+                data.estaInscrito,
+                data.activo,
+                data.datos?.inscrito,
+                data.datos?.activo
+            ];
+            for (const val of candidatosBool) {
+                if (typeof val === "boolean") {
+                    return val ? "INSCRITO" : "NO INSCRITO";
+                }
+            }
+
+            const candidatosTexto = [
+                data.estadoInscripcion,
+                data.estado_inscripcion,
+                data.estatusInscripcion,
+                data.estatus,
+                data.estado,
+                data.situacion,
+                data.datos?.estatus,
+                data.datos?.estado
+            ];
+            for (const raw of candidatosTexto) {
+                if (raw === undefined || raw === null) continue;
+                const limpio = String(raw).trim().toUpperCase();
+                if (!limpio) continue;
+                if (["NO INSCRITO", "BAJA", "INACTIVO", "INACTIVA", "SUSPENDIDO", "EGRESADO", "FALSE", "0", "NO"].includes(limpio)) {
+                    return "NO INSCRITO";
+                }
+                if (["INSCRITO", "INSCRITA", "ACTIVO", "ACTIVA", "REGULAR", "ACREDITADO", "TRUE", "1", "SI"].includes(limpio)) {
+                    return "INSCRITO";
+                }
+            }
+
+            // Si el alumno existe en estudiantes_credenciales sin estatus negativo explícito, se considera inscrito
+            return "INSCRITO";
+        }
+
+        function obtenerFolioDeRegistro(id, data) {
+            const explicitos = [
+                data?.folioSeguridad,
+                data?.folio_seguridad,
+                data?.folio,
+                data?.codigoSeguridad,
+                data?.codigo_seguridad,
+                data?.datos?.folioSeguridad,
+                data?.datos?.folio
+            ];
+            for (const item of explicitos) {
+                const norm = normalizarFolioEntrada(item);
+                if (norm) return norm;
+            }
+            return generarCodigoSeguridad(id, data?.matricula);
+        }
+
+        async function obtenerMapaFolios(forzarRecarga = false) {
+            if (cacheCredencialesPorFolio && !forzarRecarga) {
+                return cacheCredencialesPorFolio;
+            }
+            const snap = await getDocs(collection(db, "estudiantes_credenciales"));
+            const mapa = new Map();
+
+            snap.forEach((docSnap) => {
+                const id = docSnap.id;
+                const data = docSnap.data() || {};
+                const folioCalculado = generarCodigoSeguridad(id, data.matricula);
+                const folioRegistro = obtenerFolioDeRegistro(id, data);
+                const entrada = { id, data, folio: folioRegistro || folioCalculado };
+
+                if (folioCalculado) mapa.set(folioCalculado, entrada);
+                if (folioRegistro) mapa.set(folioRegistro, entrada);
+            });
+
+            if (alumnoActualId && alumnoActualData) {
+                const folioActual = generarCodigoSeguridad(alumnoActualId, alumnoActualData.matricula);
+                if (!mapa.has(folioActual)) {
+                    mapa.set(folioActual, {
+                        id: alumnoActualId,
+                        data: alumnoActualData,
+                        folio: folioActual
+                    });
+                }
+            }
+
+            cacheCredencialesPorFolio = mapa;
+            return mapa;
+        }
+
+        function renderizarResultadoFolio({ encontrado = false, folio = "", data = null, errorMsg = "" }) {
+            const box = document.getElementById("resultadoFolioBox");
+            if (!box) return;
+
+            if (errorMsg) {
+                box.style.borderColor = "rgba(248, 113, 113, 0.5)";
+                box.innerHTML = `<div style="color: #fca5a5; font-weight: 700;">${escaparHtml(errorMsg)}</div>`;
+                return;
+            }
+
+            if (!encontrado || !data) {
+                box.style.borderColor = "rgba(248, 113, 113, 0.5)";
+                box.innerHTML = `
+                    <div style="color: #fca5a5; font-weight: 800;">
+                        No se encontró ninguna credencial con el folio <span style="font-family: monospace;">${escaparHtml(folio)}</span>.
+                    </div>
+                `;
+                return;
+            }
+
+            const nombreCompleto = (data.nombreCompleto || data.nombre_completo || data.nombre || "SIN NOMBRE").toString().trim().toUpperCase();
+            const numeroControl = (data.matricula || data.numeroControl || data.numero_control || "-").toString().trim().toUpperCase();
+            const turno = (data.turno || "-").toString().trim().toUpperCase() || "-";
+            const estadoInscripcion = resolverEstadoInscripcion(data);
+            const esInscrito = estadoInscripcion === "INSCRITO";
+
+            const colorEstado = esInscrito ? "#86efac" : "#fca5a5";
+            const bgEstado = esInscrito ? "rgba(20, 83, 45, 0.45)" : "rgba(127, 29, 29, 0.45)";
+            const bordeEstado = esInscrito ? "rgba(74, 222, 128, 0.5)" : "rgba(248, 113, 113, 0.5)";
+
+            box.style.borderColor = "rgba(251, 191, 36, 0.4)";
+            box.innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.2);">
+                    <span style="font-family: monospace; font-size: 11px; font-weight: 900; color: #fcd34d;">FOLIO: ${escaparHtml(folio)}</span>
+                    <span style="font-size: 10px; font-weight: 900; color: ${colorEstado}; background: ${bgEstado}; border: 1px solid ${bordeEstado}; padding: 2px 8px; border-radius: 999px;">
+                        ${escaparHtml(estadoInscripcion)}
+                    </span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    <div>
+                        <div style="font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Nombre Completo</div>
+                        <div style="font-size: 12px; font-weight: 900; color: #ffffff;">${escaparHtml(nombreCompleto)}</div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div>
+                            <div style="font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Número de Control</div>
+                            <div style="font-size: 11px; font-weight: 800; color: #fef08a; font-family: monospace;">${escaparHtml(numeroControl)}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Turno</div>
+                            <div style="font-size: 11px; font-weight: 800; color: #e2e8f0;">${escaparHtml(turno)}</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Estado de Inscripción</div>
+                        <div style="font-size: 11px; font-weight: 900; color: ${colorEstado};">${escaparHtml(estadoInscripcion)}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        const formBuscarFolio = document.getElementById("formBuscarFolio");
+        const inputFolioBusqueda = document.getElementById("inputFolioBusqueda");
+        const btnBuscarFolio = document.getElementById("btnBuscarFolio");
+
+        if (formBuscarFolio && inputFolioBusqueda) {
+            formBuscarFolio.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const folioBuscado = normalizarFolioEntrada(inputFolioBusqueda.value);
+                inputFolioBusqueda.value = folioBuscado;
+
+                if (!folioBuscado) {
+                    renderizarResultadoFolio({ errorMsg: "Escribe un folio de seguridad para validar." });
+                    return;
+                }
+
+                if (btnBuscarFolio) btnBuscarFolio.disabled = true;
+                try {
+                    const mapaFolios = await obtenerMapaFolios();
+                    let registro = mapaFolios.get(folioBuscado);
+
+                    if (!registro) {
+                        const actualizado = await obtenerMapaFolios(true);
+                        registro = actualizado.get(folioBuscado);
+                    }
+
+                    if (!registro) {
+                        renderizarResultadoFolio({ encontrado: false, folio: folioBuscado });
+                        return;
+                    }
+
+                    renderizarResultadoFolio({
+                        encontrado: true,
+                        folio: folioBuscado,
+                        data: registro.data
+                    });
+                } catch (err) {
+                    console.error("Error al validar folio:", err);
+                    renderizarResultadoFolio({ errorMsg: "No se pudo consultar la base de credenciales." });
+                } finally {
+                    if (btnBuscarFolio) btnBuscarFolio.disabled = false;
+                }
+            });
         }
 
         function poblarCapaSeguridad(matricula, id) {
@@ -792,6 +1078,7 @@
                 const { id: alumnoId, data } = encontrado;
                 alumnoActualId = alumnoId;
                 alumnoActualData = data;
+                cacheCredencialesPorFolio = null;
                 try { localStorage.setItem(STORAGE_ULTIMO_ALUMNO_KEY, alumnoId); } catch (_) {}
 
                 actualizarEnlacesAlumno(alumnoId, data.matricula);
