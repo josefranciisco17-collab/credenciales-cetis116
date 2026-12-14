@@ -135,7 +135,6 @@
             letter-spacing: 0.25px;
         }
 
-        /* TARJETA CR80 EXACTA (54mm x 85.6mm) SIN FILTROS CORRUPTOS */
         .cr80-card {
             width: 54mm;
             height: 85.6mm;
@@ -282,6 +281,7 @@
             html, body {
                 width: var(--opalina-w, 215.9mm) !important;
                 height: auto !important;
+                min-height: 0 !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #ffffff !important;
@@ -297,17 +297,19 @@
             }
 
             .hoja-opalina {
+                display: block !important;
                 width: var(--opalina-w, 215.9mm) !important;
                 height: var(--opalina-h, 279.4mm) !important;
                 margin: 0 !important;
                 padding: 0 !important;
-                page-break-after: always;
-                break-after: page;
+                overflow: hidden !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
             }
 
-            .hoja-opalina:last-child {
-                page-break-after: auto;
-                break-after: auto;
+            .hoja-opalina .grid-opalina {
+                width: 100%;
+                height: 100%;
             }
 
             body.solo-frentes-hoja .hoja-opalina-reverso {
@@ -316,6 +318,17 @@
 
             body.solo-reversos-hoja .hoja-opalina-frente {
                 display: none !important;
+            }
+
+            body.solo-frentes-hoja .hoja-opalina-frente,
+            body.solo-reversos-hoja .hoja-opalina-reverso {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+
+            body:not(.solo-frentes-hoja):not(.solo-reversos-hoja) .hoja-opalina-frente {
+                page-break-after: always !important;
+                break-after: page !important;
             }
         }
     </style>
@@ -538,6 +551,7 @@
         let loteActivoActual = [];
         let offsetX = parseFloat(localStorage.getItem(KEYS.OFFSET_X) || "0") || 0;
         let offsetY = parseFloat(localStorage.getItem(KEYS.OFFSET_Y) || "0") || 0;
+        let imprimiendoEnCurso = false;
 
         function detectarEntornoImpresora() {
             const ua = navigator.userAgent || "";
@@ -979,8 +993,9 @@
             await Promise.all(imgs.map(img => {
                 if (!img.src || img.complete) return Promise.resolve();
                 return new Promise(resolve => {
-                    img.addEventListener("load", resolve, { once: true });
-                    img.addEventListener("error", resolve, { once: true });
+                    const timer = setTimeout(resolve, 1500);
+                    img.addEventListener("load", () => { clearTimeout(timer); resolve(); }, { once: true });
+                    img.addEventListener("error", () => { clearTimeout(timer); resolve(); }, { once: true });
                 });
             }));
         }
@@ -1130,28 +1145,43 @@
         };
 
         window.imprimirPaso = async function(modo) {
-            await reconstruirHojasYPreview();
-            const clases = [];
+            if (imprimiendoEnCurso) return;
+            imprimiendoEnCurso = true;
 
-            if (modo === "frente") {
-                clases.push("solo-frentes-hoja");
-            } else if (modo === "reverso") {
-                clases.push("solo-reversos-hoja");
-            } else if (modo === "prueba") {
-                clases.push("modo-prueba-guias");
-            }
+            try {
+                const contReal = document.getElementById("contenedorImpresionReal");
+                if (!contReal || !contReal.innerHTML.trim()) {
+                    await reconstruirHojasYPreview();
+                } else {
+                    await esperarImagenesListas(contReal);
+                }
 
-            document.body.className = clases.join(" ");
-            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-            window.print();
+                document.body.classList.remove("solo-frentes-hoja", "solo-reversos-hoja", "modo-prueba-guias");
+                if (modo === "frente") {
+                    document.body.classList.add("solo-frentes-hoja");
+                } else if (modo === "reverso") {
+                    document.body.classList.add("solo-reversos-hoja");
+                } else if (modo === "prueba") {
+                    document.body.classList.add("modo-prueba-guias");
+                }
 
-            if (modo === "frente" || modo === "reverso" || modo === "ambas") {
-                await registrarEmisionesLoteFirestore(loteActivoActual, modo);
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                window.print();
+
+                if (modo === "frente" || modo === "reverso" || modo === "ambas") {
+                    await registrarEmisionesLoteFirestore(loteActivoActual, modo);
+                }
+            } finally {
+                setTimeout(() => {
+                    document.body.classList.remove("solo-frentes-hoja", "solo-reversos-hoja", "modo-prueba-guias");
+                    imprimiendoEnCurso = false;
+                }, 400);
             }
         };
 
         window.addEventListener("afterprint", () => {
-            document.body.className = "";
+            document.body.classList.remove("solo-frentes-hoja", "solo-reversos-hoja", "modo-prueba-guias");
+            imprimiendoEnCurso = false;
         });
 
         ["selectImpresoraPerfil", "cantidadCredenciales", "medidaOpalina", "giroOpalina", "selectGuiasCorte"].forEach(id => {
