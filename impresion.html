@@ -301,10 +301,9 @@
                 align-items: center !important;
                 justify-content: center !important;
                 width: var(--opalina-w, 215.9mm) !important;
-                height: var(--opalina-h, 279.4mm) !important;
                 margin: 0 !important;
-                padding: 0 !important;
-                overflow: hidden !important;
+                padding: 10mm 0 !important;
+                overflow: visible !important;
                 break-inside: avoid;
                 page-break-inside: avoid;
             }
@@ -324,13 +323,21 @@
 
             body.solo-frentes-hoja .hoja-opalina-frente,
             body.solo-reversos-hoja .hoja-opalina-reverso {
+                height: auto !important;
                 page-break-after: auto !important;
                 break-after: auto !important;
             }
 
             body:not(.solo-frentes-hoja):not(.solo-reversos-hoja) .hoja-opalina-frente {
+                height: var(--opalina-h, 279.4mm) !important;
+                padding: 0 !important;
                 page-break-after: always !important;
                 break-after: page !important;
+            }
+
+            body:not(.solo-frentes-hoja):not(.solo-reversos-hoja) .hoja-opalina-reverso {
+                height: var(--opalina-h, 279.4mm) !important;
+                padding: 0 !important;
             }
         }
     </style>
@@ -1167,6 +1174,7 @@
                     document.body.classList.add("modo-prueba-guias");
                 }
 
+                void document.body.offsetHeight;
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
                 window.print();
 
