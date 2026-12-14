@@ -2,11 +2,19 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>Centro de Impresión - Credenciales CETis No. 116</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
+        :root {
+            --bg-canvas: #0b0e14;
+            --bg-panel: #121722;
+            --bg-card: #161c28;
+            --bg-btn-sec: #1b2230;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+        }
+
         * {
             box-sizing: border-box;
             -webkit-print-color-adjust: exact !important;
@@ -14,10 +22,18 @@
             color-adjust: exact !important;
         }
 
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
-            background-color: #070b14;
-            color: #e2e8f0;
-            font-family: Arial, Helvetica, sans-serif;
+            background:
+                radial-gradient(circle at 86% 4%, rgba(153, 27, 27, 0.18), transparent 40%),
+                radial-gradient(circle at 12% 18%, rgba(217, 119, 6, 0.09), transparent 36%),
+                var(--bg-canvas);
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             margin: 0;
             padding: 16px;
             display: flex;
@@ -29,15 +45,15 @@
 
         .contenedor-app {
             width: 100%;
-            max-width: 420px;
+            max-width: 440px;
             display: flex;
             flex-direction: column;
             gap: 12px;
         }
 
         .card-panel {
-            background: #0f172a;
-            border: 1px solid rgba(212, 178, 111, 0.35);
+            background: rgba(18, 23, 34, 0.94);
+            border: 1px solid var(--border-subtle);
             border-radius: 14px;
             padding: 14px;
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
@@ -73,8 +89,8 @@
         }
 
         .spec-box {
-            background: #1e293b;
-            border: 1px solid #334155;
+            background: #161c28;
+            border: 1px solid rgba(148, 163, 184, 0.18);
             border-radius: 8px;
             padding: 6px 8px;
         }
@@ -95,9 +111,9 @@
 
         select, input[type="text"] {
             width: 100%;
-            background: #1e293b;
+            background: #161c28;
             color: #f8fafc;
-            border: 1px solid #475569;
+            border: 1px solid rgba(148, 163, 184, 0.25);
             border-radius: 8px;
             padding: 7px 9px;
             font-size: 11px;
@@ -119,15 +135,17 @@
             letter-spacing: 0.25px;
         }
 
+        /* TARJETA CR80 EXACTA (54mm x 85.6mm) SIN FILTROS CORRUPTOS */
         .cr80-card {
             width: 54mm;
             height: 85.6mm;
-            background-color: #fcfaf5;
+            background: linear-gradient(135deg, #fdfbf7 0%, #f5efe2 55%, #ebe1cd 100%);
             color: #0f172a;
             position: relative;
             overflow: hidden;
             border-radius: 0;
             border: none;
+            isolation: isolate;
         }
 
         .folio-etiqueta {
@@ -181,6 +199,8 @@
             justify-content: center;
             position: relative;
             overflow: hidden;
+            margin: 0;
+            padding: 0;
         }
 
         .grid-opalina {
@@ -189,6 +209,7 @@
             gap: 6mm 8mm;
             justify-content: center;
             align-content: center;
+            position: relative;
         }
 
         .hoja-opalina-reverso .grid-opalina {
@@ -199,13 +220,13 @@
             width: 54mm;
             height: 85.6mm;
             position: relative;
+            overflow: visible;
         }
 
-        .slot-opalina.con-borde::before,
         .slot-opalina.con-borde::after {
             content: "";
             position: absolute;
-            inset: -1.2mm;
+            inset: -1mm;
             border: 0.25mm dashed #94a3b8;
             pointer-events: none;
             z-index: 10;
@@ -213,7 +234,7 @@
 
         .hoja-opalina-reverso .slot-opalina .cr80-card {
             transform: rotate(var(--opalina-rot-rev, 0deg));
-            transform-origin: center center;
+            transform-origin: 27mm 42.8mm;
         }
 
         body.modo-prueba-guias .cr80-card {
@@ -226,7 +247,7 @@
 
         .visor-hoja-wrap {
             width: 100%;
-            background: #020617;
+            background: #070b14;
             border: 1px solid #1e293b;
             border-radius: 12px;
             padding: 12px;
@@ -258,19 +279,28 @@
                 display: none !important;
             }
 
-            body {
+            html, body {
                 width: var(--opalina-w, 215.9mm) !important;
+                height: auto !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #ffffff !important;
                 display: block !important;
+                overflow: visible !important;
             }
 
             #contenedorImpresionReal {
                 display: block !important;
+                width: var(--opalina-w, 215.9mm) !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
 
             .hoja-opalina {
+                width: var(--opalina-w, 215.9mm) !important;
+                height: var(--opalina-h, 279.4mm) !important;
+                margin: 0 !important;
+                padding: 0 !important;
                 page-break-after: always;
                 break-after: page;
             }
@@ -287,10 +317,6 @@
             body.solo-reversos-hoja .hoja-opalina-frente {
                 display: none !important;
             }
-
-            body.calidad-foto-nitido .cr80-card {
-                filter: contrast(1.22) saturate(1.36) brightness(0.96) !important;
-            }
         }
     </style>
     <style id="estiloPaginaDinamico">
@@ -300,18 +326,18 @@
         }
     </style>
 </head>
-<body class="calidad-foto-nitido">
+<body>
 
     <div class="contenedor-app no-print">
 
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-            <a id="linkCredencial" href="./credencial.html" style="font-size: 11px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); padding: 7px 12px; border-radius: 9px; text-decoration: none; font-weight: bold;">
+            <a id="linkCredencial" href="./credencial.html" style="font-size: 11px; background: #121722; color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); padding: 7px 12px; border-radius: 9px; text-decoration: none; font-weight: bold;">
                 ⬅ Credencial
             </a>
             <span style="font-size: 11px; font-weight: 900; color: #fcd34d; letter-spacing: 0.4px; text-transform: uppercase;">
                 Centro de Impresión
             </span>
-            <a href="./index.html" style="font-size: 11px; background: #0f172a; color: #e2e8f0; border: 1px solid #334155; padding: 7px 12px; border-radius: 9px; text-decoration: none; font-weight: bold;">
+            <a href="./index.html" style="font-size: 11px; background: #121722; color: #e2e8f0; border: 1px solid #334155; padding: 7px 12px; border-radius: 9px; text-decoration: none; font-weight: bold;">
                 Padrón
             </a>
         </div>
@@ -347,19 +373,19 @@
                     </div>
                     <div class="spec-box">
                         <div class="spec-label">Calidad / Escala</div>
-                        <div id="specCalidad" class="spec-val">Foto Nítido • 100%</div>
+                        <div id="specCalidad" class="spec-val">Escala 100% (Real)</div>
                     </div>
                 </div>
 
                 <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.28); border-radius: 9px; padding: 7px 9px; font-size: 10px; color: #fde68a; line-height: 1.35;">
-                    <strong>Ajuste recomendado en Brother:</strong> Papel <em>Otro papel brillante / Grueso</em> • Calidad <em>Óptima</em> • Tamaño de página <em>Carta / 100% (Sin ajustar a página)</em>.
+                    <strong>Al voltear la hoja para reverso:</strong> Gira la hoja horizontalmente (como página de libro) sin cambiar cuál borde entra primero. En el cuadro de impresión selecciona <em>Escala: 100% / Tamaño real</em> y <em>Márgenes: Ninguno</em>.
                 </div>
             </div>
         </div>
 
         <div class="card-panel">
             <div class="titulo-seccion">
-                <span>📐 Hoja, Lote y Calidad</span>
+                <span>📐 Hoja, Lote y Orientación</span>
                 <span id="badgeRecursos" class="badge-estado">Verificando imágenes...</span>
             </div>
 
@@ -388,23 +414,23 @@
                 </div>
 
                 <div>
-                    <label class="lbl" for="selectCalidadColor">Perfil de Color</label>
-                    <select id="selectCalidadColor">
-                        <option value="foto" selected>Foto Nítido (Opalina 220g)</option>
-                        <option value="normal">Estándar (Colores originales)</option>
-                    </select>
-                </div>
-
-                <div>
                     <label class="lbl" for="giroOpalina">Rotación del Reverso</label>
                     <select id="giroOpalina">
                         <option value="0deg" selected>0° Normal (volteo lateral)</option>
                         <option value="180deg">180° (volteo vertical)</option>
                     </select>
                 </div>
+
+                <div>
+                    <label class="lbl" for="selectGuiasCorte">Guías de Corte</label>
+                    <select id="selectGuiasCorte">
+                        <option value="si" selected>Con línea punteada</option>
+                        <option value="no">Sin línea punteada</option>
+                    </select>
+                </div>
             </div>
 
-            <div id="resumenLoteActivo" style="margin-top: 8px; background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 6px 9px; font-size: 10px; color: #cbd5e1;">
+            <div id="resumenLoteActivo" style="margin-top: 8px; background: #161c28; border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 8px; padding: 6px 9px; font-size: 10px; color: #cbd5e1;">
                 Lote activo: preparando...
             </div>
         </div>
@@ -412,7 +438,7 @@
         <div class="card-panel">
             <div class="titulo-seccion">
                 <span>🎯 Calibración Milimétrica Reverso</span>
-                <button type="button" onclick="window.resetCalibracion()" style="background: #1e293b; color: #fcd34d; border: 1px solid #475569; border-radius: 6px; padding: 2px 7px; font-size: 9px; font-weight: 800; cursor: pointer;">
+                <button type="button" onclick="window.resetCalibracion()" style="background: #161c28; color: #fcd34d; border: 1px solid #475569; border-radius: 6px; padding: 2px 7px; font-size: 9px; font-weight: 800; cursor: pointer;">
                     Reiniciar 0 mm
                 </button>
             </div>
@@ -422,8 +448,8 @@
                     <div class="spec-label">Horizontal (X)</div>
                     <div id="valOffsetX" style="font-size: 13px; font-weight: 900; color: #fcd34d; margin: 4px 0;">0.0 mm</div>
                     <div style="display: flex; justify-content: center; gap: 6px;">
-                        <button type="button" onclick="window.ajustarOffset('x', -0.5)" style="background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;">-0.5</button>
-                        <button type="button" onclick="window.ajustarOffset('x', 0.5)" style="background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;">+0.5</button>
+                        <button type="button" onclick="window.ajustarOffset('x', -0.5)" style="background: #0b0e14; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;">-0.5</button>
+                        <button type="button" onclick="window.ajustarOffset('x', 0.5)" style="background: #0b0e14; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;">+0.5</button>
                     </div>
                 </div>
 
@@ -431,8 +457,8 @@
                     <div class="spec-label">Vertical (Y)</div>
                     <div id="valOffsetY" style="font-size: 13px; font-weight: 900; color: #fcd34d; margin: 4px 0;">0.0 mm</div>
                     <div style="display: flex; justify-content: center; gap: 6px;">
-                        <button type="button" onclick="window.ajustarOffset('y', -0.5)" style="background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;">-0.5</button>
-                        <button type="button" onclick="window.ajustarOffset('y', 0.5)" style="background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;">+0.5</button>
+                        <button type="button" onclick="window.ajustarOffset('y', -0.5)" style="background: #0b0e14; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;">-0.5</button>
+                        <button type="button" onclick="window.ajustarOffset('y', 0.5)" style="background: #0b0e14; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;">+0.5</button>
                     </div>
                 </div>
             </div>
@@ -445,7 +471,7 @@
                     <button id="btnTabFrente" type="button" onclick="window.cambiarVistaPrevia('frente')" style="background: #fcd34d; color: #0f172a; border: none; border-radius: 6px; padding: 3px 8px; font-size: 9px; font-weight: 900; cursor: pointer;">
                         Cara 1: Frente
                     </button>
-                    <button id="btnTabReverso" type="button" onclick="window.cambiarVistaPrevia('reverso')" style="background: #1e293b; color: #cbd5e1; border: 1px solid #475569; border-radius: 6px; padding: 3px 8px; font-size: 9px; font-weight: 900; cursor: pointer;">
+                    <button id="btnTabReverso" type="button" onclick="window.cambiarVistaPrevia('reverso')" style="background: #161c28; color: #cbd5e1; border: 1px solid #475569; border-radius: 6px; padding: 3px 8px; font-size: 9px; font-weight: 900; cursor: pointer;">
                         Cara 2: Reverso
                     </button>
                 </div>
@@ -468,7 +494,7 @@
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                <button type="button" onclick="window.imprimirPaso('frente')" style="font-weight: 900; padding: 11px 8px; border-radius: 10px; background: #1e293b; color: #fde68a; border: 1px solid #d4b26f; cursor: pointer; font-size: 10.5px; text-transform: uppercase;">
+                <button type="button" onclick="window.imprimirPaso('frente')" style="font-weight: 900; padding: 11px 8px; border-radius: 10px; background: #161c28; color: #fde68a; border: 1px solid #d4b26f; cursor: pointer; font-size: 10.5px; text-transform: uppercase;">
                     1️⃣ Imprimir Frentes
                 </button>
                 <button type="button" onclick="window.imprimirPaso('reverso')" style="font-weight: 900; padding: 11px 8px; border-radius: 10px; background: #4a0e1e; color: #fcd34d; border: 1px solid #fbbf24; cursor: pointer; font-size: 10.5px; text-transform: uppercase;">
@@ -480,7 +506,7 @@
                 🖨️ Imprimir Ambas Caras (2 Páginas)
             </button>
 
-            <button type="button" onclick="window.imprimirPaso('prueba')" style="width: 100%; font-weight: 800; padding: 8px 12px; border-radius: 9px; cursor: pointer; font-size: 10px; text-transform: uppercase; background: #0f172a; color: #94a3b8; border: 1px dashed #475569;">
+            <button type="button" onclick="window.imprimirPaso('prueba')" style="width: 100%; font-weight: 800; padding: 8px 12px; border-radius: 9px; cursor: pointer; font-size: 10px; text-transform: uppercase; background: #0b0e14; color: #94a3b8; border: 1px dashed #475569;">
                 🧪 Imprimir Hoja de Prueba (Solo Guías / Sin Tinta)
             </button>
         </div>
@@ -498,7 +524,7 @@
             CANTIDAD: "cetis116_cantidad_por_hoja",
             MEDIDA: "cetis116_medida_opalina",
             GIRO: "cetis116_giro_opalina_v2",
-            CALIDAD: "cetis116_imp_calidad",
+            GUIAS: "cetis116_imp_guias",
             OFFSET_X: "cetis116_imp_dx_mm",
             OFFSET_Y: "cetis116_imp_dy_mm",
             LOTE: "cetis116_lote_seleccionados_ids",
@@ -617,22 +643,7 @@
 
             return `
                 <div class="cr80-card">
-                    <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="bgGradImp" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#fdfbf7"/>
-                                <stop offset="50%" stop-color="#f5efe2"/>
-                                <stop offset="100%" stop-color="#ebe1cd"/>
-                            </linearGradient>
-                            <pattern id="gridGuillocheImp" width="12" height="12" patternUnits="userSpaceOnUse">
-                                <path d="M 12 0 L 0 12 M 0 0 L 12 12" fill="none" stroke="#c59b4d" stroke-width="0.35" stroke-opacity="0.22"/>
-                            </pattern>
-                        </defs>
-                        <rect width="204" height="323" fill="url(#bgGradImp)"/>
-                        <rect width="204" height="323" fill="url(#gridGuillocheImp)"/>
-                        <path d="M -10 75 Q 60 55 120 80 T 215 65 L 215 323 L -10 323 Z" fill="#c59b4d" fill-opacity="0.08"/>
-                        <path d="M 0 185 L 55 323 L 0 323 Z" fill="#c59b4d" fill-opacity="0.12"/>
-                    </svg>
+                    <div style="position: absolute; inset: 0; background-image: repeating-linear-gradient(45deg, rgba(197, 155, 77, 0.08) 0, rgba(197, 155, 77, 0.08) 0.3mm, transparent 0.3mm, transparent 3mm), repeating-linear-gradient(-45deg, rgba(197, 155, 77, 0.08) 0, rgba(197, 155, 77, 0.08) 0.3mm, transparent 0.3mm, transparent 3mm); z-index: 1; pointer-events: none;"></div>
                     <img src="logo116.png" alt="" style="position: absolute; top: 29mm; left: 12mm; width: 30mm; height: 30mm; object-fit: contain; opacity: 0.09; z-index: 1; pointer-events: none;">
 
                     <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between;">
@@ -680,7 +691,7 @@
                                 </div>
 
                                 <div style="display: flex; gap: 1.35mm; align-items: stretch; margin-bottom: 1.3mm;">
-                                    <div style="width: 19.6mm; height: 25.4mm; background-color: #e2e8f0; border: 0.5mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.6mm; overflow: hidden; box-shadow: 0 1.5px 4px rgba(0,0,0,0.15); flex-shrink: 0;">
+                                    <div style="width: 19.6mm; height: 25.4mm; background-color: #e2e8f0; border: 0.5mm solid #4a0e1e; outline: 0.3mm solid #c59b4d; border-radius: 1.6mm; overflow: hidden; flex-shrink: 0;">
                                         ${fotoSrc ? `<img src="${fotoSrc}" alt="Foto Alumno" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">` : ""}
                                     </div>
 
@@ -738,26 +749,12 @@
 
             return `
                 <div class="cr80-card">
-                    <svg style="position: absolute; top: 0; left: 0; width: 54mm; height: 85.6mm; z-index: 1; pointer-events: none;" viewBox="0 0 204 323" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="bgGradRevImp" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#fdfbf7"/>
-                                <stop offset="50%" stop-color="#f5efe2"/>
-                                <stop offset="100%" stop-color="#ebe1cd"/>
-                            </linearGradient>
-                            <pattern id="gridGuillocheRevImp" width="12" height="12" patternUnits="userSpaceOnUse">
-                                <path d="M 12 0 L 0 12 M 0 0 L 12 12" fill="none" stroke="#c59b4d" stroke-width="0.35" stroke-opacity="0.22"/>
-                            </pattern>
-                        </defs>
-                        <rect width="204" height="323" fill="url(#bgGradRevImp)"/>
-                        <rect width="204" height="323" fill="url(#gridGuillocheRevImp)"/>
-                        <circle cx="102" cy="162" r="56" fill="none" stroke="#c59b4d" stroke-width="0.55" stroke-dasharray="3,2" stroke-opacity="0.35"/>
-                    </svg>
+                    <div style="position: absolute; inset: 0; background-image: repeating-linear-gradient(45deg, rgba(197, 155, 77, 0.08) 0, rgba(197, 155, 77, 0.08) 0.3mm, transparent 0.3mm, transparent 3mm), repeating-linear-gradient(-45deg, rgba(197, 155, 77, 0.08) 0, rgba(197, 155, 77, 0.08) 0.3mm, transparent 0.3mm, transparent 3mm); z-index: 1; pointer-events: none;"></div>
                     <img src="logo116.png" alt="" style="position: absolute; top: 28mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.07; z-index: 1; pointer-events: none;">
 
                     <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; display: flex; flex-direction: column; justify-content: space-between;">
                         <div style="padding: 1.8mm 2mm 0 2mm;">
-                            <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; overflow: hidden;">
+                            <div style="background-color: #ffffff; border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; overflow: hidden;">
                                 <div style="background-color: #4a0e1e; color: #fcd34d; font-size: 4.5pt; font-weight: 900; text-align: center; padding: 0.8mm 1mm; letter-spacing: 0.35px; text-transform: uppercase;">
                                     PERIODOS / SEMESTRES SEP
                                 </div>
@@ -777,12 +774,12 @@
                         </div>
 
                         <div style="padding: 0 2mm 1.3mm 2mm; display: flex; flex-direction: column; gap: 1.4mm;">
-                            <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1.1mm 1.5mm;">
+                            <div style="background-color: #ffffff; border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1.1mm 1.5mm;">
                                 <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                                     <tr>
                                         <td style="width: 68%; vertical-align: bottom; text-align: center; padding-right: 1.5mm; border-right: 0.25mm dashed #cbd5e1;">
                                             <div style="height: 11.2mm; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                                                ${firmaAlumnoSrc ? `<img src="${firmaAlumnoSrc}" alt="Firma Alumno" style="max-height: 10.6mm; max-width: 100%; object-fit: contain; display: block; opacity: 1;">` : ""}
+                                                ${firmaAlumnoSrc ? `<img src="${firmaAlumnoSrc}" alt="Firma Alumno" style="max-height: 10.6mm; max-width: 100%; object-fit: contain; display: block;">` : ""}
                                             </div>
                                             <div style="border-top: 0.3mm solid #0f172a; padding-top: 0.35mm; font-size: 4.5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px;">
                                                 FIRMA DEL ALUMNO
@@ -795,11 +792,11 @@
                                 </table>
                             </div>
 
-                            <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1mm 1.4mm; text-align: center;">
+                            <div style="background-color: #ffffff; border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1mm 1.4mm; text-align: center;">
                                 <div style="font-size: 4.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.25px;">
                                     DIRECCIÓN DEL PLANTEL
                                 </div>
-                                <div style="font-size: 4.6pt; font-weight: 800; color: #0f172a; text-transform: uppercase; line-height: 1.2; margin-top: 0.25mm;">
+                                <div style="font-size: 4.5pt; font-weight: 800; color: #0f172a; text-transform: uppercase; line-height: 1.2; margin-top: 0.25mm; word-wrap: break-word;">
                                     ${direccion}
                                 </div>
                             </div>
@@ -807,23 +804,23 @@
                             <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                                 <tr>
                                     <td style="width: 68%; padding-right: 1.2mm; vertical-align: bottom;">
-                                        <div style="height: 23.2mm; background-color: rgba(255, 255, 255, 0.94); border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1mm 1.2mm 1.2mm 1.2mm; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; position: relative; overflow: hidden;">
+                                        <div style="height: 23.2mm; background-color: #ffffff; border: 0.35mm solid #4a0e1e; border-radius: 1.6mm; padding: 1mm 1.2mm 1.2mm 1.2mm; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; position: relative; overflow: hidden;">
                                             <div style="width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0;">
-                                                <img src="firma.png" alt="Firma Director" style="max-width: 21.5mm; max-height: 8.2mm; object-fit: contain; display: block; pointer-events: none; mix-blend-mode: multiply;">
+                                                <img src="firma.png" alt="Firma Director" style="max-width: 21.5mm; max-height: 8.2mm; object-fit: contain; display: block;">
                                             </div>
-                                            <div style="width: 100%; font-size: 5.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.05; letter-spacing: 0.15px; padding-bottom: 0.45mm;">
+                                            <div style="width: 100%; font-size: 5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; line-height: 1.05; letter-spacing: 0.1px; padding-bottom: 0.45mm;">
                                                 LIC. JOSÉ MARCELO OLEA
                                             </div>
-                                            <div style="width: 92%; border-top: 0.25mm solid #0f172a; padding-top: 0.35mm; font-size: 4.3pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.1;">
+                                            <div style="width: 92%; border-top: 0.25mm solid #0f172a; padding-top: 0.35mm; font-size: 4.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.15px; line-height: 1.1;">
                                                 DIRECTOR DEL PLANTEL
                                             </div>
-                                            <div style="font-size: 4.1pt; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.25px; margin-top: 0.35mm; line-height: 1.1;">
+                                            <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.2px; margin-top: 0.35mm; line-height: 1.1;">
                                                 SEP • SEMS • DGETI
                                             </div>
                                         </div>
                                     </td>
                                     <td style="width: 32%; vertical-align: bottom;">
-                                        <div style="height: 23.2mm; background-color: rgba(255, 255, 255, 0.96); border: 0.35mm solid #c59b4d; border-radius: 1.6mm; padding: 1.1mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                                        <div style="height: 23.2mm; background-color: #ffffff; border: 0.35mm solid #c59b4d; border-radius: 1.6mm; padding: 1.1mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
                                             <div style="font-size: 4.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.4mm;">
                                                 VERIFY
                                             </div>
@@ -835,10 +832,10 @@
                         </div>
 
                         <div style="width: 54mm; height: 5.5mm; background-color: #4a0e1e; border-top: 0.5mm solid #c59b4d; padding: 0 2.2mm; display: flex; align-items: center; justify-content: space-between;">
-                            <span style="font-size: 4.8pt; color: #ffffff; font-weight: 800; letter-spacing: 0.2px; line-height: 1.1; white-space: nowrap;">
+                            <span style="font-size: 4.7pt; color: #ffffff; font-weight: 800; letter-spacing: 0.15px; line-height: 1.1; white-space: nowrap;">
                                 SISTEMA ESCOLARIZADO
                             </span>
-                            <span style="font-size: 4.8pt; color: #fcd34d; font-weight: 900; line-height: 1.1; white-space: nowrap;">
+                            <span style="font-size: 4.7pt; color: #fcd34d; font-weight: 900; line-height: 1.1; white-space: nowrap;">
                                 SEP 2026
                             </span>
                         </div>
@@ -991,11 +988,9 @@
         function actualizarVariablesCss() {
             const selMedida = document.getElementById("medidaOpalina");
             const selGiro = document.getElementById("giroOpalina");
-            const selCalidad = document.getElementById("selectCalidadColor");
 
             const [anchoMm, altoMm, reglaPage] = (selMedida?.value || "215.9mm|279.4mm|letter portrait").split("|");
             const rotRev = selGiro?.value || "0deg";
-            const calidad = selCalidad?.value || "foto";
 
             document.documentElement.style.setProperty("--opalina-w", anchoMm);
             document.documentElement.style.setProperty("--opalina-h", altoMm);
@@ -1008,7 +1003,6 @@
 
             const textoMedida = selMedida ? selMedida.options[selMedida.selectedIndex].text.split(" ")[0] : "Carta";
             document.getElementById("specPapel").textContent = `${textoMedida} • Opalina 220g`;
-            document.getElementById("specCalidad").textContent = calidad === "foto" ? "Foto Nítido • 100%" : "Estándar • 100%";
 
             const styleTag = document.getElementById("estiloPaginaDinamico");
             if (styleTag) styleTag.textContent = `@page { size: ${reglaPage}; margin: 0; }`;
@@ -1020,6 +1014,7 @@
             if (!alumnoActualData || !alumnoActualId) return;
 
             const cantidadReq = Math.min(6, Math.max(1, parseInt(document.getElementById("cantidadCredenciales")?.value || "2", 10) || 2));
+            const conGuias = (document.getElementById("selectGuiasCorte")?.value || "si") === "si";
             const { anchoMm, altoMm } = actualizarVariablesCss();
 
             const poolAlumnos = await obtenerLoteHastaSeisAlumnos(alumnoActualData, alumnoActualId);
@@ -1038,9 +1033,10 @@
 
             const colsOpalina = cantidadReq === 1 ? 1 : cantidadReq <= 4 ? 2 : 3;
             document.documentElement.style.setProperty("--opalina-cols", String(colsOpalina));
+            const claseBorde = conGuias ? " con-borde" : "";
 
             const slotsFrenteOp = loteActivo.map(item =>
-                `<div class="slot-opalina con-borde">${crearAnversoHtml(item.data, item.id)}</div>`
+                `<div class="slot-opalina${claseBorde}">${crearAnversoHtml(item.data, item.id)}</div>`
             );
 
             const slotsReversoOp = [];
@@ -1051,7 +1047,7 @@
                 [...fila].reverse().forEach((item, offset) => {
                     const claveQr = `qrOpRev_${inicio}_${offset}`;
                     mapaQr[claveQr] = item.id;
-                    slotsReversoOp.push(`<div class="slot-opalina con-borde">${crearReversoHtml(item.data, claveQr)}</div>`);
+                    slotsReversoOp.push(`<div class="slot-opalina${claseBorde}">${crearReversoHtml(item.data, claveQr)}</div>`);
                 });
             }
 
@@ -1099,14 +1095,14 @@
                     btnF.style.background = "#fcd34d";
                     btnF.style.color = "#0f172a";
                     btnF.style.border = "none";
-                    btnR.style.background = "#1e293b";
+                    btnR.style.background = "#161c28";
                     btnR.style.color = "#cbd5e1";
                     btnR.style.border = "1px solid #475569";
                 } else {
                     btnR.style.background = "#fcd34d";
                     btnR.style.color = "#0f172a";
                     btnR.style.border = "none";
-                    btnF.style.background = "#1e293b";
+                    btnF.style.background = "#161c28";
                     btnF.style.color = "#cbd5e1";
                     btnF.style.border = "1px solid #475569";
                 }
@@ -1135,9 +1131,7 @@
 
         window.imprimirPaso = async function(modo) {
             await reconstruirHojasYPreview();
-            const calidad = document.getElementById("selectCalidadColor")?.value || "foto";
             const clases = [];
-            if (calidad === "foto") clases.push("calidad-foto-nitido");
 
             if (modo === "frente") {
                 clases.push("solo-frentes-hoja");
@@ -1148,6 +1142,7 @@
             }
 
             document.body.className = clases.join(" ");
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
             window.print();
 
             if (modo === "frente" || modo === "reverso" || modo === "ambas") {
@@ -1156,17 +1151,16 @@
         };
 
         window.addEventListener("afterprint", () => {
-            const calidad = document.getElementById("selectCalidadColor")?.value || "foto";
-            document.body.className = calidad === "foto" ? "calidad-foto-nitido" : "";
+            document.body.className = "";
         });
 
-        ["selectImpresoraPerfil", "cantidadCredenciales", "medidaOpalina", "selectCalidadColor", "giroOpalina"].forEach(id => {
+        ["selectImpresoraPerfil", "cantidadCredenciales", "medidaOpalina", "giroOpalina", "selectGuiasCorte"].forEach(id => {
             document.getElementById(id)?.addEventListener("change", (e) => {
                 if (id === "selectImpresoraPerfil") localStorage.setItem(KEYS.IMPRESORA, e.target.value);
                 if (id === "cantidadCredenciales") localStorage.setItem(KEYS.CANTIDAD, e.target.value);
                 if (id === "medidaOpalina") localStorage.setItem(KEYS.MEDIDA, e.target.value);
                 if (id === "giroOpalina") localStorage.setItem(KEYS.GIRO, e.target.value);
-                if (id === "selectCalidadColor") localStorage.setItem(KEYS.CALIDAD, e.target.value);
+                if (id === "selectGuiasCorte") localStorage.setItem(KEYS.GUIAS, e.target.value);
                 reconstruirHojasYPreview();
             });
         });
@@ -1204,8 +1198,8 @@
             if (medGuardada) document.getElementById("medidaOpalina").value = medGuardada;
             const giroGuardado = localStorage.getItem(KEYS.GIRO);
             if (giroGuardado) document.getElementById("giroOpalina").value = giroGuardado;
-            const calGuardada = localStorage.getItem(KEYS.CALIDAD);
-            if (calGuardada) document.getElementById("selectCalidadColor").value = calGuardada;
+            const guiasGuardada = localStorage.getItem(KEYS.GUIAS);
+            if (guiasGuardada) document.getElementById("selectGuiasCorte").value = guiasGuardada;
 
             const encontrado = await resolverAlumno();
             if (!encontrado) {
