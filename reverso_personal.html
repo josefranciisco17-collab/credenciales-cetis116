@@ -133,49 +133,59 @@
 
             <img src="logo116.png" alt="" style="position: absolute; top: 28mm; left: 11mm; width: 32mm; height: 32mm; object-fit: contain; opacity: 0.07; z-index: 1; pointer-events: none;">
 
-            <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; padding: 1.5mm 1.9mm; display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="position: relative; z-index: 2; width: 54mm; height: 85.6mm; padding: 1.2mm 1.8mm; display: flex; flex-direction: column; justify-content: space-between;">
 
                 <!-- Encabezado Reverso -->
-                <div style="background-color: #4a0e1e; border-bottom: 0.6mm solid #c59b4d; border-radius: 1.4mm; padding: 1mm 1.2mm; text-align: center;">
-                    <div id="subtituloReverso" style="font-size: 4.5pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.3px; text-transform: uppercase;">
+                <div style="background-color: #4a0e1e; border-bottom: 0.5mm solid #c59b4d; border-radius: 1.3mm; padding: 0.8mm 1.1mm; text-align: center;">
+                    <div style="font-size: 4.3pt; font-weight: 800; color: #fcd34d; letter-spacing: 0.3px; text-transform: uppercase;">
                         IDENTIFICACIÓN OFICIAL DEL PLANTEL
                     </div>
-                    <div style="font-size: 6.2pt; font-weight: 900; color: #ffffff; text-transform: uppercase; margin-top: 0.15mm; line-height: 1.12;">
+                    <div style="font-size: 6pt; font-weight: 900; color: #ffffff; text-transform: uppercase; margin-top: 0.1mm; line-height: 1.08;">
                         CETIS NO. 116 • "ANTONIA NAVA DE CATALÁN"
                     </div>
                 </div>
 
                 <!-- Dirección, Vigencia y C.C.T. -->
-                <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.3mm solid #94a3b8; border-radius: 1.3mm; padding: 0.9mm 1.2mm;">
-                    <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">DIRECCIÓN DEL PLANTEL:</div>
-                    <div id="revDireccion" style="font-size: 4.65pt; font-weight: 800; color: #1e293b; text-transform: uppercase; line-height: 1.18; margin-top: 0.15mm; margin-bottom: 0.55mm;">
+                <div style="background-color: rgba(255, 255, 255, 0.94); border: 0.3mm solid #94a3b8; border-radius: 1.2mm; padding: 0.7mm 1.1mm;">
+                    <div style="font-size: 3.9pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">DIRECCIÓN DEL PLANTEL:</div>
+                    <div id="revDireccion" style="font-size: 4.45pt; font-weight: 800; color: #1e293b; text-transform: uppercase; line-height: 1.15; margin-top: 0.1mm; margin-bottom: 0.4mm;">
                         CIUDAD RENACIMIENTO, ACAPULCO DE JUÁREZ, GRO.
                     </div>
                     <table style="width: 100%; border-collapse: collapse; table-layout: fixed; border-top: 0.2mm solid #e2e8f0;">
                         <tr>
-                            <td style="width: 50%; padding-top: 0.45mm; vertical-align: top;">
-                                <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">VIGENCIA:</div>
-                                <div id="revVigencia" style="font-size: 5.3pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.1mm; line-height: 1.1;">2026 - 2027</div>
+                            <td style="width: 50%; padding-top: 0.35mm; vertical-align: top;">
+                                <div style="font-size: 3.9pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">VIGENCIA:</div>
+                                <div id="revVigencia" style="font-size: 5pt; font-weight: 900; color: #0f172a; font-family: monospace; margin-top: 0.08mm; line-height: 1.1;">2026 - 2027</div>
                             </td>
-                            <td style="width: 50%; padding-top: 0.45mm; vertical-align: top; text-align: right;">
-                                <div style="font-size: 4pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">C.C.T.:</div>
-                                <div id="revCct" style="font-size: 5.3pt; font-weight: 900; color: #4a0e1e; font-family: monospace; margin-top: 0.1mm; line-height: 1.1;">12DCT0007F</div>
+                            <td style="width: 50%; padding-top: 0.35mm; vertical-align: top; text-align: right;">
+                                <div style="font-size: 3.9pt; font-weight: 800; color: #64748b; text-transform: uppercase; line-height: 1.05;">C.C.T.:</div>
+                                <div id="revCct" style="font-size: 5pt; font-weight: 900; color: #4a0e1e; font-family: monospace; margin-top: 0.08mm; line-height: 1.1;">12DCT0007F</div>
                             </td>
                         </tr>
                     </table>
                 </div>
 
+                <!-- Firma del Docente -->
+                <div style="background-color: rgba(255, 255, 255, 0.95); border: 0.3mm solid #4a0e1e; border-radius: 1.2mm; padding: 0.6mm 1.2mm; text-align: center;">
+                    <div style="height: 7.2mm; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 0.25mm;">
+                        <img id="firmaDocenteImg" alt="Firma Docente" style="display: none; max-height: 6.8mm; max-width: 100%; object-fit: contain; mix-blend-mode: multiply;">
+                    </div>
+                    <div style="border-top: 0.25mm solid #0f172a; padding-top: 0.25mm; font-size: 4.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px; line-height: 1.05;">
+                        FIRMA DEL DOCENTE
+                    </div>
+                </div>
+
                 <!-- Validación QR y Sello Oficial -->
-                <div style="background-color: rgba(255, 255, 255, 0.95); border: 0.3mm solid #cbd5e1; border-radius: 1.3mm; padding: 0.8mm 1mm;">
+                <div style="background-color: rgba(255, 255, 255, 0.95); border: 0.3mm solid #cbd5e1; border-radius: 1.2mm; padding: 0.65mm 0.9mm;">
                     <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                         <tr>
                             <td style="width: 50%; vertical-align: middle; text-align: center; border-right: 0.2mm dashed #cbd5e1;">
-                                <div id="qrReversoDocente" style="width: 13mm; height: 13mm; background: #ffffff; padding: 0.5mm; border: 0.25mm solid #94a3b8; border-radius: 0.8mm; display: flex; align-items: center; justify-content: center; margin: 0 auto;"></div>
-                                <div style="font-size: 4.2pt; font-weight: 900; color: #334155; text-transform: uppercase; margin-top: 0.25mm; line-height: 1.05;">VALIDACIÓN QR</div>
+                                <div id="qrReversoDocente" style="width: 11.2mm; height: 11.2mm; background: #ffffff; padding: 0.4mm; border: 0.25mm solid #94a3b8; border-radius: 0.8mm; display: flex; align-items: center; justify-content: center; margin: 0 auto;"></div>
+                                <div style="font-size: 4pt; font-weight: 900; color: #334155; text-transform: uppercase; margin-top: 0.2mm; line-height: 1.05;">VALIDACIÓN QR</div>
                             </td>
                             <td style="width: 50%; vertical-align: middle; text-align: center;">
-                                <img src="sello-reverso.png" alt="Sello" style="width: 13mm; height: 13mm; object-fit: contain; display: block; margin: 0 auto; opacity: 0.94;">
-                                <div style="font-size: 4.2pt; font-weight: 900; color: #334155; text-transform: uppercase; margin-top: 0.25mm; line-height: 1.05;">SELLO OFICIAL</div>
+                                <img src="sello-reverso.png" alt="Sello" style="width: 11.2mm; height: 11.2mm; object-fit: contain; display: block; margin: 0 auto; opacity: 0.94;">
+                                <div style="font-size: 4pt; font-weight: 900; color: #334155; text-transform: uppercase; margin-top: 0.2mm; line-height: 1.05;">SELLO OFICIAL</div>
                             </td>
                         </tr>
                     </table>
@@ -183,18 +193,18 @@
 
                 <!-- Firma Digitalizada arriba del Nombre del Director sin taparlo -->
                 <div style="text-align: center;">
-                    <div style="min-height: 12.2mm; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; padding-bottom: 0.3mm;">
-                        <div style="width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0; margin-bottom: 0.35mm;">
-                            <img id="firmaDirectorImg" src="firma.png" alt="Firma Director" style="max-width: 24mm; max-height: 6.5mm; object-fit: contain; display: block; pointer-events: none; mix-blend-mode: multiply;">
+                    <div style="min-height: 10.2mm; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; padding-bottom: 0.2mm;">
+                        <div style="width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0; margin-bottom: 0.25mm;">
+                            <img id="firmaDirectorImg" src="firma.png" alt="Firma Director" style="max-width: 23mm; max-height: 5.5mm; object-fit: contain; display: block; pointer-events: none; mix-blend-mode: multiply;">
                         </div>
-                        <div id="nombreDirector" style="width: 100%; font-size: 5.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.08; flex-shrink: 0;">
+                        <div id="nombreDirector" style="width: 100%; font-size: 5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.05; flex-shrink: 0;">
                             JOSE MARCELO OLEA
                         </div>
                     </div>
-                    <div style="border-top: 0.35mm solid #0f172a; padding-top: 0.25mm; font-size: 5pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px; line-height: 1.1;">
+                    <div style="border-top: 0.35mm solid #0f172a; padding-top: 0.2mm; font-size: 4.8pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.25px; line-height: 1.08;">
                         DIRECTOR DEL PLANTEL
                     </div>
-                    <div style="font-size: 5.2pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.35px; margin-top: 0.25mm; line-height: 1.1;">
+                    <div style="font-size: 5pt; font-weight: 900; color: #4a0e1e; text-transform: uppercase; letter-spacing: 0.35px; margin-top: 0.2mm; line-height: 1.08;">
                         SEP • SEMS • DGETI
                     </div>
                 </div>
@@ -211,7 +221,7 @@
         import { db } from "./firebase-config.js";
         import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        function normalizarSrc(valor) {
+        function normalizarSrc(valor, mimeDefecto = "image/png") {
             const limpio = String(valor || "").trim();
             if (!limpio) return "";
             if (
@@ -223,7 +233,7 @@
                 return limpio;
             }
             if (limpio.length > 120 && !limpio.includes("/") && !limpio.includes(".")) {
-                return `data:image/png;base64,${limpio}`;
+                return `data:${mimeDefecto};base64,${limpio}`;
             }
             return limpio;
         }
@@ -248,6 +258,34 @@
             });
         }
 
+        function aplicarFirmaDocente(data = {}) {
+            const imgDocente = document.getElementById("firmaDocenteImg");
+            if (!imgDocente) return;
+
+            const rawFirma =
+                data.firmaBase64 ||
+                data.firmaDocente ||
+                data.firmaTrabajador ||
+                data.firma ||
+                "";
+
+            const srcFirma = normalizarSrc(rawFirma, "image/png");
+            if (!srcFirma) {
+                imgDocente.removeAttribute("src");
+                imgDocente.style.display = "none";
+                return;
+            }
+
+            imgDocente.onload = () => {
+                imgDocente.style.display = "block";
+            };
+            imgDocente.onerror = () => {
+                imgDocente.removeAttribute("src");
+                imgDocente.style.display = "none";
+            };
+            imgDocente.src = srcFirma;
+        }
+
         function aplicarFirmaDirector(data = {}) {
             const imgEl = document.getElementById("firmaDirectorImg");
             if (!imgEl) return;
@@ -268,7 +306,7 @@
 
             function intentarSiguiente() {
                 while (idx < candidatos.length) {
-                    const candidate = normalizarSrc(candidatos[idx++]);
+                    const candidate = normalizarSrc(candidatos[idx++], "image/png");
                     if (!candidate) continue;
 
                     imgEl.onload = () => {
@@ -298,6 +336,7 @@
             }
 
             renderizarQrReverso(personalId);
+            aplicarFirmaDocente({});
             aplicarFirmaDirector({});
 
             if (!personalId) return;
@@ -320,6 +359,7 @@
                     document.getElementById("nombreDirector").innerText = String(data.nombreDirector).toUpperCase();
                 }
 
+                aplicarFirmaDocente(data);
                 aplicarFirmaDirector(data);
             } catch (err) {
                 console.error("Error cargando reverso docente:", err);
