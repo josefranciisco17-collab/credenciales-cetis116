@@ -472,7 +472,7 @@
 
     <script type="module">
         import { db } from "./firebase-config.js";
-        import { doc, getDoc, updateDoc, increment, serverTimestamp, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { doc, getDoc, setDoc, updateDoc, increment, serverTimestamp, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const STORAGE_ULTIMO_ALUMNO_KEY = "cetis116_ultimo_alumno_id";
         const STORAGE_ULTIMA_FIRMA_KEY = "cetis116_ultima_firma_alumno";
@@ -561,6 +561,73 @@
                 .replace(/[^A-Z0-9]/g, "");
         }
 
+        function obtenerFolioGuardado(data) {
+            const explicitos = [
+                data?.folioSeguridad,
+                data?.folio_seguridad,
+                data?.folio,
+                data?.folioCredencial,
+                data?.codigoSeguridad,
+                data?.codigo_seguridad,
+                data?.datos?.folioSeguridad,
+                data?.datos?.folio
+            ];
+            for (const item of explicitos) {
+                const norm = normalizarFolioEntrada(item);
+                if (norm) return norm;
+            }
+            return "";
+        }
+
+        function obtenerFolioActivo(id, data) {
+            return obtenerFolioGuardado(data) || generarCodigoSeguridad(id, data?.matricula);
+        }
+
+        async function guardarFolioEnFirestore(alumnoId, folioGenerado, data = {}) {
+            const idLimpio = String(alumnoId || "").trim();
+            const folioLimpio = normalizarFolioEntrada(folioGenerado);
+            if (!idLimpio || !folioLimpio) return;
+
+            const yaTieneFolio = obtenerFolioGuardado(data) === folioLimpio;
+            const ahoraIso = new Date().toISOString();
+            const estadoLogistico = data?.estatusCredencial === "Entregada"
+                ? "ENTREGADO"
+                : ((data?.estatusCredencial === "En impresión PVC" || data?.estatusCredencial === "Lista para entrega") ? "IMPRESO" : "CREADO");
+
+            if (!yaTieneFolio) {
+                try {
+                    await updateDoc(doc(db, "estudiantes_credenciales", idLimpio), {
+                        folio: folioLimpio,
+                        folioCredencial: folioLimpio,
+                        folioSeguridad: folioLimpio,
+                        estadoFolio: data?.estadoFolio || estadoLogistico,
+                        ultimaActualizacionFolio: ahoraIso
+                    });
+                    if (alumnoActualData && idLimpio === alumnoActualId) {
+                        alumnoActualData.folio = folioLimpio;
+                        alumnoActualData.folioCredencial = folioLimpio;
+                        alumnoActualData.folioSeguridad = folioLimpio;
+                        if (!alumnoActualData.estadoFolio) alumnoActualData.estadoFolio = estadoLogistico;
+                    }
+                } catch (err) {
+                    console.warn("No se pudo guardar el folio en estudiantes_credenciales:", err);
+                }
+            }
+
+            try {
+                await setDoc(doc(db, "folios_credenciales", folioLimpio), {
+                    folio: folioLimpio,
+                    alumnoId: idLimpio,
+                    nombre: String(data?.nombreCompleto || "").trim().toUpperCase(),
+                    matricula: String(data?.matricula || "").trim().toUpperCase(),
+                    estadoFolio: data?.estadoFolio || estadoLogistico,
+                    actualizadoEn: ahoraIso
+                }, { merge: true });
+            } catch (err) {
+                console.warn("No se pudo sincronizar folios_credenciales:", err);
+            }
+        }
+
         function resolverEstadoInscripcion(data) {
             if (!data || typeof data !== "object") return "NO INSCRITO";
 
@@ -602,23 +669,6 @@
             return "INSCRITO";
         }
 
-        function obtenerFolioDeRegistro(id, data) {
-            const explicitos = [
-                data?.folioSeguridad,
-                data?.folio_seguridad,
-                data?.folio,
-                data?.codigoSeguridad,
-                data?.codigo_seguridad,
-                data?.datos?.folioSeguridad,
-                data?.datos?.folio
-            ];
-            for (const item of explicitos) {
-                const norm = normalizarFolioEntrada(item);
-                if (norm) return norm;
-            }
-            return generarCodigoSeguridad(id, data?.matricula);
-        }
-
         /* 1. Contador de emisiones y reimpresiones en Firestore */
         function formatearFechaCorta(fechaVal) {
             if (!fechaVal) return "";
@@ -657,9 +707,13 @@
             const nuevoTotal = Number(alumnoActualData?.totalEmisiones || 0) + 1;
             const ahoraIso = new Date().toISOString();
             const colorActual = obtenerInfoColorSemestre(parseInt(alumnoActualData?.semestre) || 1);
+            const folioActivo = obtenerFolioActivo(alumnoId, alumnoActualData);
 
             try {
                 await updateDoc(doc(db, "estudiantes_credenciales", alumnoId), {
+                    folio: folioActivo,
+                    folioCredencial: folioActivo,
+                    folioSeguridad: folioActivo,
                     totalEmisiones: increment(1),
                     ultimaEmision: serverTimestamp(),
                     ultimoTipoEmision: modoDescarga,
@@ -671,6 +725,9 @@
             }
 
             if (alumnoActualData) {
+                alumnoActualData.folio = folioActivo;
+                alumnoActualData.folioCredencial = folioActivo;
+                alumnoActualData.folioSeguridad = folioActivo;
                 alumnoActualData.totalEmisiones = nuevoTotal;
                 alumnoActualData.ultimaEmision = ahoraIso;
                 alumnoActualData.colorCredencialEmitida = colorActual.hex;
@@ -728,17 +785,15 @@
             snap.forEach((docSnap) => {
                 const id = docSnap.id;
                 const data = docSnap.data() || {};
-                const folioCalculado = generarCodigoSeguridad(id, data.matricula);
-                const folioRegistro = obtenerFolioDeRegistro(id, data);
-                const entrada = { id, data, folio: folioRegistro || folioCalculado };
+                const folioActivo = obtenerFolioActivo(id, data);
+                const entrada = { id, data, folio: folioActivo };
 
-                if (folioCalculado) mapa.set(folioCalculado, entrada);
-                if (folioRegistro) mapa.set(folioRegistro, entrada);
+                if (folioActivo) mapa.set(folioActivo, entrada);
                 todos.push(entrada);
             });
 
             if (alumnoActualId && alumnoActualData) {
-                const folioActual = generarCodigoSeguridad(alumnoActualId, alumnoActualData.matricula);
+                const folioActual = obtenerFolioActivo(alumnoActualId, alumnoActualData);
                 if (!mapa.has(folioActual)) {
                     const entradaActual = { id: alumnoActualId, data: alumnoActualData, folio: folioActual };
                     mapa.set(folioActual, entradaActual);
@@ -984,10 +1039,10 @@
             window.location.href = `./impresion.html?${qs.toString()}`;
         });
 
-        function poblarCapaSeguridad(matricula, id) {
+        function poblarCapaSeguridad(matricula, id, data = null) {
             const tramaEl = document.getElementById("tramaSeguridadFrente");
             const folioEl = document.getElementById("cardFolioSeguridad");
-            const codigo = generarCodigoSeguridad(id, matricula);
+            const codigo = obtenerFolioActivo(id, data || alumnoActualData);
             const etiqueta = `${matricula || "CETIS116"} • 12DCT0007F • FOLIO:${codigo}`;
 
             if (folioEl) folioEl.textContent = `FOLIO:${codigo}`;
@@ -1079,7 +1134,7 @@
             document.getElementById('cardHeader').style.backgroundColor = colorSemestre;
             document.getElementById('cardFooter').style.backgroundColor = colorSemestre;
 
-            poblarCapaSeguridad(data.matricula, alumnoId);
+            poblarCapaSeguridad(data.matricula, alumnoId, data);
             actualizarBadgeEmisiones(data);
             verificarAlertaCambioSemestre(data);
         }
@@ -1228,7 +1283,7 @@
 
         function estamparMetadatosPng(canvas, data, id, ladoTexto) {
             const fechaStr = new Date().toLocaleDateString("es-MX");
-            const codigo = generarCodigoSeguridad(id, data?.matricula);
+            const codigo = obtenerFolioActivo(id, data);
             const pieExtra = `CETIS 116 • ${ladoTexto} • ${fechaStr} • FOLIO:${codigo}`;
 
             const out = document.createElement("canvas");
@@ -1272,7 +1327,9 @@
 
             try {
                 setEstadoPng("Generando PNG...");
-                poblarCapaSeguridad(alumnoActualData.matricula, alumnoActualId);
+                const folioActivo = obtenerFolioActivo(alumnoActualId, alumnoActualData);
+                await guardarFolioEnFirestore(alumnoActualId, folioActivo, alumnoActualData);
+                poblarCapaSeguridad(alumnoActualData.matricula, alumnoActualId, alumnoActualData);
                 await esperarImagenesListas(document.getElementById("tarjetaPrincipal"));
 
                 const canvasFrenteRaw = await html2canvas(document.getElementById("tarjetaPrincipal"), {
@@ -1390,6 +1447,9 @@
                 alumnoActualData = data;
                 cacheCredencialesPorFolio = null;
                 try { localStorage.setItem(STORAGE_ULTIMO_ALUMNO_KEY, alumnoId); } catch (_) {}
+
+                const folioActivo = obtenerFolioActivo(alumnoId, data);
+                await guardarFolioEnFirestore(alumnoId, folioActivo, data);
 
                 actualizarEnlacesAlumno(alumnoId, data.matricula);
                 pintarTarjetaPrincipal(data, alumnoId);
