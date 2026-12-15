@@ -164,10 +164,10 @@
 
     <!-- Barra de Navegación (Se oculta al imprimir) -->
     <div class="no-print" style="width: 54mm; display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 12px;">
-        <a href="personal.html" style="font-size: 10px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 8px; border-radius: 8px; text-decoration: none; font-weight: bold; white-space: nowrap;">
+        <a href="index.html" style="font-size: 10px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 8px; border-radius: 8px; text-decoration: none; font-weight: bold; white-space: nowrap;">
             ⬅ Padrón
         </a>
-        <a id="linkEditar" href="registro_personal.html" style="font-size: 10px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 8px; border-radius: 8px; text-decoration: none; font-weight: bold; white-space: nowrap;">
+        <a id="linkEditar" href="registro-docentes.html" style="font-size: 10px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 8px; border-radius: 8px; text-decoration: none; font-weight: bold; white-space: nowrap;">
             ✏️ Editar
         </a>
         <a id="linkReversoPersonal" href="reverso_personal.html" style="font-size: 10px; background: #0f172a; color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 6px 8px; border-radius: 8px; text-decoration: none; font-weight: bold; white-space: nowrap;">
@@ -175,7 +175,7 @@
         </a>
     </div>
 
-    <!-- ÁREA DE IMPRESIÓN ANVERSO INDIVIDUAL (ORDEN ESTILO ALUMNOS) -->
+    <!-- ÁREA DE IMPRESIÓN ANVERSO INDIVIDUAL -->
     <div id="areaImpresion">
         <div class="cr80-card">
 
@@ -228,7 +228,7 @@
                     </table>
                 </div>
 
-                <!-- CUERPO DE DATOS ORDENADO COMO ALUMNOS -->
+                <!-- CUERPO DE DATOS -->
                 <div style="padding: 0.85mm 2mm 0 2mm;">
 
                     <!-- 1. Badge Superior -->
@@ -275,9 +275,12 @@
                         </table>
                     </div>
 
-                    <!-- 5. Fotografía Bajada Hacia la Parte Inferior -->
-                    <div style="width: 19.5mm; height: 22mm; margin: 4.5mm auto 0 auto; background-color: #e2e8f0; border: 0.5mm solid #4a0e1e; outline: 0.22mm solid #c59b4d; border-radius: 1.2mm; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
-                        <img id="docFoto" src="" alt="Foto Docente" style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
+                    <!-- 5. Fotografía Docente -->
+                    <div style="width: 19.5mm; height: 22mm; margin: 4.5mm auto 0 auto; background-color: #e2e8f0; border: 0.5mm solid #4a0e1e; outline: 0.22mm solid #c59b4d; border-radius: 1.2mm; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center;">
+                        <img id="docFoto" alt="Foto Docente" style="display: none; width: 100%; height: 100%; object-fit: cover; object-position: center top;">
+                        <span id="docFotoPlaceholder" style="font-size: 4.8pt; font-weight: 800; color: #475569; text-align: center; padding: 1mm; line-height: 1.2;">
+                            Sin foto
+                        </span>
                     </div>
 
                 </div>
@@ -314,7 +317,8 @@
     <div id="hojasDosCaras"></div>
 
     <script type="module">
-        import { db, doc, getDoc } from "./firebase-config.js";
+        import { db } from "./firebase-config.js";
+        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         function escaparHtml(texto) {
             return String(texto || "")
@@ -325,13 +329,86 @@
                 .replace(/'/g, "&#39;");
         }
 
+        function normalizarSrcImagen(valor) {
+            const limpia = String(valor || "").trim();
+            if (!limpia) return "";
+            if (
+                limpia.startsWith("data:image/") ||
+                limpia.startsWith("http://") ||
+                limpia.startsWith("https://") ||
+                limpia.startsWith("blob:")
+            ) {
+                return limpia;
+            }
+            return `data:image/jpeg;base64,${limpia}`;
+        }
+
+        function resolverFoto(data) {
+            if (!data || typeof data !== "object") return "";
+            const candidatos = [
+                data.fotoBase64,
+                data.foto,
+                data.fotoUrl,
+                data.imagenBase64,
+                data.datos?.fotoBase64,
+                data.datos?.foto
+            ];
+            for (const c of candidatos) {
+                if (typeof c === "string" && c.trim()) {
+                    return normalizarSrcImagen(c);
+                }
+            }
+            return "";
+        }
+
+        function aplicarFotoEnAnverso(data) {
+            return new Promise((resolve) => {
+                const img = document.getElementById("docFoto");
+                const placeholder = document.getElementById("docFotoPlaceholder");
+                const src = resolverFoto(data);
+
+                if (!src) {
+                    img.removeAttribute("src");
+                    img.style.display = "none";
+                    if (placeholder) {
+                        placeholder.textContent = "Sin foto";
+                        placeholder.style.display = "block";
+                    }
+                    resolve();
+                    return;
+                }
+
+                if (placeholder) {
+                    placeholder.textContent = "Cargando foto...";
+                    placeholder.style.display = "block";
+                }
+                img.style.display = "none";
+
+                img.onload = () => {
+                    img.style.display = "block";
+                    if (placeholder) placeholder.style.display = "none";
+                    resolve();
+                };
+                img.onerror = () => {
+                    img.removeAttribute("src");
+                    img.style.display = "none";
+                    if (placeholder) {
+                        placeholder.textContent = "Sin foto";
+                        placeholder.style.display = "block";
+                    }
+                    resolve();
+                };
+                img.src = src;
+            });
+        }
+
         function crearReversoDosCarasHtml(data, qrId) {
             const direccion = escaparHtml((data.direccionPlantel || "CIUDAD RENACIMIENTO, ACAPULCO DE JUÁREZ, GRO.").toUpperCase());
             const vigencia = escaparHtml((data.vigencia || "2026 - 2027").toUpperCase());
             const cct = escaparHtml((data.cct || "12DCT0007F").toUpperCase());
-            const firmaDirector = data.firmaDirectorBase64 || localStorage.getItem("cetis116_firma_director") || "";
+            const firmaDirector = normalizarSrcImagen(data.firmaDirectorBase64 || localStorage.getItem("cetis116_firma_director") || "");
             const firmaDirTag = firmaDirector
-                ? `<img src="${firmaDirector}" alt="Firma Director" style="max-height: 3.8mm; max-width: 26mm; object-fit: contain; display: block; margin-bottom: 0.2mm;">`
+                ? `<img src="${escaparHtml(firmaDirector)}" alt="Firma Director" style="max-height: 3.8mm; max-width: 26mm; object-fit: contain; display: block; margin-bottom: 0.2mm;">`
                 : "";
 
             return `
@@ -439,17 +516,17 @@
             `;
 
             const qrEl = document.getElementById(qrId);
-            if (qrEl && personalId) {
+            if (qrEl && personalId && typeof window.QRCode === "function") {
                 qrEl.innerHTML = "";
                 const baseUrl = window.location.origin + window.location.pathname.replace(/credencial_personal\.html.*$/, "");
                 const urlVerificacion = `${baseUrl}verificar.html?id=${encodeURIComponent(personalId)}&tipo=personal`;
-                new QRCode(qrEl, {
+                new window.QRCode(qrEl, {
                     text: urlVerificacion,
                     width: 42,
                     height: 42,
                     colorDark: "#0f172a",
                     colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.M
+                    correctLevel: window.QRCode.CorrectLevel.M
                 });
             }
         }
@@ -473,21 +550,23 @@
 
         async function cargarCredencialPersonal() {
             const params = new URLSearchParams(window.location.search);
-            const personalId = params.get("id");
+            const personalId = (params.get("id") || "").trim();
 
             if (!personalId) {
-                alert("No se especificó el registro del personal docente.");
+                document.getElementById("docNombre").innerText = "SIN REGISTRO";
+                await aplicarFotoEnAnverso(null);
                 return;
             }
 
             const idCodificado = encodeURIComponent(personalId);
-            document.getElementById("linkEditar").href = `registro_personal.html?id=${idCodificado}`;
+            document.getElementById("linkEditar").href = `registro-docentes.html?id=${idCodificado}`;
             document.getElementById("linkReversoPersonal").href = `reverso_personal.html?id=${idCodificado}`;
 
             try {
                 const docSnap = await getDoc(doc(db, "personal_credenciales", personalId));
                 if (!docSnap.exists()) {
-                    alert("Registro de personal no encontrado en Firebase.");
+                    document.getElementById("docNombre").innerText = "NO ENCONTRADO";
+                    await aplicarFotoEnAnverso(null);
                     return;
                 }
 
@@ -502,13 +581,12 @@
                 document.getElementById("docVigencia").innerText = (data.vigencia || "2026 - 2027").toUpperCase();
                 document.getElementById("docCct").innerText = (data.cct || "12DCT0007F").toUpperCase();
 
-                if (data.fotoBase64) {
-                    document.getElementById("docFoto").src = data.fotoBase64;
-                }
-
+                await aplicarFotoEnAnverso(data);
                 prepararHojasDosCaras(data, personalId);
             } catch (error) {
                 console.error("Error al cargar credencial de personal:", error);
+                document.getElementById("docNombre").innerText = "ERROR DE CARGA";
+                await aplicarFotoEnAnverso(null);
             }
         }
 
