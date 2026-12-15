@@ -71,9 +71,16 @@
             height: 100% !important;
             display: block !important;
             object-fit: contain;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
         }
 
         @media print {
+            @page {
+                size: 54mm 85.6mm;
+                margin: 0;
+            }
+
             .no-print {
                 display: none !important;
             }
@@ -174,11 +181,13 @@
                     </table>
                 </div>
 
-                <!-- Firma Digitalizada arriba del Nombre del Director -->
+                <!-- Firma Digitalizada arriba del Nombre del Director sin taparlo -->
                 <div style="text-align: center;">
-                    <div style="min-height: 7.5mm; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; padding-bottom: 0.25mm;">
-                        <img id="firmaDirectorImg" alt="Firma Director" style="display: none; max-height: 5.5mm; max-width: 28mm; object-fit: contain; margin-bottom: 0.25mm;">
-                        <div id="nombreDirector" style="font-size: 5.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.1;">
+                    <div style="min-height: 12.2mm; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; padding-bottom: 0.3mm;">
+                        <div style="width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0; margin-bottom: 0.35mm;">
+                            <img id="firmaDirectorImg" src="firma.png" alt="Firma Director" style="max-width: 24mm; max-height: 6.5mm; object-fit: contain; display: block; pointer-events: none; mix-blend-mode: multiply;">
+                        </div>
+                        <div id="nombreDirector" style="width: 100%; font-size: 5.2pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.08; flex-shrink: 0;">
                             JOSE MARCELO OLEA
                         </div>
                     </div>
@@ -243,11 +252,16 @@
             const imgEl = document.getElementById("firmaDirectorImg");
             if (!imgEl) return;
 
+            let storageFirma = "";
+            try {
+                storageFirma = window.localStorage ? (window.localStorage.getItem("cetis116_firma_director") || "") : "";
+            } catch (_) {}
+
             const candidatos = [
                 data.firmaDirectorBase64,
                 data.firmaDirector,
-                localStorage.getItem("cetis116_firma_director"),
-                "firma-director.png"
+                storageFirma,
+                "firma.png"
             ];
 
             let idx = 0;
