@@ -228,6 +228,23 @@
                 </div>
             </div>
 
+            <!-- CORREO PARA AVISOS -->
+            <div class="bg-[#0b0e14]/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+                <div>
+                    <label class="block text-[11px] font-black uppercase text-slate-300 mb-1" for="inpCorreoAlumno">Correo para avisos de tu credencial *</label>
+                    <input id="inpCorreoAlumno" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Ej. nombre.apellido@correo.com" class="input-dark w-full px-3 py-2 rounded-xl text-xs font-bold">
+                    <p class="text-[10px] text-slate-400 mt-1">Usa un correo que revises. Ahí te avisaremos cuando tu credencial esté lista.</p>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-black uppercase text-slate-300 mb-1" for="inpCorreoAlumnoConfirmar">Confirmar correo *</label>
+                    <input id="inpCorreoAlumnoConfirmar" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Escribe el mismo correo" class="input-dark w-full px-3 py-2 rounded-xl text-xs font-bold">
+                </div>
+                <label class="flex items-start gap-2 text-[11px] text-slate-300 leading-snug cursor-pointer">
+                    <input id="chkAceptaAvisosCorreo" type="checkbox" class="mt-0.5 accent-amber-400">
+                    <span>Acepto recibir por correo avisos sobre el estado y la entrega de mi credencial.</span>
+                </label>
+            </div>
+
             <!-- FOTOGRAFÍA Y FIRMA -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div class="bg-[#0b0e14]/80 border border-slate-800 rounded-xl p-3 space-y-2 min-w-0">
@@ -548,6 +565,9 @@
                         actualizarOpcionesGrupo(d.grupo || "A");
                         document.getElementById("inpTipoSangre").value = d.tipoSangre || "";
                         document.getElementById("inpNss").value = d.nss || "";
+                        document.getElementById("inpCorreoAlumno").value = d.correoAlumno || "";
+                        document.getElementById("inpCorreoAlumnoConfirmar").value = d.correoAlumno || "";
+                        document.getElementById("chkAceptaAvisosCorreo").checked = d.aceptaAvisosCorreo !== false;
 
                         if (d.fotoBase64) {
                             fotoBase64Actual = d.fotoBase64;
@@ -586,6 +606,25 @@
             const turno = inpTurno.value.trim().toUpperCase();
             const tipoSangre = document.getElementById("inpTipoSangre").value.trim().toUpperCase();
             const nss = document.getElementById("inpNss").value.trim().toUpperCase();
+            const correoAlumno = document.getElementById("inpCorreoAlumno").value.trim().toLowerCase();
+            const correoAlumnoConfirmar = document.getElementById("inpCorreoAlumnoConfirmar").value.trim().toLowerCase();
+            const aceptaAvisosCorreo = document.getElementById("chkAceptaAvisosCorreo").checked;
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correoAlumno)) {
+                mostrarAlerta("error", "Escribe un correo electrónico válido para recibir el aviso de tu credencial.");
+                document.getElementById("inpCorreoAlumno").focus();
+                return;
+            }
+            if (correoAlumno !== correoAlumnoConfirmar) {
+                mostrarAlerta("error", "Los correos no coinciden. Revísalos antes de guardar.");
+                document.getElementById("inpCorreoAlumnoConfirmar").focus();
+                return;
+            }
+            if (!aceptaAvisosCorreo) {
+                mostrarAlerta("error", "Acepta recibir avisos por correo para poder avisarte cuando tu credencial esté lista.");
+                document.getElementById("chkAceptaAvisosCorreo").focus();
+                return;
+            }
 
             if (!fotoBase64Actual) {
                 mostrarAlerta("error", "Sube la fotografía del estudiante antes de guardar.");
@@ -619,6 +658,8 @@
                     turno,
                     tipoSangre,
                     nss,
+                    correoAlumno,
+                    aceptaAvisosCorreo: true,
                     fotoBase64: fotoBase64Actual,
                     firmaBase64: firmaFinal,
                     validadaEnRedi: true,

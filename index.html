@@ -321,10 +321,14 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
             <a href="personal.html" class="btn-sec-dark rounded-xl py-2.5 px-2.5 text-slate-200 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer no-underline text-center">
                 <span>📋</span>
                 <span>Padrón Docente</span>
+            </a>
+            <a href="avisos.html" class="btn-sec-dark rounded-xl py-2.5 px-2.5 text-slate-200 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer no-underline text-center">
+                <span>✉️</span>
+                <span>Avisos por correo</span>
             </a>
             <a id="btnAdminNav" href="admin_cuentas.html" class="btn-sec-dark rounded-xl py-2.5 px-2.5 text-slate-200 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer no-underline text-center">
                 <span>⚙️</span>
@@ -1514,6 +1518,8 @@
                     grupo: (sol.grupo || "A").trim().toUpperCase(),
                     turno: (sol.turno || "MATUTINO").trim().toUpperCase(),
                     tipoSangre: (sol.tipoSangre || "").trim().toUpperCase(),
+                    correoAlumno: (sol.correoAlumno || "").trim().toLowerCase(),
+                    aceptaAvisosCorreo: sol.aceptaAvisosCorreo === true,
                     fotoBase64: sol.fotoBase64 || "",
                     firmaBase64: sol.firmaBase64 || "",
                     vigenciaCredencial: existenteDoc ? (existenteDoc.data().vigenciaCredencial || "Vigente") : "Vigente",

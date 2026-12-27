@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avisos por correo - Credenciales CETis No. 116</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#2a1020 0,#070b14 46%);color:#f8fafc;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:14px}
+  .wrap{width:100%;max-width:920px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .top a{color:#fde68a;background:rgba(15,23,42,.92);border:1px solid rgba(197,155,77,.45);border-radius:10px;padding:8px 12px;text-decoration:none;font-size:12px;font-weight:800}
+  .top strong{color:#fcd34d;font-size:11px;letter-spacing:.5px;text-transform:uppercase;text-align:center}
+  .panel{background:linear-gradient(180deg,rgba(15,23,42,.98),rgba(10,15,28,.98));border:1px solid rgba(197,155,77,.3);border-radius:18px;padding:16px;box-shadow:0 14px 30px rgba(0,0,0,.38);margin-bottom:12px}
+  h1{margin:0;font-size:19px;line-height:1.25}
+  .sub{margin:5px 0 0;color:#94a3b8;font-size:12px;line-height:1.5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .stat{background:rgba(2,6,23,.52);border:1px solid rgba(148,163,184,.16);border-radius:13px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:20px}.stat span{color:#94a3b8;font-size:10px;font-weight:800;text-transform:uppercase}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label{display:block;color:#94a3b8;font-size:10px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;margin-bottom:5px}
+  input,select{width:100%;min-width:0;min-height:42px;background:rgba(2,6,23,.62);color:#f8fafc;border:1px solid rgba(148,163,184,.26);border-radius:11px;padding:9px 11px;font-size:12px;font-weight:700;outline:none}
+  input:focus,select:focus{border-color:rgba(251,191,36,.72);box-shadow:0 0 0 2px rgba(251,191,36,.14)}
+  .actions{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:12px}
+  button{border:0;border-radius:11px;padding:11px 14px;font-size:12px;font-weight:900;cursor:pointer}
+  .primary{background:linear-gradient(135deg,#d4b26f,#c59b4d);color:#1a1205}
+  .secondary{background:rgba(30,41,59,.9);color:#e2e8f0;border:1px solid rgba(148,163,184,.24)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .msg{display:none;margin-top:11px;padding:10px 11px;border-radius:11px;font-size:12px;line-height:1.45}
+  .msg.ok{display:block;background:rgba(6,78,59,.45);border:1px solid rgba(52,211,153,.4);color:#a7f3d0}
+  .msg.err{display:block;background:rgba(127,29,29,.42);border:1px solid rgba(248,113,113,.4);color:#fecaca}
+  .msg.info{display:block;background:rgba(30,41,59,.82);border:1px solid rgba(148,163,184,.28);color:#cbd5e1}
+  .filters{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:9px}
+  .item{background:rgba(2,6,23,.48);border:1px solid rgba(148,163,184,.16);border-radius:14px;padding:12px;margin-top:10px}
+  .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .name{font-size:13px;font-weight:900;line-height:1.35}
+  .meta{margin-top:3px;color:#94a3b8;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+  .badge{flex:0 0 auto;padding:4px 8px;border-radius:999px;font-size:9px;font-weight:900;border:1px solid}
+  .pending{color:#fcd34d;background:rgba(245,158,11,.13);border-color:rgba(245,158,11,.42)}
+  .sent{color:#6ee7b7;background:rgba(16,185,129,.14);border-color:rgba(52,211,153,.42)}
+  .bad{color:#fca5a5;background:rgba(127,29,29,.35);border-color:rgba(248,113,113,.42)}
+  .checks{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .check{padding:4px 7px;border-radius:999px;background:rgba(30,41,59,.88);color:#a7f3d0;font-size:9px;font-weight:800}
+  .check.missing{color:#fca5a5}
+  .mailrow{display:grid;grid-template-columns:1fr auto auto;gap:7px;margin-top:10px}
+  .empty{text-align:center;color:#94a3b8;font-size:12px;padding:24px 10px}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.grid,.filters{grid-template-columns:1fr}.actions{grid-template-columns:1fr}.mailrow{grid-template-columns:1fr 1fr}.mailrow input{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <a href="./index.html">← Padrón</a>
+    <strong>CETis No. 116</strong>
+    <a href="./credencial.html">Credencial</a>
+  </div>
+
+  <section class="panel">
+    <h1>Avisos por correo</h1>
+    <p class="sub">Credenciales listas para entregar. El sistema verifica datos, foto, firma, vigencia, folio y correo antes de avisar.</p>
+    <div class="stats">
+      <div class="stat"><b id="statListas">0</b><span>Listas</span></div>
+      <div class="stat"><b id="statPendientes">0</b><span>Por avisar</span></div>
+      <div class="stat"><b id="statAvisados">0</b><span>Avisados</span></div>
+      <div class="stat"><b id="statProblemas">0</b><span>Con problema</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="grid">
+      <div>
+        <label for="lugarRecogida">Lugar de recogida</label>
+        <input id="lugarRecogida" type="text" maxlength="120" placeholder="Ej. Control Escolar">
+      </div>
+      <div>
+        <label for="horarioRecogida">Horario de recogida</label>
+        <input id="horarioRecogida" type="text" maxlength="120" placeholder="Ej. Lunes a viernes, 8:00 a 14:00">
+      </div>
+    </div>
+    <div class="actions">
+      <button id="btnEnviarPendientes" class="primary" type="button">Enviar avisos pendientes</button>
+      <button id="btnRecargar" class="secondary" type="button">Actualizar lista</button>
+    </div>
+    <div id="mensaje" class="msg"></div>
+  </section>
+
+  <section class="panel">
+    <div class="filters">
+      <div><label for="buscar">Buscar</label><input id="buscar" type="search" placeholder="Nombre o número de control"></div>
+      <div><label for="filtroGrupo">Grupo</label><select id="filtroGrupo"><option value="">Todos</option></select></div>
+      <div><label for="filtroEstado">Estado del aviso</label><select id="filtroEstado"><option value="">Todos</option><option value="pendiente">Por avisar</option><option value="enviado">Avisados</option><option value="problema">Con problema</option></select></div>
+    </div>
+    <div id="lista"><div class="empty">Cargando credenciales listas…</div></div>
+  </section>
+</main>
+
+<script type="module">
+import { supabase } from "./supabase-config.js";
+
+const sesionActiva = localStorage.getItem("cetis116_user_email") || "";
+if (!sesionActiva) window.location.replace("login.html");
+
+const $ = id => document.getElementById(id);
+let alumnos = [];
+
+function escapar(v){return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+function correoValido(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v||"").trim().toLowerCase())}
+function grupoDe(d){return `${d.semestre||""} ${d.grupo||""}`.trim()}
+function revision(d){
+  return [
+    ["Datos", Boolean(d.nombreCompleto && d.matricula && d.especialidad && d.grupo && d.turno)],
+    ["Foto", Boolean(d.fotoBase64)],
+    ["Firma", Boolean(d.firmaBase64)],
+    ["Vigencia", Boolean(d.vigenciaCredencial)],
+    ["Folio", Boolean(d.folio || d.folioCredencial)],
+    ["Correo", correoValido(d.correoAlumno) && d.aceptaAvisosCorreo === true]
+  ];
+}
+function estadoAviso(d){
+  if (d.avisoCorreoEstado === "enviado") return "enviado";
+  if (revision(d).some(([,ok])=>!ok)) return "problema";
+  return "pendiente";
+}
+function mostrar(texto,tipo="info"){
+  const el=$("mensaje"); el.textContent=texto; el.className=`msg ${tipo}`;
+}
+function guardarConfig(){
+  localStorage.setItem("cetis116_lugar_recogida",$("lugarRecogida").value.trim());
+  localStorage.setItem("cetis116_horario_recogida",$("horarioRecogida").value.trim());
+}
+function cargarConfig(){
+  $("lugarRecogida").value=localStorage.getItem("cetis116_lugar_recogida")||"";
+  $("horarioRecogida").value=localStorage.getItem("cetis116_horario_recogida")||"";
+}
+
+async function cargar(){
+  $("lista").innerHTML='<div class="empty">Cargando credenciales listas…</div>';
+  const {data,error}=await supabase
+    .from("estudiantes_credenciales")
+    .select("id,data")
+    .eq("data->>estatusCredencial","Lista para entrega")
+    .limit(1000);
+  if(error){
+    $("lista").innerHTML='<div class="empty">No se pudo cargar la lista.</div>';
+    mostrar(`Error al cargar: ${error.message}`,"err");
+    return;
+  }
+  alumnos=(data||[]).map(r=>({id:r.id,...(r.data||{})}))
+    .sort((a,b)=>String(a.nombreCompleto||"").localeCompare(String(b.nombreCompleto||""),"es"));
+  const grupos=[...new Set(alumnos.map(grupoDe).filter(Boolean))].sort();
+  $("filtroGrupo").innerHTML='<option value="">Todos</option>'+grupos.map(g=>`<option value="${escapar(g)}">${escapar(g)}</option>`).join("");
+  render();
+}
+
+function render(){
+  const q=$("buscar").value.trim().toLowerCase();
+  const grupo=$("filtroGrupo").value;
+  const estado=$("filtroEstado").value;
+  $("statListas").textContent=alumnos.length;
+  $("statPendientes").textContent=alumnos.filter(d=>estadoAviso(d)==="pendiente").length;
+  $("statAvisados").textContent=alumnos.filter(d=>estadoAviso(d)==="enviado").length;
+  $("statProblemas").textContent=alumnos.filter(d=>estadoAviso(d)==="problema").length;
+
+  const visibles=alumnos.filter(d=>{
+    const texto=`${d.nombreCompleto||""} ${d.matricula||""}`.toLowerCase();
+    return (!q||texto.includes(q)) && (!grupo||grupoDe(d)===grupo) && (!estado||estadoAviso(d)===estado);
+  });
+
+  if(!visibles.length){
+    $("lista").innerHTML='<div class="empty">No hay credenciales listas con esos filtros.</div>';
+    return;
+  }
+
+  $("lista").innerHTML=visibles.map(d=>{
+    const est=estadoAviso(d);
+    const badge=est==="enviado"?'Avisado':est==="problema"?'Revisar':'Por avisar';
+    const fecha=d.avisoCorreoFecha?new Date(d.avisoCorreoFecha).toLocaleString("es-MX"):"";
+    return `<article class="item">
+      <div class="row">
+        <div>
+          <div class="name">${escapar(d.nombreCompleto||"Sin nombre")}</div>
+          <div class="meta">${escapar(d.matricula||"")} · ${escapar(grupoDe(d))} · ${escapar(d.especialidad||"")} · ${escapar(d.turno||"")}${fecha?`<br>Aviso enviado: ${escapar(fecha)}`:""}${d.avisoCorreoError?`<br>Error: ${escapar(d.avisoCorreoError)}`:""}</div>
+        </div>
+        <span class="badge ${est==="enviado"?"sent":est==="problema"?"bad":"pending"}">${badge}</span>
+      </div>
+      <div class="checks">${revision(d).map(([n,ok])=>`<span class="check ${ok?"":"missing"}">${ok?"✓":"✕"} ${n}</span>`).join("")}</div>
+      <div class="mailrow">
+        <input type="email" value="${escapar(d.correoAlumno||"")}" placeholder="Correo del alumno" data-correo="${escapar(d.id)}">
+        <button class="secondary" type="button" data-guardar="${escapar(d.id)}">Guardar correo</button>
+        <button class="primary" type="button" data-enviar="${escapar(d.id)}" ${est!=="pendiente"?"disabled":""}>Enviar aviso</button>
+      </div>
+    </article>`;
+  }).join("");
+
+  document.querySelectorAll("[data-guardar]").forEach(btn=>btn.addEventListener("click",()=>guardarCorreo(btn.dataset.guardar)));
+  document.querySelectorAll("[data-enviar]").forEach(btn=>btn.addEventListener("click",()=>enviar([btn.dataset.enviar])));
+}
+
+async function guardarCorreo(id){
+  const input=document.querySelector(`[data-correo="${CSS.escape(id)}"]`);
+  const correo=(input?.value||"").trim().toLowerCase();
+  if(!correoValido(correo)){mostrar("Escribe un correo válido.","err");return;}
+  const alumno=alumnos.find(d=>d.id===id);
+  const data={...alumno,correoAlumno:correo,aceptaAvisosCorreo:true,avisoCorreoEstado:"pendiente",avisoCorreoError:""};
+  delete data.id;
+  const {error}=await supabase.from("estudiantes_credenciales").update({data}).eq("id",id);
+  if(error){mostrar(`No se pudo guardar: ${error.message}`,"err");return;}
+  mostrar("Correo guardado. Ya puede recibir el aviso.","ok");
+  await cargar();
+}
+
+async function enviar(ids=null){
+  guardarConfig();
+  const lugar=$("lugarRecogida").value.trim();
+  const horario=$("horarioRecogida").value.trim();
+  if(!lugar||!horario){mostrar("Primero escribe el lugar y horario de recogida.","err");return;}
+  $("btnEnviarPendientes").disabled=true;
+  mostrar("Enviando avisos…","info");
+  const {data,error}=await supabase.functions.invoke("enviar-avisos-correo",{
+    body:{lugar,horario,ids,limite:100}
+  });
+  $("btnEnviarPendientes").disabled=false;
+  if(error){
+    mostrar("El envío automático todavía no está activado en Supabase/Brevo. La lista quedó preparada y ningún aviso se marcó como enviado.","err");
+    return;
+  }
+  mostrar(`Avisos enviados: ${data?.enviados||0}. Con error: ${data?.errores||0}. Omitidos: ${data?.omitidos||0}.`,data?.errores?"err":"ok");
+  await cargar();
+}
+
+$("buscar").addEventListener("input",render);
+$("filtroGrupo").addEventListener("change",render);
+$("filtroEstado").addEventListener("change",render);
+$("lugarRecogida").addEventListener("change",guardarConfig);
+$("horarioRecogida").addEventListener("change",guardarConfig);
+$("btnRecargar").addEventListener("click",cargar);
+$("btnEnviarPendientes").addEventListener("click",()=>enviar(null));
+
+cargarConfig();
+cargar();
+</script>
+</body>
+</html>
