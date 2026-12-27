@@ -15,7 +15,10 @@
 // ============================================================================
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const SUPABASE_URL = "https://gpwdgxmkjquvchgruhmo.supabase.co"; // <-- reemplazar
+// Proxy por Netlify: algunas compañías bloquean *.supabase.co en datos
+// móviles; el dominio de Netlify sí carga. El _redirects del sitio de
+// registro reenvía /supabase/* al proyecto de Supabase.
+const SUPABASE_URL = "https://registro-credenciales-provicionales.netlify.app/supabase";
 const SUPABASE_ANON_KEY = "sb_publishable_tkHirE1EgZkqeGWeHnWWzQ_8sEQD3zh";       // <-- reemplazar
 
 if (SUPABASE_URL.includes("TU-PROYECTO") || SUPABASE_ANON_KEY.startsWith("TU_")) {
@@ -279,14 +282,17 @@ export function onSnapshot(ref, onNext, onError) {
       }
     )
     .subscribe((status, err) => {
-      if (status === "CHANNEL_ERROR" && onError && !cancelado) {
-        onError(err || new Error(`Realtime no disponible en ${ref.tabla}`));
+      if (status === "CHANNEL_ERROR" && !cancelado && !timer) {
+        // Sin Realtime (p. ej. a través del proxy de Netlify): se
+        // actualiza por sondeo cada 15 segundos en vez de fallar.
+        timer = setInterval(emitir, 15000);
       }
     });
 
   return () => {
     cancelado = true;
     clearTimeout(timer);
+    clearInterval(timer);
     supabase.removeChannel(canal);
   };
 }
