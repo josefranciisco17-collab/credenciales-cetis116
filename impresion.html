@@ -1059,20 +1059,45 @@
             document.documentElement.style.setProperty("--opalina-cols", String(colsOpalina));
             const claseBorde = conGuias ? " con-borde" : "";
 
-            const slotsFrenteOp = loteActivo.map(item =>
-                `<div class="slot-opalina${claseBorde}">${crearAnversoHtml(item.data, item.id)}</div>`
-            );
+            // Para imprimir en opalina por ambas caras, frente y reverso deben
+            // ocupar la misma retícula completa. Los espacios vacíos de los
+            // lotes de 3 y 5 también se conservan; si se omiten, el reverso
+            // de la última fila queda desplazado y no coincide con su frente.
+            const filasOpalina = Math.ceil(loteActivo.length / colsOpalina);
+            const totalSlotsOpalina = filasOpalina * colsOpalina;
+
+            const slotsFrenteOp = Array.from({ length: totalSlotsOpalina }, (_, indice) => {
+                const item = loteActivo[indice];
+                return item
+                    ? `<div class="slot-opalina${claseBorde}">${crearAnversoHtml(item.data, item.id)}</div>`
+                    : `<div class="slot-opalina" aria-hidden="true"></div>`;
+            });
 
             const slotsReversoOp = [];
             const mapaQr = {};
 
-            for (let inicio = 0; inicio < loteActivo.length; inicio += colsOpalina) {
-                const fila = loteActivo.slice(inicio, inicio + colsOpalina);
-                [...fila].reverse().forEach((item, offset) => {
-                    const claveQr = `qrOpRev_${inicio}_${offset}`;
+            // El acomodo del reverso depende de cómo se voltea la opalina:
+            // - Lateral: misma fila, columna espejo (ABC -> CBA / DEF -> FED).
+            // - Vertical: fila y columna espejo, con cada tarjeta a 180°
+            //   (ABC / DEF -> FED / CBA). Así, al voltear la hoja de arriba
+            //   hacia abajo, cada reverso queda detrás de su propio frente.
+            const volteoVertical = document.getElementById("giroOpalina")?.value === "180deg";
+
+            for (let fila = 0; fila < filasOpalina; fila++) {
+                for (let columna = 0; columna < colsOpalina; columna++) {
+                    const filaFrente = volteoVertical ? (filasOpalina - 1 - fila) : fila;
+                    const indiceFrente = filaFrente * colsOpalina + (colsOpalina - 1 - columna);
+                    const item = loteActivo[indiceFrente];
+
+                    if (!item) {
+                        slotsReversoOp.push(`<div class="slot-opalina" aria-hidden="true"></div>`);
+                        continue;
+                    }
+
+                    const claveQr = `qrOpRev_${fila}_${columna}`;
                     mapaQr[claveQr] = item.id;
                     slotsReversoOp.push(`<div class="slot-opalina${claseBorde}">${crearReversoHtml(item.data, claveQr)}</div>`);
-                });
+                }
             }
 
             const contReal = document.getElementById("contenedorImpresionReal");
