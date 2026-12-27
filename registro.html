@@ -149,14 +149,11 @@
         <div id="alertaEstado" class="hidden rounded-xl p-3 text-xs font-bold border whitespace-pre-line"></div>
 
         <form id="formRegistroCredencial" class="space-y-4">
-            <!-- MATRÍCULA Y VALIDACIÓN REDI -->
+            <!-- MATRÍCULA -->
             <div>
                 <label class="block text-[11px] font-black uppercase text-slate-400 mb-1">Matrícula / No. de Control *</label>
-                <div class="flex gap-2">
-                    <input id="inpMatricula" type="text" required maxlength="18" placeholder="Ej. 24312061160658" class="input-dark flex-1 min-w-0 px-3.5 py-2.5 rounded-xl text-sm font-mono font-bold text-amber-300 uppercase">
-                    <button id="btnValidarRedi" type="button" class="btn-sec-dark px-4 py-2.5 rounded-xl text-amber-300 font-black text-xs uppercase tracking-wider cursor-pointer shrink-0">
-                        Validar REDI
-                    </button>
+                <div>
+                    <input id="inpMatricula" type="text" required maxlength="18" placeholder="Ej. 24312061160658" class="input-dark w-full min-w-0 px-3.5 py-2.5 rounded-xl text-sm font-mono font-bold text-amber-300 uppercase">
                 </div>
             </div>
 
@@ -369,10 +366,6 @@
             box.classList.remove("hidden");
         }
 
-        function esEstatusVigenteRedi(estatus) {
-            const st = String(estatus || "INSCRITO").trim().toUpperCase();
-            return st.includes("INSCRIT") || st.includes("REINSCRIT") || st === "ACTIVO";
-        }
 
         function asegurarOpcionSelect(selectEl, valor) {
             const val = String(valor || "").trim().toUpperCase();
@@ -386,81 +379,6 @@
             }
             selectEl.value = val;
         }
-
-        async function consultarMatriculaEnRedi(matriculaRaw) {
-            const matricula = String(matriculaRaw || "").trim().toUpperCase();
-            if (!matricula) {
-                return { valida: false, motivo: "Ingresa la matrícula." };
-            }
-
-            // Antes: REST directo a Firestore (padron_redi). Ahora: RPC pública
-            // de Supabase que solo devuelve datos de esa matrícula (ver schema.sql).
-            const { data: datos, error } = await supabase.rpc("validar_matricula_redi", {
-                p_matricula: matricula
-            });
-            if (error) {
-                return { valida: false, motivo: `Error al consultar Padrón REDI (${error.message}).` };
-            }
-            if (!datos) {
-                return { valida: false, motivo: `La matrícula "${matricula}" no existe en Padrón REDI.` };
-            }
-
-            const estatus = String(datos.estatus || "INSCRITO").trim().toUpperCase();
-            if (!esEstatusVigenteRedi(estatus)) {
-                return { valida: false, motivo: `La matrícula "${matricula}" tiene estatus "${estatus}" en Padrón REDI.` };
-            }
-
-            return {
-                valida: true,
-                estatusRedi: estatus,
-                datos: {
-                    matricula: datos.matricula || matricula,
-                    nombreCompleto: datos.nombreCompleto || "",
-                    curp: datos.curp || "",
-                    especialidad: datos.especialidad || "",
-                    semestre: Number(datos.semestre || 1) || 1,
-                    grupo: datos.grupo || "A",
-                    turno: datos.turno || "MATUTINO"
-                }
-            };
-        }
-
-        function autocompletarDesdeRedi(datos, sobrescribir = false) {
-            const inpNombre = document.getElementById("inpNombre");
-            const inpCurp = document.getElementById("inpCurp");
-
-            if ((sobrescribir || !inpNombre.value.trim()) && datos.nombreCompleto) inpNombre.value = datos.nombreCompleto;
-            if ((sobrescribir || !inpCurp.value.trim()) && datos.curp) inpCurp.value = datos.curp;
-            if ((sobrescribir || !inpEspecialidad.value.trim()) && datos.especialidad) asegurarOpcionSelect(inpEspecialidad, datos.especialidad);
-            if (datos.semestre) asegurarOpcionSelect(inpSemestre, String(datos.semestre));
-            if (datos.turno) inpTurno.value = datos.turno.includes("VESP") ? "VESPERTINO" : "MATUTINO";
-            if (datos.grupo) actualizarOpcionesGrupo(datos.grupo);
-        }
-
-        async function ejecutarValidacionManual(silencioso = false) {
-            const mat = document.getElementById("inpMatricula").value.trim().toUpperCase();
-            if (!mat) {
-                if (!silencioso) mostrarAlerta("error", "Escribe una matrícula para validar.");
-                return null;
-            }
-            if (!silencioso) mostrarAlerta("info", `Validando ${mat} en Padrón REDI...`);
-            try {
-                const res = await consultarMatriculaEnRedi(mat);
-                if (!res.valida) {
-                    mostrarAlerta("error", `⛔ ${res.motivo}`);
-                    return null;
-                }
-                autocompletarDesdeRedi(res.datos, false);
-                mostrarAlerta("ok", `✔ Vigente en REDI (${res.estatusRedi}): ${res.datos.nombreCompleto}`);
-                return res;
-            } catch (err) {
-                console.error(err);
-                mostrarAlerta("error", "No se pudo consultar Padrón REDI.");
-                return null;
-            }
-        }
-
-        document.getElementById("btnValidarRedi").addEventListener("click", () => ejecutarValidacionManual(false));
 
         // Compresión de foto (< 250 KB)
         document.getElementById("inpFoto").addEventListener("change", (e) => {
@@ -626,6 +544,10 @@
                 return;
             }
 
+            if (!matricula || !nombreCompleto || curp.length !== 18 || !especialidad) {
+                mostrarAlerta("error", "Completa matrícula, nombre, CURP de 18 caracteres y especialidad.");
+                return;
+            }
             if (!fotoBase64Actual) {
                 mostrarAlerta("error", "Sube la fotografía del estudiante antes de guardar.");
                 return;
@@ -637,22 +559,17 @@
 
             const btn = document.getElementById("btnGuardarEnviar");
             btn.disabled = true;
-            mostrarAlerta("info", `Verificando matrícula ${matricula} en Padrón REDI...`);
+            mostrarAlerta("info", "Guardando registro...");
 
             try {
-                const validacionRedi = await consultarMatriculaEnRedi(matricula);
-                if (!validacionRedi.valida) {
-                    mostrarAlerta("error", `⛔ ${validacionRedi.motivo}`);
-                    return;
-                }
 
                 const firmaFinal = firmaDibujada ? canvasFirma.toDataURL("image/png") : firmaBase64Existente;
 
                 const datosBase = {
                     matricula,
-                    nombreCompleto: nombreCompleto || validacionRedi.datos.nombreCompleto,
-                    curp: curp || validacionRedi.datos.curp,
-                    especialidad: especialidad || validacionRedi.datos.especialidad,
+                    nombreCompleto,
+                    curp,
+                    especialidad,
                     semestre,
                     grupo,
                     turno,
@@ -661,10 +578,7 @@
                     correoAlumno,
                     aceptaAvisosCorreo: true,
                     fotoBase64: fotoBase64Actual,
-                    firmaBase64: firmaFinal,
-                    validadaEnRedi: true,
-                    estatusRedi: validacionRedi.estatusRedi,
-                    validadaRediEn: new Date().toISOString()
+                    firmaBase64: firmaFinal
                 };
 
                 if (esModoAdmin) {
@@ -703,7 +617,7 @@
                 });
                 if (errorSolicitud) throw errorSolicitud;
 
-                mostrarAlerta("ok", `✔ Solicitud enviada y validada en REDI (${validacionRedi.estatusRedi}).`);
+                mostrarAlerta("ok", "✔ Registro enviado. Tus datos quedaron capturados para revisión.");
                 e.target.reset();
                 actualizarOpcionesGrupo("A");
                 ctxFirma.clearRect(0, 0, canvasFirma.width, canvasFirma.height);
