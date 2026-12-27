@@ -69,13 +69,26 @@
   <section class="panel">
     <div class="grid">
       <div>
-        <label for="lugarRecogida">Lugar de recogida</label>
-        <input id="lugarRecogida" type="text" maxlength="120" placeholder="Ej. Control Escolar">
+        <label for="lugarMatutino">Turno matutino · Lugar</label>
+        <input id="lugarMatutino" type="text" maxlength="120" value="Entrada del Plantel">
       </div>
       <div>
-        <label for="horarioRecogida">Horario de recogida</label>
-        <input id="horarioRecogida" type="text" maxlength="120" placeholder="Ej. Lunes a viernes, 8:00 a 14:00">
+        <label for="horarioMatutino">Turno matutino · Horario</label>
+        <input id="horarioMatutino" type="text" maxlength="120" value="7:00 a.m. a 8:00 a.m.">
       </div>
+      <div>
+        <label for="lugarVespertino">Turno vespertino · Lugar</label>
+        <input id="lugarVespertino" type="text" maxlength="120" value="Servicios Escolares">
+      </div>
+      <div>
+        <label for="horarioVespertino">Turno vespertino · Horario</label>
+        <input id="horarioVespertino" type="text" maxlength="120" value="12:00 p.m. a 1:30 p.m.">
+      </div>
+    </div>
+    <p class="sub">El sistema elige automáticamente el lugar y horario según el turno de cada alumno.</p>
+    <div class="mailrow">
+      <input id="correoPrueba" type="email" placeholder="Correo para enviar una prueba">
+      <button id="btnEnviarPrueba" class="secondary" type="button">Enviar prueba</button>
     </div>
     <div class="actions">
       <button id="btnEnviarPendientes" class="primary" type="button">Enviar avisos pendientes</button>
@@ -124,13 +137,23 @@ function estadoAviso(d){
 function mostrar(texto,tipo="info"){
   const el=$("mensaje"); el.textContent=texto; el.className=`msg ${tipo}`;
 }
+function configRecogida(){
+  return {
+    matutino:{lugar:$("lugarMatutino").value.trim(),horario:$("horarioMatutino").value.trim()},
+    vespertino:{lugar:$("lugarVespertino").value.trim(),horario:$("horarioVespertino").value.trim()}
+  };
+}
 function guardarConfig(){
-  localStorage.setItem("cetis116_lugar_recogida",$("lugarRecogida").value.trim());
-  localStorage.setItem("cetis116_horario_recogida",$("horarioRecogida").value.trim());
+  localStorage.setItem("cetis116_recogida_por_turno",JSON.stringify(configRecogida()));
 }
 function cargarConfig(){
-  $("lugarRecogida").value=localStorage.getItem("cetis116_lugar_recogida")||"";
-  $("horarioRecogida").value=localStorage.getItem("cetis116_horario_recogida")||"";
+  try{
+    const c=JSON.parse(localStorage.getItem("cetis116_recogida_por_turno")||"null");
+    if(c?.matutino?.lugar) $("lugarMatutino").value=c.matutino.lugar;
+    if(c?.matutino?.horario) $("horarioMatutino").value=c.matutino.horario;
+    if(c?.vespertino?.lugar) $("lugarVespertino").value=c.vespertino.lugar;
+    if(c?.vespertino?.horario) $("horarioVespertino").value=c.vespertino.horario;
+  }catch{}
 }
 
 async function cargar(){
@@ -211,13 +234,12 @@ async function guardarCorreo(id){
 
 async function enviar(ids=null){
   guardarConfig();
-  const lugar=$("lugarRecogida").value.trim();
-  const horario=$("horarioRecogida").value.trim();
-  if(!lugar||!horario){mostrar("Primero escribe el lugar y horario de recogida.","err");return;}
+  const recogida=configRecogida();
+  if(!recogida.matutino.lugar||!recogida.matutino.horario||!recogida.vespertino.lugar||!recogida.vespertino.horario){mostrar("Completa lugar y horario para ambos turnos.","err");return;}
   $("btnEnviarPendientes").disabled=true;
   mostrar("Enviando avisos…","info");
   const {data,error}=await supabase.functions.invoke("enviar-avisos-correo",{
-    body:{lugar,horario,ids,limite:100}
+    body:{recogida,ids,limite:100}
   });
   $("btnEnviarPendientes").disabled=false;
   if(error){
@@ -231,8 +253,17 @@ async function enviar(ids=null){
 $("buscar").addEventListener("input",render);
 $("filtroGrupo").addEventListener("change",render);
 $("filtroEstado").addEventListener("change",render);
-$("lugarRecogida").addEventListener("change",guardarConfig);
-$("horarioRecogida").addEventListener("change",guardarConfig);
+["lugarMatutino","horarioMatutino","lugarVespertino","horarioVespertino"].forEach(id=>$(id).addEventListener("change",guardarConfig));
+$("btnEnviarPrueba").addEventListener("click",async()=>{
+  guardarConfig();
+  const correoPrueba=$("correoPrueba").value.trim().toLowerCase();
+  if(!correoValido(correoPrueba)){mostrar("Escribe un correo válido para la prueba.","err");return;}
+  $("btnEnviarPrueba").disabled=true;
+  mostrar("Enviando correo de prueba…","info");
+  const {error}=await supabase.functions.invoke("enviar-avisos-correo",{body:{recogida:configRecogida(),correoPrueba}});
+  $("btnEnviarPrueba").disabled=false;
+  mostrar(error?"No se pudo enviar la prueba. Revisa Brevo y Supabase.":"Prueba enviada. Revisa la bandeja de entrada y spam.",error?"err":"ok");
+});
 $("btnRecargar").addEventListener("click",cargar);
 $("btnEnviarPendientes").addEventListener("click",()=>enviar(null));
 
