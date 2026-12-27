@@ -116,8 +116,8 @@
 
     <!-- SCRIPT DE GESTIÓN Y NAVEGACIÓN -->
     <script type="module">
-        import { db } from "./firebase-config.js";
-        import { collection, getDocs, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { db } from "./supabase-config.js";
+        import { collection, getDocs, doc, updateDoc, deleteDoc } from "./supabase-config.js";
 
         const COLECCION_CUENTAS = "usuarios_sistema";
 

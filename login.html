@@ -96,9 +96,9 @@
     </div>
 
     <script type="module">
-        import { db } from "./firebase-config.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { db } from "./supabase-config.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "./supabase-config.js";
+        import { doc, setDoc, getDoc } from "./supabase-config.js";
 
         const auth = getAuth(db.app);
         const ADMIN_EMAIL = "josefranciisco17@gmail.com";

@@ -261,11 +261,8 @@
     </footer>
 
     <script type="module">
-        import { db } from "./firebase-config.js";
-        import { collection, doc, getDoc, getDocs, addDoc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-        const PROJECT_ID = "credencialescetis116";
-        const REDI_REST_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/padron_redi`;
+        import { db, supabase } from "./supabase-config.js";
+        import { collection, doc, getDoc, getDocs, addDoc, updateDoc, query, where } from "./supabase-config.js";
 
         const sesionActiva = localStorage.getItem("cetis116_user_email") || "";
         const rolActivo = (localStorage.getItem("cetis116_user_rol") || "").toLowerCase();
@@ -379,18 +376,19 @@
                 return { valida: false, motivo: "Ingresa la matrícula." };
             }
 
-            const res = await fetch(`${REDI_REST_BASE}/${encodeURIComponent(matricula)}`);
-            if (res.status === 404) {
+            // Antes: REST directo a Firestore (padron_redi). Ahora: RPC pública
+            // de Supabase que solo devuelve datos de esa matrícula (ver schema.sql).
+            const { data: datos, error } = await supabase.rpc("validar_matricula_redi", {
+                p_matricula: matricula
+            });
+            if (error) {
+                return { valida: false, motivo: `Error al consultar Padrón REDI (${error.message}).` };
+            }
+            if (!datos) {
                 return { valida: false, motivo: `La matrícula "${matricula}" no existe en Padrón REDI.` };
             }
-            if (!res.ok) {
-                return { valida: false, motivo: `Error al consultar Padrón REDI (HTTP ${res.status}).` };
-            }
 
-            const docData = await res.json();
-            const f = docData.fields || {};
-            const estatus = String(f.estatus?.stringValue || "INSCRITO").trim().toUpperCase();
-
+            const estatus = String(datos.estatus || "INSCRITO").trim().toUpperCase();
             if (!esEstatusVigenteRedi(estatus)) {
                 return { valida: false, motivo: `La matrícula "${matricula}" tiene estatus "${estatus}" en Padrón REDI.` };
             }
@@ -399,13 +397,13 @@
                 valida: true,
                 estatusRedi: estatus,
                 datos: {
-                    matricula: f.matricula?.stringValue || matricula,
-                    nombreCompleto: f.nombreCompleto?.stringValue || "",
-                    curp: f.curp?.stringValue || "",
-                    especialidad: f.especialidad?.stringValue || "",
-                    semestre: Number(f.semestre?.integerValue || f.semestre?.stringValue || 1) || 1,
-                    grupo: f.grupo?.stringValue || "A",
-                    turno: f.turno?.stringValue || "MATUTINO"
+                    matricula: datos.matricula || matricula,
+                    nombreCompleto: datos.nombreCompleto || "",
+                    curp: datos.curp || "",
+                    especialidad: datos.especialidad || "",
+                    semestre: Number(datos.semestre || 1) || 1,
+                    grupo: datos.grupo || "A",
+                    turno: datos.turno || "MATUTINO"
                 }
             };
         }
@@ -652,26 +650,17 @@
                     return;
                 }
 
-                const qPend = query(
-                    collection(db, "solicitudes_credenciales"),
-                    where("matricula", "==", matricula),
-                    where("estado", "==", "pendiente")
-                );
-                const snapPend = await getDocs(qPend);
-
-                if (!snapPend.empty) {
-                    await updateDoc(doc(db, "solicitudes_credenciales", snapPend.docs[0].id), {
+                // Flujo público: RPC enviar_solicitud crea o actualiza la
+                // solicitud pendiente de esta matrícula sin dar acceso
+                // directo a la tabla (RLS). Ver supabase/schema.sql.
+                const { error: errorSolicitud } = await supabase.rpc("enviar_solicitud", {
+                    p_data: {
                         ...datosBase,
                         estado: "pendiente",
                         fechaSolicitud: new Date().toISOString()
-                    });
-                } else {
-                    await addDoc(collection(db, "solicitudes_credenciales"), {
-                        ...datosBase,
-                        estado: "pendiente",
-                        fechaSolicitud: new Date().toISOString()
-                    });
-                }
+                    }
+                });
+                if (errorSolicitud) throw errorSolicitud;
 
                 mostrarAlerta("ok", `✔ Solicitud enviada y validada en REDI (${validacionRedi.estatusRedi}).`);
                 e.target.reset();

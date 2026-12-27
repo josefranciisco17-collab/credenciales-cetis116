@@ -440,8 +440,10 @@
             }
 
             const CACHE_LOCAL_KEY = "cetis116_padron_redi_cache_v2";
-            const PROJECT_ID = "credencialescetis116";
-            const REST_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/padron_redi`;
+            // Migración a Supabase: ya no se usa el REST de Firestore.
+            // La lectura/escritura va por las funciones _cargarPadronSdk /
+            // _guardarAlumnoSdk / _eliminarMatriculaSdk del módulo al final
+            // de esta página (capa de compatibilidad supabase-config.js).
 
             window.registrosRedi = window.registrosRedi || [];
             window.lotePendienteImportar = window.lotePendienteImportar || [];
@@ -640,133 +642,38 @@
                 window.renderizarTabla(mensajeVacio);
             };
 
-            function parsearDocumentoFirestore(docObj) {
-                const parts = String(docObj.name || "").split("/");
-                const id = parts[parts.length - 1] || "";
-                const f = docObj.fields || {};
-                return {
-                    id,
-                    matricula: f.matricula?.stringValue || id,
-                    nombreCompleto: f.nombreCompleto?.stringValue || "",
-                    curp: f.curp?.stringValue || "",
-                    especialidad: f.especialidad?.stringValue || "",
-                    semestre: Number(f.semestre?.integerValue || f.semestre?.stringValue || 1) || 1,
-                    grupo: f.grupo?.stringValue || "A",
-                    turno: f.turno?.stringValue || "MATUTINO",
-                    generacion: f.generacion?.stringValue || "",
-                    estatus: f.estatus?.stringValue || "INSCRITO"
-                };
-            }
-
-            async function cargarPadronDesdeRest() {
-                const todos = [];
-                let pageToken = "";
-                let ultimoErrorRest = "";
-
-                do {
-                    const url = `${REST_BASE}?pageSize=1000${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`;
-                    const res = await fetch(url);
-                    if (!res.ok) {
-                        const errBody = await res.json().catch(() => ({}));
-                        ultimoErrorRest = errBody?.error?.message || `HTTP ${res.status}`;
-                        throw new Error(ultimoErrorRest);
-                    }
-                    const data = await res.json();
-                    const docs = Array.isArray(data.documents) ? data.documents : [];
-                    todos.push(...docs.map(parsearDocumentoFirestore));
-                    pageToken = data.nextPageToken || "";
-                } while (pageToken);
-
-                return todos;
-            }
-
             async function cargarPadronUnificado() {
+                // El módulo que define _cargarPadronSdk carga después de este
+                // script clásico; si aún no está, ese módulo vuelve a llamar
+                // a cargarPadronUnificado() al terminar de cargar.
+                if (typeof window._cargarPadronSdk !== "function") return;
                 try {
-                    const docsRest = await cargarPadronDesdeRest();
-                    window.registrosRedi = docsRest;
+                    const docsSdk = await window._cargarPadronSdk();
+                    window.registrosRedi = docsSdk;
                     window.guardarCacheLocal(window.registrosRedi);
                     window.refrescarVista(
-                        docsRest.length === 0
-                            ? "La colección padron_redi está vacía en Firestore. Importa tu archivo REDI o registra un alumno."
+                        docsSdk.length === 0
+                            ? "El padrón REDI está vacío. Importa tu archivo REDI o registra un alumno."
                             : undefined
                     );
-                    return;
-                } catch (errRest) {
-                    if (typeof window._cargarPadronSdk === "function") {
-                        try {
-                            const docsSdk = await window._cargarPadronSdk();
-                            window.registrosRedi = docsSdk;
-                            window.guardarCacheLocal(window.registrosRedi);
-                            window.refrescarVista(
-                                docsSdk.length === 0
-                                    ? "La colección padron_redi está vacía en Firestore. Importa tu archivo REDI o registra un alumno."
-                                    : undefined
-                            );
-                            return;
-                        } catch (errSdk) {
-                            console.error("Error cargando padrón por SDK:", errSdk);
-                        }
-                    }
-
-                    console.error("Error cargando padrón paginado:", errRest);
+                } catch (errSdk) {
+                    console.error("Error cargando padrón REDI:", errSdk);
                     const cacheRespaldo = window.leerCacheLocal();
                     if (cacheRespaldo.length > 0 && window.registrosRedi.length === 0) {
                         window.registrosRedi = cacheRespaldo;
                     }
-                    window.refrescarVista(`No se pudo consultar padron_redi (${errRest?.message || "error de conexión"}).`);
-                    window.mostrarToast(`Aviso al leer REDI: ${errRest?.message || "Revisa reglas de Firestore"}`, true);
+                    window.refrescarVista(`No se pudo consultar el padrón REDI (${errSdk?.message || "error de conexión"}).`);
+                    window.mostrarToast(`Aviso al leer REDI: ${errSdk?.message || "Revisa tu sesión y permisos"}`, true);
                 }
             }
 
             window.cargarPadronUnificado = cargarPadronUnificado;
 
-            async function guardarAlumnoRest(alumno) {
-                const docId = encodeURIComponent(String(alumno.matricula).trim().toUpperCase());
-                const body = {
-                    fields: {
-                        matricula: { stringValue: String(alumno.matricula || "") },
-                        nombreCompleto: { stringValue: String(alumno.nombreCompleto || "") },
-                        curp: { stringValue: String(alumno.curp || "") },
-                        especialidad: { stringValue: String(alumno.especialidad || "") },
-                        semestre: { integerValue: String(Number(alumno.semestre) || 1) },
-                        grupo: { stringValue: String(alumno.grupo || "A") },
-                        turno: { stringValue: String(alumno.turno || "MATUTINO") },
-                        generacion: { stringValue: String(alumno.generacion || "") },
-                        estatus: { stringValue: String(alumno.estatus || "INSCRITO") }
-                    }
-                };
-
-                let res = await fetch(`${REST_BASE}?documentId=${docId}`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(body)
-                });
-
-                if (res.status === 409) {
-                    res = await fetch(`${REST_BASE}/${docId}`, {
-                        method: "PATCH",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(body)
-                    });
-                }
-
-                if (!res.ok) {
-                    const errData = await res.json().catch(() => ({}));
-                    const detalle = errData?.error?.message || `HTTP ${res.status}`;
-                    throw new Error(detalle);
-                }
-            }
-
             async function guardarAlumnoSeguro(alumno) {
-                try {
-                    await guardarAlumnoRest(alumno);
-                } catch (errRest) {
-                    if (typeof window._guardarAlumnoSdk === "function") {
-                        await window._guardarAlumnoSdk(alumno);
-                    } else {
-                        throw errRest;
-                    }
+                if (typeof window._guardarAlumnoSdk !== "function") {
+                    throw new Error("La conexión con Supabase aún no está lista, intenta de nuevo.");
                 }
+                await window._guardarAlumnoSdk(alumno);
             }
 
             const cacheInicial = window.leerCacheLocal();
@@ -830,15 +737,10 @@
             window.eliminarMatricula = async function (matricula) {
                 if (!confirm(`¿Eliminar la matrícula ${matricula} del padrón REDI?`)) return;
                 try {
-                    const docId = encodeURIComponent(String(matricula).trim().toUpperCase());
-                    const res = await fetch(`${REST_BASE}/${docId}`, { method: "DELETE" });
-                    if (!res.ok) {
-                        if (typeof window._eliminarMatriculaSdk === "function") {
-                            await window._eliminarMatriculaSdk(String(matricula).trim().toUpperCase());
-                        } else {
-                            throw new Error(`HTTP ${res.status}`);
-                        }
+                    if (typeof window._eliminarMatriculaSdk !== "function") {
+                        throw new Error("La conexión con Supabase aún no está lista, intenta de nuevo.");
                     }
+                    await window._eliminarMatriculaSdk(String(matricula).trim().toUpperCase());
                     window.mostrarToast(`Matrícula ${matricula} eliminada.`);
                     await cargarPadronUnificado();
                 } catch (err) {
@@ -1241,8 +1143,8 @@
     </script>
 
     <script type="module">
-        import { db } from "./firebase-config.js";
-        import { collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { db } from "./supabase-config.js";
+        import { collection, getDocs, doc, setDoc, deleteDoc } from "./supabase-config.js";
 
         window._cargarPadronSdk = async function () {
             const snap = await getDocs(collection(db, "padron_redi"));

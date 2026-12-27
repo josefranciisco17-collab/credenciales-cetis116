@@ -295,8 +295,8 @@
 
     <!-- LÓGICA DE FIRESTORE -->
     <script type="module">
-        import { db } from "./firebase-config.js";
-        import { collection, addDoc, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { db } from "./supabase-config.js";
+        import { collection, addDoc, doc, getDoc, updateDoc } from "./supabase-config.js";
 
         const params = new URLSearchParams(window.location.search);
         const personalId = params.get("id");
