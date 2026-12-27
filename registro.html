@@ -151,9 +151,18 @@
         <form id="formRegistroCredencial" class="space-y-4">
             <!-- MATRÍCULA -->
             <div>
-                <label class="block text-[11px] font-black uppercase text-slate-400 mb-1">Matrícula / No. de Control *</label>
-                <div>
-                    <input id="inpMatricula" type="text" required maxlength="18" placeholder="Ej. 24312061160658" class="input-dark w-full min-w-0 px-3.5 py-2.5 rounded-xl text-sm font-mono font-bold text-amber-300 uppercase">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <label class="block text-[11px] font-black uppercase text-slate-400">Matrícula / No. de Control *</label>
+                    <button id="btnNoSeMatricula" type="button" class="text-[11px] font-black text-amber-300 hover:text-amber-200 underline underline-offset-2 cursor-pointer">No me lo sé</button>
+                </div>
+                <input id="inpMatricula" type="text" required maxlength="18" placeholder="Ej. 24312061160658" class="input-dark w-full min-w-0 px-3.5 py-2.5 rounded-xl text-sm font-mono font-bold text-amber-300 uppercase">
+                <div id="panelBuscarMatricula" class="hidden mt-2 bg-[#0b0e14]/80 border border-slate-800 rounded-xl p-3 space-y-2">
+                    <label class="block text-[11px] font-black uppercase text-slate-300" for="inpCurpBuscarMatricula">Escribe tu CURP para buscar tu matrícula</label>
+                    <div class="flex gap-2">
+                        <input id="inpCurpBuscarMatricula" type="text" maxlength="18" placeholder="18 CARACTERES" class="input-dark flex-1 min-w-0 px-3 py-2 rounded-xl text-xs font-mono font-bold uppercase">
+                        <button id="btnBuscarMatricula" type="button" class="btn-sec-dark px-3 py-2 rounded-xl text-amber-300 font-black text-[11px] uppercase cursor-pointer shrink-0">Buscar</button>
+                    </div>
+                    <p id="mensajeBuscarMatricula" class="text-[11px] text-slate-400 leading-snug">Solo se usará para completar tu matrícula en este registro.</p>
                 </div>
             </div>
 
@@ -379,6 +388,46 @@
             }
             selectEl.value = val;
         }
+
+        document.getElementById("btnNoSeMatricula").addEventListener("click", () => {
+            const panel = document.getElementById("panelBuscarMatricula");
+            panel.classList.toggle("hidden");
+            if (!panel.classList.contains("hidden")) {
+                const curpActual = document.getElementById("inpCurp").value.trim().toUpperCase();
+                if (curpActual) document.getElementById("inpCurpBuscarMatricula").value = curpActual;
+                document.getElementById("inpCurpBuscarMatricula").focus();
+            }
+        });
+
+        document.getElementById("btnBuscarMatricula").addEventListener("click", async () => {
+            const curp = document.getElementById("inpCurpBuscarMatricula").value.trim().toUpperCase();
+            const mensaje = document.getElementById("mensajeBuscarMatricula");
+            const btn = document.getElementById("btnBuscarMatricula");
+            if (curp.length !== 18) {
+                mensaje.textContent = "Escribe tu CURP completa de 18 caracteres.";
+                return;
+            }
+            btn.disabled = true;
+            mensaje.textContent = "Buscando tu matrícula...";
+            try {
+                const { data: matricula, error } = await supabase.rpc("buscar_matricula_por_curp", { p_curp: curp });
+                if (error) throw error;
+                if (!matricula) {
+                    mensaje.textContent = "No encontramos una matrícula con esa CURP. Revisa que esté bien escrita.";
+                    return;
+                }
+                document.getElementById("inpMatricula").value = String(matricula).trim().toUpperCase();
+                document.getElementById("inpCurp").value = curp;
+                mensaje.textContent = "Listo, tu matrícula se puso automáticamente.";
+                document.getElementById("panelBuscarMatricula").classList.add("hidden");
+                mostrarAlerta("ok", "✔ Tu matrícula se completó automáticamente. Continúa con tu registro.");
+            } catch (err) {
+                console.error("Error al buscar matrícula:", err);
+                mensaje.textContent = "No se pudo buscar en este momento. Inténtalo de nuevo.";
+            } finally {
+                btn.disabled = false;
+            }
+        });
 
         // Compresión de foto (< 250 KB)
         document.getElementById("inpFoto").addEventListener("change", (e) => {
