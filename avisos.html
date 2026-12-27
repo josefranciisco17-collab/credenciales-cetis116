@@ -262,7 +262,13 @@ $("btnEnviarPrueba").addEventListener("click",async()=>{
   mostrar("Enviando correo de prueba…","info");
   const {error}=await supabase.functions.invoke("enviar-avisos-correo",{body:{recogida:configRecogida(),correoPrueba}});
   $("btnEnviarPrueba").disabled=false;
-  mostrar(error?"No se pudo enviar la prueba. Revisa Brevo y Supabase.":"Prueba enviada. Revisa la bandeja de entrada y spam.",error?"err":"ok");
+  if(error){
+    let detalle="";
+    try{ detalle=(await error.context?.json())?.error||""; }catch{}
+    mostrar(detalle?`No se pudo enviar la prueba: ${detalle}`:"No se pudo enviar la prueba. Revisa Brevo y Supabase.","err");
+  }else{
+    mostrar("Prueba enviada. Revisa la bandeja de entrada y spam.","ok");
+  }
 });
 $("btnRecargar").addEventListener("click",cargar);
 $("btnEnviarPendientes").addEventListener("click",()=>enviar(null));
