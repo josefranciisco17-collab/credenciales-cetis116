@@ -13,7 +13,10 @@
 // la seguridad la dan las políticas RLS de supabase/schema.sql.
 // NUNCA pegar aquí la service_role key.
 // ============================================================================
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+// Librería de Supabase guardada localmente: el CDN (jsdelivr) también
+// puede venir bloqueado en datos móviles y la página quedaba en negro.
+import "./supabase-lib.js";
+const { createClient } = globalThis.supabase;
 
 // Proxy por Netlify: algunas compañías bloquean *.supabase.co en datos
 // móviles; el dominio de Netlify sí carga. El _redirects del sitio de
