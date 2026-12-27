@@ -135,6 +135,28 @@
             letter-spacing: 0.25px;
         }
 
+        .encabezado-impresion { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+        .encabezado-impresion h1 { margin:0; color:#f8fafc; font-size:15px; line-height:1.25; }
+        .encabezado-impresion p { margin:3px 0 0; color:#94a3b8; font-size:10.5px; line-height:1.4; }
+        .resumen-lote { margin-top:12px; padding:10px 11px; border-radius:11px; background:rgba(2,6,23,.48); border:1px solid rgba(148,163,184,.16); color:#e2e8f0; font-size:11px; line-height:1.45; }
+        .datos-impresion { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+        .dato-impresion { padding:5px 8px; border-radius:999px; background:rgba(30,41,59,.82); border:1px solid rgba(148,163,184,.18); color:#cbd5e1; font-size:9.5px; font-weight:800; }
+        .instruccion-impresion { margin:10px 0 0; color:#94a3b8; font-size:10.5px; line-height:1.45; }
+        .instruccion-impresion strong { color:#e2e8f0; }
+        .ajustes-impresion { margin-top:12px; border-top:1px solid rgba(148,163,184,.16); padding-top:10px; }
+        .ajustes-impresion summary { color:#94a3b8; font-size:10.5px; font-weight:800; cursor:pointer; list-style:none; }
+        .ajustes-impresion summary::-webkit-details-marker { display:none; }
+        .ajustes-impresion summary::after { content:"  +"; color:#fcd34d; }
+        .ajustes-impresion[open] summary::after { content:"  −"; }
+        .ajustes-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+        .ajustes-grid .ancho-completo { grid-column:1 / -1; }
+        .calibracion-compacta { display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:end; margin-top:10px; }
+        .calibracion-compacta .spec-box { text-align:center; }
+        .botones-offset { display:flex; justify-content:center; gap:5px; margin-top:5px; }
+        .botones-offset button, .btn-reiniciar-calibracion { background:#0b0e14; color:#e2e8f0; border:1px solid rgba(148,163,184,.3); border-radius:7px; padding:5px 8px; font-size:10px; font-weight:800; cursor:pointer; }
+        .titulo-limpio { color:#f8fafc; font-size:13px; font-weight:900; letter-spacing:0; text-transform:none; }
+        @media (max-width:380px) { .ajustes-grid { grid-template-columns:1fr; } .calibracion-compacta { grid-template-columns:1fr 1fr; } .btn-reiniciar-calibracion { grid-column:1 / -1; } }
+
         .cr80-card {
             width: 54mm;
             height: 85.6mm;
@@ -364,137 +386,109 @@
             </a>
         </div>
 
-        <div class="card-panel">
-            <div class="titulo-seccion">
-                <span>🖨️ Impresora y Entorno Detectado</span>
-                <span id="badgeConexion" class="badge-estado">● Lista para imprimir</span>
+        <section class="card-panel" aria-label="Resumen de impresión">
+            <div class="encabezado-impresion">
+                <div>
+                    <h1>Imprimir en opalina</h1>
+                    <p>Frentes y reversos alineados para volteo vertical.</p>
+                </div>
+                <span id="badgeRecursos" class="badge-estado">Preparando…</span>
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-                <div>
-                    <label class="lbl" for="selectImpresoraPerfil">Impresora / Cola Activa</label>
-                    <select id="selectImpresoraPerfil">
-                        <option value="Brother MFC-T930DW (Wi-Fi / Servicio Brother)">Brother MFC-T930DW (Wi-Fi / Servicio Brother)</option>
-                        <option value="Brother MFC-T930DW (USB / Escritorio)">Brother MFC-T930DW (USB / Escritorio)</option>
-                        <option value="Impresora Predeterminada del Sistema">Impresora Predeterminada del Sistema</option>
-                    </select>
+            <div id="resumenLoteActivo" class="resumen-lote">
+                Lote seleccionado: preparando…
+            </div>
+
+            <div class="datos-impresion" aria-label="Configuración de impresión">
+                <span class="dato-impresion">Carta · Opalina 220 g</span>
+                <span class="dato-impresion">Volteo vertical</span>
+                <span class="dato-impresion">Escala 100%</span>
+                <span class="dato-impresion">Sin márgenes</span>
+            </div>
+
+            <p class="instruccion-impresion">
+                <strong>1.</strong> Imprime los frentes. <strong>2.</strong> Voltea la opalina de arriba hacia abajo. <strong>3.</strong> Imprime los reversos.
+            </p>
+
+            <details class="ajustes-impresion">
+                <summary>Ajustes avanzados</summary>
+                <div class="ajustes-grid">
+                    <div class="ancho-completo">
+                        <label class="lbl" for="selectImpresoraPerfil">Impresora</label>
+                        <select id="selectImpresoraPerfil">
+                            <option value="Brother MFC-T930DW (Wi-Fi / Servicio Brother)">Brother MFC-T930DW (Wi-Fi)</option>
+                            <option value="Brother MFC-T930DW (USB / Escritorio)">Brother MFC-T930DW (USB)</option>
+                            <option value="Impresora Predeterminada del Sistema">Impresora predeterminada</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="lbl" for="cantidadCredenciales">Credenciales por hoja</label>
+                        <select id="cantidadCredenciales">
+                            <option value="1">1 credencial</option>
+                            <option value="2" selected>2 credenciales</option>
+                            <option value="3">3 credenciales</option>
+                            <option value="4">4 credenciales</option>
+                            <option value="5">5 credenciales</option>
+                            <option value="6">6 credenciales</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="lbl" for="medidaOpalina">Tamaño de papel</label>
+                        <select id="medidaOpalina">
+                            <option value="215.9mm|279.4mm|letter portrait" selected>Carta</option>
+                            <option value="215.9mm|355.6mm|legal portrait">Oficio</option>
+                            <option value="139.7mm|215.9mm|139.7mm 215.9mm">Media carta</option>
+                            <option value="210mm|297mm|A4 portrait">A4</option>
+                            <option value="152mm|102mm|152mm 102mm">Foto 4R</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="lbl" for="giroOpalina">Volteo de la hoja</label>
+                        <select id="giroOpalina">
+                            <option value="180deg" selected>Vertical</option>
+                            <option value="0deg">Lateral</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="lbl" for="selectGuiasCorte">Guías de corte</label>
+                        <select id="selectGuiasCorte">
+                            <option value="si" selected>Mostrar</option>
+                            <option value="no">Ocultar</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div class="grid-specs">
+                <div class="calibracion-compacta" aria-label="Calibración del reverso">
                     <div class="spec-box">
-                        <div class="spec-label">Dispositivo / SO</div>
-                        <div id="specSistema" class="spec-val">Detectando...</div>
+                        <div class="spec-label">Horizontal (X)</div>
+                        <div id="valOffsetX" style="font-size:13px;font-weight:900;color:#fcd34d;margin-top:3px;">0.0 mm</div>
+                        <div class="botones-offset">
+                            <button type="button" onclick="window.ajustarOffset('x', -0.5)">−0.5</button>
+                            <button type="button" onclick="window.ajustarOffset('x', 0.5)">+0.5</button>
+                        </div>
                     </div>
                     <div class="spec-box">
-                        <div class="spec-label">Servicio Impresión</div>
-                        <div id="specServicio" class="spec-val">Detectando...</div>
+                        <div class="spec-label">Vertical (Y)</div>
+                        <div id="valOffsetY" style="font-size:13px;font-weight:900;color:#fcd34d;margin-top:3px;">0.0 mm</div>
+                        <div class="botones-offset">
+                            <button type="button" onclick="window.ajustarOffset('y', -0.5)">−0.5</button>
+                            <button type="button" onclick="window.ajustarOffset('y', 0.5)">+0.5</button>
+                        </div>
                     </div>
-                    <div class="spec-box">
-                        <div class="spec-label">Tipo de Papel</div>
-                        <div id="specPapel" class="spec-val">Opalina 220g</div>
-                    </div>
-                    <div class="spec-box">
-                        <div class="spec-label">Calidad / Escala</div>
-                        <div id="specCalidad" class="spec-val">Escala 100% (Real)</div>
-                    </div>
+                    <button type="button" class="btn-reiniciar-calibracion" onclick="window.resetCalibracion()">Reiniciar</button>
                 </div>
-
-                <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.28); border-radius: 9px; padding: 7px 9px; font-size: 10px; color: #fde68a; line-height: 1.35;">
-                    <strong>Al imprimir el anverso en hoja ya usada:</strong> Coloca la hoja con el lado sin imprimir hacia la cara de impresión de tu impresora y verifica <em>Escala: 100%</em> y <em>Márgenes: Ninguno</em>.
-                </div>
-            </div>
-        </div>
-
-        <div class="card-panel">
-            <div class="titulo-seccion">
-                <span>📐 Hoja, Lote y Orientación</span>
-                <span id="badgeRecursos" class="badge-estado">Verificando imágenes...</span>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                <div>
-                    <label class="lbl" for="cantidadCredenciales">Credenciales por Hoja</label>
-                    <select id="cantidadCredenciales">
-                        <option value="1">1 credencial</option>
-                        <option value="2" selected>2 credenciales</option>
-                        <option value="3">3 credenciales</option>
-                        <option value="4">4 credenciales</option>
-                        <option value="5">5 credenciales</option>
-                        <option value="6">6 credenciales (Máx)</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="lbl" for="medidaOpalina">Tamaño de Papel</label>
-                    <select id="medidaOpalina">
-                        <option value="215.9mm|279.4mm|letter portrait" selected>Carta (21.59×27.94 cm)</option>
-                        <option value="215.9mm|355.6mm|legal portrait">Oficio (21.59×35.56 cm)</option>
-                        <option value="139.7mm|215.9mm|139.7mm 215.9mm">Media Carta</option>
-                        <option value="210mm|297mm|A4 portrait">A4 (21.0×29.7 cm)</option>
-                        <option value="152mm|102mm|152mm 102mm">Foto 4R (10×15 cm)</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="lbl" for="giroOpalina">Rotación del Reverso</label>
-                    <select id="giroOpalina">
-                        <option value="0deg" selected>0° Normal (volteo lateral)</option>
-                        <option value="180deg">180° (volteo vertical)</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="lbl" for="selectGuiasCorte">Guías de Corte</label>
-                    <select id="selectGuiasCorte">
-                        <option value="si" selected>Con línea punteada</option>
-                        <option value="no">Sin línea punteada</option>
-                    </select>
-                </div>
-            </div>
-
-            <div id="resumenLoteActivo" style="margin-top: 8px; background: #161c28; border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 8px; padding: 6px 9px; font-size: 10px; color: #cbd5e1;">
-                Lote activo: preparando...
-            </div>
-        </div>
-
-        <div class="card-panel">
-            <div class="titulo-seccion">
-                <span>🎯 Calibración Milimétrica Reverso</span>
-                <button type="button" onclick="window.resetCalibracion()" style="background: #161c28; color: #fcd34d; border: 1px solid #475569; border-radius: 6px; padding: 2px 7px; font-size: 9px; font-weight: 800; cursor: pointer;">
-                    Reiniciar 0 mm
-                </button>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                <div class="spec-box" style="text-align: center;">
-                    <div class="spec-label">Horizontal (X)</div>
-                    <div id="valOffsetX" style="font-size: 13px; font-weight: 900; color: #fcd34d; margin: 4px 0;">0.0 mm</div>
-                    <div style="display: flex; justify-content: center; gap: 6px;">
-                        <button type="button" onclick="window.ajustarOffset('x', -0.5)" style="background: #0b0e14; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;">-0.5</button>
-                        <button type="button" onclick="window.ajustarOffset('x', 0.5)" style="background: #0b0e14; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;">+0.5</button>
-                    </div>
-                </div>
-
-                <div class="spec-box" style="text-align: center;">
-                    <div class="spec-label">Vertical (Y)</div>
-                    <div id="valOffsetY" style="font-size: 13px; font-weight: 900; color: #fcd34d; margin: 4px 0;">0.0 mm</div>
-                    <div style="display: flex; justify-content: center; gap: 6px;">
-                        <button type="button" onclick="window.ajustarOffset('y', -0.5)" style="background: #0b0e14; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;">-0.5</button>
-                        <button type="button" onclick="window.ajustarOffset('y', 0.5)" style="background: #0b0e14; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font-weight: 900; cursor: pointer;">+0.5</button>
-                    </div>
-                </div>
-            </div>
-        </div>
+            </details>
+        </section>
 
         <div class="card-panel">
             <div class="titulo-seccion">
-                <span>👁️ Vista Previa de Hoja</span>
+                <span class="titulo-limpio">Vista previa</span>
                 <div style="display: flex; gap: 4px;">
                     <button id="btnTabFrente" type="button" onclick="window.cambiarVistaPrevia('frente')" style="background: #fcd34d; color: #0f172a; border: none; border-radius: 6px; padding: 3px 8px; font-size: 9px; font-weight: 900; cursor: pointer;">
-                        Cara 1: Frente
+                        Frentes
                     </button>
                     <button id="btnTabReverso" type="button" onclick="window.cambiarVistaPrevia('reverso')" style="background: #161c28; color: #cbd5e1; border: 1px solid #475569; border-radius: 6px; padding: 3px 8px; font-size: 9px; font-weight: 900; cursor: pointer;">
-                        Cara 2: Reverso
+                        Reversos
                     </button>
                 </div>
             </div>
@@ -511,25 +505,25 @@
 
         <div class="card-panel" style="display: flex; flex-direction: column; gap: 8px;">
             <div class="titulo-seccion" style="margin-bottom: 2px;">
-                <span>🚀 Ejecutar Impresión</span>
+                <span class="titulo-limpio">Imprimir</span>
                 <span id="estadoEmisionImpresion" style="font-size: 9px; color: #a7f3d0; font-weight: 800;">Conteo listo</span>
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                 <button type="button" onclick="window.imprimirPaso('frente')" style="font-weight: 900; padding: 11px 8px; border-radius: 10px; background: #161c28; color: #fde68a; border: 1px solid #d4b26f; cursor: pointer; font-size: 10.5px; text-transform: uppercase;">
-                    1️⃣ Imprimir Frentes
+                    1 · Imprimir frentes
                 </button>
                 <button type="button" onclick="window.imprimirPaso('reverso')" style="font-weight: 900; padding: 11px 8px; border-radius: 10px; background: #4a0e1e; color: #fcd34d; border: 1px solid #fbbf24; cursor: pointer; font-size: 10.5px; text-transform: uppercase;">
-                    2️⃣ Voltear y Reverso
+                    2 · Voltear e imprimir reversos
                 </button>
             </div>
 
             <button type="button" onclick="window.imprimirPaso('ambas')" style="width: 100%; font-weight: 900; padding: 11px 12px; border-radius: 10px; cursor: pointer; font-size: 11px; text-transform: uppercase; background: linear-gradient(135deg, #d4b26f 0%, #c59b4d 100%); color: #1a1205; border: none;">
-                🖨️ Imprimir Ambas Caras (2 Páginas)
+                Imprimir ambas caras
             </button>
 
             <button type="button" onclick="window.imprimirPaso('prueba')" style="width: 100%; font-weight: 800; padding: 8px 12px; border-radius: 9px; cursor: pointer; font-size: 10px; text-transform: uppercase; background: #0b0e14; color: #94a3b8; border: 1px dashed #475569;">
-                🧪 Imprimir Hoja de Prueba (Solo Guías / Sin Tinta)
+                Hoja de prueba · Solo guías
             </button>
         </div>
 
@@ -545,7 +539,7 @@
             IMPRESORA: "cetis116_imp_perfil",
             CANTIDAD: "cetis116_cantidad_por_hoja",
             MEDIDA: "cetis116_medida_opalina",
-            GIRO: "cetis116_giro_opalina_v2",
+            GIRO: "cetis116_giro_opalina_v3",
             GUIAS: "cetis116_imp_guias",
             OFFSET_X: "cetis116_imp_dx_mm",
             OFFSET_Y: "cetis116_imp_dy_mm",
@@ -586,8 +580,8 @@
                 servicio = "Driver Brother MFC-T930DW";
             }
 
-            document.getElementById("specSistema").textContent = sistema;
-            document.getElementById("specServicio").textContent = servicio;
+            const specSistema = document.getElementById("specSistema"); if (specSistema) specSistema.textContent = sistema;
+            const specServicio = document.getElementById("specServicio"); if (specServicio) specServicio.textContent = servicio;
 
             const selImp = document.getElementById("selectImpresoraPerfil");
             const guardada = localStorage.getItem(KEYS.IMPRESORA);
@@ -946,16 +940,6 @@
                 }
             }
 
-            if (lote.length < 6) {
-                try {
-                    const snapExtra = await getDocs(query(collection(db, "estudiantes_credenciales"), limit(6)));
-                    for (const d of snapExtra.docs) {
-                        if (!lote.some(item => item.id === d.id)) lote.push({ id: d.id, data: d.data() });
-                        if (lote.length >= 6) break;
-                    }
-                } catch (_) {}
-            }
-
             return lote.slice(0, 6);
         }
 
@@ -1026,7 +1010,7 @@
             document.getElementById("valOffsetY").textContent = `${offsetY.toFixed(1)} mm`;
 
             const textoMedida = selMedida ? selMedida.options[selMedida.selectedIndex].text.split(" ")[0] : "Carta";
-            document.getElementById("specPapel").textContent = `${textoMedida} • Opalina 220g`;
+            const specPapel = document.getElementById("specPapel"); if (specPapel) specPapel.textContent = `${textoMedida} • Opalina 220g`;
 
             const styleTag = document.getElementById("estiloPaginaDinamico");
             if (styleTag) styleTag.textContent = `@page { size: ${reglaPage}; margin: 0; }`;
@@ -1037,11 +1021,29 @@
         async function reconstruirHojasYPreview() {
             if (!alumnoActualData || !alumnoActualId) return;
 
-            const cantidadReq = Math.min(6, Math.max(1, parseInt(document.getElementById("cantidadCredenciales")?.value || "2", 10) || 2));
+            const idsLoteSeleccionado = leerIdsLoteGuardados();
+            const poolAlumnos = await obtenerLoteHastaSeisAlumnos(alumnoActualData, alumnoActualId);
+            const selectCantidad = document.getElementById("cantidadCredenciales");
+
+            // Si viene un lote seleccionado, la cantidad no se elige aparte:
+            // es exactamente el número de alumnos marcados (2 a 6). Así la
+            // vista previa nunca muestra una sola credencial ni rellena con
+            // alumnos que no fueron seleccionados.
+            const cantidadReq = idsLoteSeleccionado.length > 0
+                ? Math.min(6, Math.max(1, poolAlumnos.length))
+                : Math.min(6, Math.max(1, parseInt(selectCantidad?.value || "2", 10) || 2));
+
+            if (selectCantidad) {
+                selectCantidad.value = String(cantidadReq);
+                selectCantidad.disabled = idsLoteSeleccionado.length > 0;
+                selectCantidad.title = idsLoteSeleccionado.length > 0
+                    ? "La cantidad viene de los alumnos seleccionados en la cola"
+                    : "";
+            }
+
             const conGuias = (document.getElementById("selectGuiasCorte")?.value || "si") === "si";
             const { anchoMm, altoMm } = actualizarVariablesCss();
 
-            const poolAlumnos = await obtenerLoteHastaSeisAlumnos(alumnoActualData, alumnoActualId);
             const loteActivo = [];
             for (let i = 0; i < cantidadReq; i++) {
                 loteActivo.push(poolAlumnos[i] || { id: alumnoActualId, data: alumnoActualData });
@@ -1257,8 +1259,13 @@
         async function iniciar() {
             detectarEntornoImpresora();
 
-            const cantGuardada = localStorage.getItem(KEYS.CANTIDAD);
-            if (cantGuardada) document.getElementById("cantidadCredenciales").value = cantGuardada;
+            const idsLoteInicial = leerIdsLoteGuardados();
+            if (idsLoteInicial.length > 0) {
+                document.getElementById("cantidadCredenciales").value = String(Math.min(6, idsLoteInicial.length));
+            } else {
+                const cantGuardada = localStorage.getItem(KEYS.CANTIDAD);
+                if (cantGuardada) document.getElementById("cantidadCredenciales").value = cantGuardada;
+            }
             const medGuardada = localStorage.getItem(KEYS.MEDIDA);
             if (medGuardada) document.getElementById("medidaOpalina").value = medGuardada;
             const giroGuardado = localStorage.getItem(KEYS.GIRO);

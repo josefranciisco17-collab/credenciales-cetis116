@@ -334,77 +334,214 @@
             box-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
         }
 
+        .panel-encabezado {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .panel-encabezado h2 {
+            margin: 0;
+            color: #f8fafc;
+            font-size: 13px;
+            font-weight: 900;
+            line-height: 1.25;
+        }
+
+        .panel-encabezado p {
+            margin: 3px 0 0;
+            color: #94a3b8;
+            font-size: 10.5px;
+            line-height: 1.35;
+        }
+
+        .panel-etiqueta {
+            flex: 0 0 auto;
+            padding: 4px 7px;
+            border-radius: 999px;
+            color: #cbd5e1;
+            background: rgba(30, 41, 59, 0.82);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        #contadorSeleccionLote {
+            color: #a7f3d0;
+            border-color: rgba(52, 211, 153, 0.28);
+        }
+
+        .validador-form {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 8px;
+        }
+
         .validador-input,
         .select-oscuro {
-            background: #070b14;
-            color: #fef08a;
-            border: 1px solid rgba(251, 191, 36, 0.4);
-            border-radius: 9px;
-            padding: 8px 10px;
-            font-size: 12px;
+            width: 100%;
+            min-width: 0;
+            min-height: 42px;
+            background: rgba(2, 6, 23, 0.62);
+            color: #f8fafc;
+            border: 1px solid rgba(148, 163, 184, 0.26);
+            border-radius: 11px;
+            padding: 9px 11px;
+            font-size: 11.5px;
             font-weight: 700;
             outline: none;
         }
 
         .validador-input {
-            flex: 1;
             font-family: monospace;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.7px;
+        }
+
+        .validador-input::placeholder {
+            color: #64748b;
+            letter-spacing: 0.2px;
+        }
+
+        .select-oscuro {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .validador-input:focus,
         .select-oscuro:focus {
-            border-color: #fbbf24;
-            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2);
+            border-color: rgba(251, 191, 36, 0.72);
+            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.14);
         }
 
         .validador-btn {
-            background: linear-gradient(135deg, #7f1d1d 0%, #4a0e1e 100%);
-            color: #fcd34d;
-            border: 1px solid #c59b4d;
-            border-radius: 9px;
-            padding: 8px 12px;
+            min-height: 42px;
+            padding: 9px 14px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #7f1d2d 0%, #4a0e1e 100%);
+            color: #fde68a;
+            border: 1px solid rgba(197, 155, 77, 0.72);
             font-size: 11px;
             font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
             cursor: pointer;
             white-space: nowrap;
+            transition: transform 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
         }
 
-        .validador-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
+        .validador-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+        .validador-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .resultado-folio {
+            margin-top: 10px;
+            padding: 10px 11px;
+            border-radius: 11px;
+            color: #cbd5e1;
+            background: rgba(2, 6, 23, 0.46);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            font-size: 10.5px;
+            line-height: 1.45;
+        }
+
+        .filtros-lote {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 8px;
+        }
+
+        .filtro-lote {
+            min-width: 0;
+            display: grid;
+            gap: 5px;
+        }
+
+        .filtro-lote label {
+            color: #94a3b8;
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .acciones-lote {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-lote-secundario {
+            min-height: 38px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.82);
+            color: #e2e8f0;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            font-size: 10.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.18s ease, background-color 0.18s ease;
+        }
+
+        .btn-lote-secundario:hover {
+            transform: translateY(-1px);
+            background: rgba(51, 65, 85, 0.9);
+        }
+
+        .btn-abrir-lote {
+            width: 100%;
+            min-height: 44px;
+            margin-top: 8px;
+            font-size: 11.5px;
         }
 
         .lote-lista {
-            max-height: 195px;
+            max-height: 252px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            margin-top: 8px;
+            gap: 7px;
+            margin-top: 12px;
             padding-right: 2px;
+            scrollbar-width: thin;
         }
 
         .lote-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            background: #070b14;
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            border-radius: 9px;
-            padding: 7px 9px;
+            gap: 9px;
+            background: rgba(2, 6, 23, 0.46);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 11px;
+            padding: 9px 10px;
             font-size: 11px;
+            transition: border-color 0.18s ease, background-color 0.18s ease;
         }
 
+        .lote-item:hover { border-color: rgba(148, 163, 184, 0.34); }
+
         .lote-item.seleccionado {
-            border-color: rgba(251, 191, 36, 0.65);
-            background: rgba(30, 41, 59, 0.75);
+            border-color: rgba(251, 191, 36, 0.58);
+            background: rgba(30, 41, 59, 0.82);
+        }
+
+        .lote-item input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            flex: 0 0 17px;
+            accent-color: #f59e0b;
+            cursor: pointer;
+        }
+
+        @media (max-width: 380px) {
+            .filtros-lote { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -602,61 +739,71 @@
 
     <!-- Validador de Folios de Seguridad -->
     <section id="validadorFoliosPanel" class="panel-oscuro" aria-label="Validador de folios de seguridad">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
-            <span style="font-size: 11px; font-weight: 900; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.4px;">
-                Validador de folio de seguridad
-            </span>
-            <span style="font-size: 10px; color: #94a3b8; font-family: monospace;">CETis 116</span>
+        <div class="panel-encabezado">
+            <div>
+                <h2>Validador de folio</h2>
+                <p>Consulta la credencial por su folio de seguridad.</p>
+            </div>
+            <span class="panel-etiqueta">CETis 116</span>
         </div>
 
-        <form id="formBuscarFolio" style="display: flex; gap: 6px;">
+        <form id="formBuscarFolio" class="validador-form">
             <input
                 id="inputFolioBusqueda"
                 type="text"
                 maxlength="16"
-                placeholder="Ej. E3381C o FOLIO:E3381C"
+                placeholder="Ej. E3381C"
                 autocomplete="off"
                 class="validador-input"
+                aria-label="Folio de seguridad"
             >
             <button id="btnBuscarFolio" type="submit" class="validador-btn">
                 Validar
             </button>
         </form>
 
-        <div id="resultadoFolioBox" style="margin-top: 10px; font-size: 11px; color: #cbd5e1; background: #070b14; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 10px; padding: 10px;">
-            Ingresa un folio de seguridad para consultar Nombre Completo, Número de Control, Turno y Estado de inscripción.
+        <div id="resultadoFolioBox" class="resultado-folio">
+            Escribe un folio para ver nombre, número de control, turno y estado de inscripción.
         </div>
     </section>
 
     <!-- Cola de Impresión por Lote o Grupo -->
     <section id="colaImpresionPanel" class="panel-oscuro" aria-label="Cola de impresión por grupo o especialidad">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
-            <span style="font-size: 11px; font-weight: 900; color: #fcd34d; text-transform: uppercase; letter-spacing: 0.4px;">
-                Cola de impresión por grupo / lote
-            </span>
-            <span id="contadorSeleccionLote" style="font-size: 10px; color: #34d399; font-family: monospace; font-weight: 800;">0 sel.</span>
+        <div class="panel-encabezado">
+            <div>
+                <h2>Cola de impresión</h2>
+                <p>Selecciona de 2 a 6 alumnos para imprimir en opalina.</p>
+            </div>
+            <span id="contadorSeleccionLote" class="panel-etiqueta">0 seleccionados</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;">
-            <select id="filtroGrupoLote" class="select-oscuro" aria-label="Filtrar por semestre y grupo">
-                <option value="">Todos los grupos</option>
-            </select>
-            <select id="filtroEspecialidadLote" class="select-oscuro" aria-label="Filtrar por especialidad">
-                <option value="">Todas las especialidades</option>
-            </select>
+        <div class="filtros-lote">
+            <div class="filtro-lote">
+                <label for="filtroGrupoLote">Grupo</label>
+                <select id="filtroGrupoLote" class="select-oscuro" aria-label="Filtrar por semestre y grupo">
+                    <option value="">Todos los grupos</option>
+                </select>
+            </div>
+            <div class="filtro-lote">
+                <label for="filtroEspecialidadLote">Especialidad</label>
+                <select id="filtroEspecialidadLote" class="select-oscuro" aria-label="Filtrar por especialidad">
+                    <option value="">Todas</option>
+                </select>
+            </div>
         </div>
 
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px;">
-            <button id="btnSeleccionarTodosLote" type="button" style="font-size: 10px; background: #1e293b; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 7px; padding: 5px 8px; font-weight: 800; cursor: pointer;">
+        <div class="acciones-lote">
+            <button id="btnSeleccionarTodosLote" type="button" class="btn-lote-secundario">
                 Marcar visibles
             </button>
-            <button id="btnLimpiarLote" type="button" style="font-size: 10px; background: #1e293b; color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 7px; padding: 5px 8px; font-weight: 800; cursor: pointer;">
-                Limpiar
-            </button>
-            <button id="btnEnviarColaImpresion" type="button" class="validador-btn" style="font-size: 10px; padding: 6px 10px;">
-                Abrir lote
+            <button id="btnLimpiarLote" type="button" class="btn-lote-secundario">
+                Limpiar selección
             </button>
         </div>
+
+        <button id="btnEnviarColaImpresion" type="button" class="validador-btn btn-abrir-lote">
+            Abrir lote de impresión
+        </button>
 
         <div id="listaAlumnosLote" class="lote-lista">
             <div style="font-size: 11px; color: #94a3b8; text-align: center; padding: 10px;">
@@ -677,7 +824,14 @@
         let alumnoActualId = "";
         let cacheCredencialesPorFolio = null;
         let listaTodosAlumnos = [];
-        const seleccionadosLoteIds = new Set();
+        const seleccionadosLoteIds = new Set((() => {
+            try {
+                const guardados = JSON.parse(localStorage.getItem(STORAGE_COLA_IMPRESION_KEY) || "[]");
+                return Array.isArray(guardados) ? guardados.map(String).slice(0, 6) : [];
+            } catch (_) {
+                return [];
+            }
+        })());
 
         function actualizarEnlacesAlumno(alumnoId = "", matricula = "") {
             const idLimpio = String(alumnoId || "").trim();
@@ -704,10 +858,7 @@
                 linkImp.href = `./impresion.html${qs}`;
                 linkImp.onclick = function (event) {
                     event.preventDefault();
-                    try {
-                        if (idLimpio) localStorage.setItem(STORAGE_ULTIMO_ALUMNO_KEY, idLimpio);
-                    } catch (_) {}
-                    window.location.href = `./impresion.html${qs}`;
+                    abrirLoteImpresion();
                 };
             }
         }
@@ -1152,7 +1303,7 @@
 
         function actualizarContadorSeleccionLote() {
             const el = document.getElementById("contadorSeleccionLote");
-            if (el) el.textContent = `${seleccionadosLoteIds.size} sel.`;
+            if (el) el.textContent = `${seleccionadosLoteIds.size} seleccionado${seleccionadosLoteIds.size === 1 ? "" : "s"}`;
         }
 
         function renderizarListaLote() {
@@ -1176,12 +1327,12 @@
                 return `
                     <label class="lote-item ${marcado ? "seleccionado" : ""}" style="cursor: pointer;">
                         <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-                            <input type="checkbox" data-lote-id="${escaparHtml(item.id)}" ${marcado ? "checked" : ""} style="accent-color: #fbbf24; width: 14px; height: 14px; flex-shrink: 0;">
+                            <input type="checkbox" data-lote-id="${escaparHtml(item.id)}" ${marcado ? "checked" : ""} >
                             <div style="min-width: 0;">
-                                <div style="font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                <div style="font-size: 11.5px; font-weight: 800; color: #f8fafc; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                     ${escaparHtml(item.data.nombreCompleto || "SIN NOMBRE")}
                                 </div>
-                                <div style="font-size: 10px; color: #94a3b8; font-family: monospace;">
+                                <div style="margin-top: 2px; font-size: 10px; color: #94a3b8; font-family: monospace;">
                                     ${escaparHtml(item.data.matricula || "-")} • ${escaparHtml(obtenerClaveGrupo(item.data))}
                                 </div>
                             </div>
@@ -1217,10 +1368,11 @@
             renderizarListaLote();
         });
 
-        document.getElementById("btnEnviarColaImpresion")?.addEventListener("click", () => {
-            const ids = Array.from(seleccionadosLoteIds);
-            if (!ids.length) {
-                setEstadoPng("Marca al menos un alumno en la cola de impresión.");
+        function abrirLoteImpresion() {
+            const ids = Array.from(seleccionadosLoteIds).slice(0, 6);
+            if (ids.length < 2) {
+                setEstadoPng("Marca de 2 a 6 alumnos en la cola de impresión.");
+                document.getElementById("colaImpresionPanel")?.scrollIntoView({ behavior: "smooth", block: "start" });
                 return;
             }
             try {
@@ -1232,7 +1384,9 @@
             qs.set("id", ids[0]);
             qs.set("lote", ids.join(","));
             window.location.href = `./impresion.html?${qs.toString()}`;
-        });
+        }
+
+        document.getElementById("btnEnviarColaImpresion")?.addEventListener("click", abrirLoteImpresion);
 
         function poblarCapaSeguridad(matricula, id, data = null) {
             const tramaEl = document.getElementById("tramaSeguridadFrente");
